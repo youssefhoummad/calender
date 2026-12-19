@@ -38,7 +38,7 @@ but costs about 115s because it pays Gradle startup; prefer `installDist` then t
     ./desktop/build/install/desktop/bin/desktop shots /tmp/shots
 
 Writes every named shot as PNG at 1080 px wide (phone size, density 3). The shot helper lives in
-`desktop/src/main/kotlin/app/taqwim/shots/Main.kt`:
+`desktop/src/main/kotlin/com/temzit/calender/shots/Main.kt`:
 
     shot(name, dark, widthDp, heightDp, fontScale, alarms, backup) { state to route }
 
@@ -102,7 +102,7 @@ the key must be kept with the build box (`/downloads/taqwim-signing/debug.keysto
 
 ## Where things live
 
-    app/src/main/kotlin/app/taqwim/
+    app/src/main/kotlin/com/temzit/calender/
       App.kt                 shell, routes, back handler wiring, the only scrim
       model/Model.kt         CalEvent, Timing, CalendarAccount, Route, SearchLayout
       state/TaqwimState.kt   the single state object: navigation, events, search, ICS, settings
@@ -115,7 +115,7 @@ the key must be kept with the build box (`/downloads/taqwim-signing/debug.keysto
       screens/               HomeScreen, SearchScreen, HijriScreen, OtherScreens (agenda, settings,
                              import/export)
       data/                  store, ICS, ArabicSearch, ShareBridge, LocationBridge, Backup
-    desktop/src/main/kotlin/app/taqwim/shots/
+    desktop/src/main/kotlin/com/temzit/calender/shots/
       Scenario.kt            the whole check suite (one file, top to bottom)
       Main.kt                shot list, freshState(), sample data builders
       Back.kt                the desktop stand-in for Android's BackHandler

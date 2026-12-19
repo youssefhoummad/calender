@@ -4,6 +4,6 @@ pluginManagement {
 dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
-rootProject.name = "Taqwim"
+rootProject.name = "calender"
 include(":app")
 include(":desktop")

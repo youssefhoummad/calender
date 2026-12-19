@@ -26,5 +26,5 @@ dependencies {
 tasks.named("compileKotlin") { dependsOn(":app:generateBuildInfo") }
 
 application {
-    mainClass.set("app.taqwim.shots.MainKt")
+    mainClass.set("com.temzit.calender.shots.MainKt")
 }

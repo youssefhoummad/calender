@@ -38,10 +38,10 @@ val generateBuildInfo by tasks.registering {
             }
         }
         val stamp = digest.digest().joinToString("") { "%02x".format(it) }.take(16)
-        val file = outDir.get().file("app/taqwim/BuildInfo.kt").asFile
+        val file = outDir.get().file("com/temzit/calender/BuildInfo.kt").asFile
         file.parentFile.mkdirs()
         file.writeText(
-            "package app.taqwim\n\n" +
+            "package com.temzit.calender\n\n" +
                 "/** Generated from versionName and the sources at build time. Do not edit by hand. */\n" +
                 "object BuildInfo {\n    const val VERSION = \"$version\"\n    const val SOURCE_STAMP = \"$stamp\"\n}\n"
         )
@@ -66,11 +66,11 @@ val releaseKeystorePresent = releaseKeystoreProperties.getProperty("storeFile")
     ?.let { file(it).isFile } == true
 
 android {
-    namespace = "app.taqwim"
+    namespace = "com.temzit.calender"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "app.taqwim"
+        applicationId = "com.temzit.calender"
         minSdk = 26
         targetSdk = 35
         versionCode = 52
