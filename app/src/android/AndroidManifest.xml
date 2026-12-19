@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Reminders are local notifications. No internet permission anywhere: the document is
+         explicit that the app works offline and sends nothing out. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+
+    <!-- The calendar provider becomes the app's store, so its events and hers are the same
+         events. Requested at first use, never assumed. -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+
+    <!-- The privacy card tells her that everything stays on this phone. Android's auto-backup
+         would copy the database into her Google Drive without asking, so it is off: the only copy
+         that leaves is the file she exports herself. -->
+    <application
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:label="تقويم"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Taqwim">
+        <!-- Every configuration the app lays out for is handled on the activity, so changing the
+             font size, the language, the density or the window does not recreate it and throw away
+             the form she was filling in. -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode|fontScale|locale|layoutDirection|density|keyboard|keyboardHidden|navigation|touchscreen"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <!-- What puts the app in Settings -> Apps -> Default apps -> Calendar. -->
+                <category android:name="android.intent.category.APP_CALENDAR" />
+            </intent-filter>
+
+            <!-- Another app's "add event" or "edit event". -->
+            <intent-filter>
+                <action android:name="android.intent.action.INSERT" />
+                <action android:name="android.intent.action.EDIT" />
+                <action android:name="android.intent.action.INSERT_OR_EDIT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="vnd.android.cursor.item/event" />
+                <data android:mimeType="vnd.android.cursor.dir/event" />
+            </intent-filter>
+
+            <!-- "Open the calendar at this moment": content://com.android.calendar/time/<millis>. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:host="com.android.calendar" android:mimeType="time/epoch" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="vnd.android.cursor.item/event" />
+            </intent-filter>
+        </activity>
+
+        <receiver
+            android:name=".alerts.AndroidAlarms$AlarmReceiver"
+            android:exported="false" />
+
+        <!-- The repeat-until-dismissed chain stops here: the «إيقاف» action and a dismissed
+             notification both land on this receiver. -->
+        <receiver
+            android:name=".alerts.AndroidAlarms$ChainStopReceiver"
+            android:exported="false" />
+
+        <!-- Protected system broadcasts reach a non-exported receiver; exported=true only let any
+             app send them by hand, which is a battery drain anyone could trigger. -->
+        <receiver
+            android:name=".alerts.AndroidAlarms$ExactAlarmPermissionReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".alerts.AndroidAlarms$BootReceiver"
+            android:exported="false"
+            android:directBootAware="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
