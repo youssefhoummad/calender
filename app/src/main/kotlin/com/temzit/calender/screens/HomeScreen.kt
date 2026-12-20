@@ -71,6 +71,8 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
 import kotlin.math.abs
+import com.temzit.calender.strings.StrKeys
+import com.temzit.calender.strings.str
 
 @Composable
 fun HomeScreen(state: TaqwimState) {
@@ -106,13 +108,13 @@ fun HomeScreen(state: TaqwimState) {
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize()) {
                 CalTopBar(
-                    title = "تقويم",
+                    title = str(StrKeys.other_30),
                     actions = {
                         // A phone on its side has no vertical room for a row of its own under the
                         // title, so the switch moves up beside it and the content keeps the height.
                         if (short) {
                             CalSegmented(
-                                options = listOf("شهر", "أسبوع", "يوم", "قائمة"),
+                                options = listOf(str(StrKeys.home_24), str(StrKeys.home_23), str(StrKeys.home_22), str(StrKeys.home_21)),
                                 selectedIndex = state.viewMode.ordinal,
                                 onSelect = { state.viewMode = ViewMode.entries[it] },
                             )
@@ -143,7 +145,7 @@ fun HomeScreen(state: TaqwimState) {
                         // The document asks for a month / week / day switch (p36); the list is the
                         // fourth way she already had of reading the same month.
                         CalSegmented(
-                            options = listOf("شهر", "أسبوع", "يوم", "قائمة"),
+                            options = listOf(str(StrKeys.home_24), str(StrKeys.home_23), str(StrKeys.home_22), str(StrKeys.home_21)),
                             selectedIndex = state.viewMode.ordinal,
                             onSelect = { state.viewMode = ViewMode.entries[it] },
                         )
@@ -251,7 +253,7 @@ private fun SelectedDayList(state: TaqwimState, modifier: Modifier = Modifier) {
     ) {
         item { DayHeader(state.selectedDate, events.size) }
         if (events.isEmpty()) {
-            item { CalEmptyState("لا توجد أحداث في هذا اليوم", "اضغط + لإضافة حدث") }
+            item { CalEmptyState(str(StrKeys.home_20), str(StrKeys.home_19)) }
         } else {
             items(events, key = { it.id }) { event ->
                 EventItem(state, event, Modifier.padding(horizontal = Dims.screenPadding, vertical = Dims.xs))
@@ -287,7 +289,7 @@ private fun MonthSingle(
         item { DayHeader(state.selectedDate, state.eventsOn(state.selectedDate).size) }
         val events = state.eventsOn(state.selectedDate)
         if (events.isEmpty()) {
-            item { CalEmptyState("لا توجد أحداث في هذا اليوم", "اضغط + لإضافة حدث") }
+            item { CalEmptyState(str(StrKeys.home_20), str(StrKeys.home_19)) }
         } else {
             items(events, key = { it.id }) { event ->
                 EventItem(state, event, Modifier.padding(horizontal = Dims.screenPadding, vertical = Dims.xs))
@@ -356,7 +358,7 @@ private fun MonthList(state: TaqwimState, monthEvents: List<CalEvent>, byDay: Ma
             contentPadding = PaddingValues(bottom = Dims.xxl),
         ) {
             if (monthEvents.isEmpty()) {
-                item { CalEmptyState("لا توجد أحداث في هذا الشهر") }
+                item { CalEmptyState(str(StrKeys.home_18)) }
             } else {
                 byDay.toSortedMap().forEach { (day, events) ->
                     item { DayHeader(day, events.size) }
@@ -402,8 +404,8 @@ private fun WeekTimeGrid(state: TaqwimState, rtl: Boolean, now: LocalTime, hourH
                     Spacer(Modifier.width(Dims.s))
                 }
                 // RTL: the previous week is to the right, so the back arrow sits first.
-                CalIconButton(CalIcon.Back, onClick = { state.shiftWeek(-1) }, label = "الأسبوع السابق", tint = colors.textSecondary, size = 36.dp, iconSize = 18.dp)
-                CalIconButton(CalIcon.Forward, onClick = { state.shiftWeek(1) }, label = "الأسبوع التالي", tint = colors.textSecondary, size = 36.dp, iconSize = 18.dp)
+                CalIconButton(CalIcon.Back, onClick = { state.shiftWeek(-1) }, label = str(StrKeys.home_17), tint = colors.textSecondary, size = 36.dp, iconSize = 18.dp)
+                CalIconButton(CalIcon.Forward, onClick = { state.shiftWeek(1) }, label = str(StrKeys.home_16), tint = colors.textSecondary, size = 36.dp, iconSize = 18.dp)
             }
             CalTimeGrid(
                 days = days,
@@ -450,8 +452,8 @@ private fun DayTimeGrid(state: TaqwimState, rtl: Boolean, now: LocalTime, hourHe
         Column(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CalDualDate(state.selectedDate, Modifier.weight(1f))
-                CalIconButton(CalIcon.Back, onClick = { state.shiftDay(-1) }, label = "اليوم السابق", tint = colors.textSecondary, size = 36.dp, iconSize = 18.dp)
-                CalIconButton(CalIcon.Forward, onClick = { state.shiftDay(1) }, label = "اليوم التالي", tint = colors.textSecondary, size = 36.dp, iconSize = 18.dp)
+                CalIconButton(CalIcon.Back, onClick = { state.shiftDay(-1) }, label = str(StrKeys.home_15), tint = colors.textSecondary, size = 36.dp, iconSize = 18.dp)
+                CalIconButton(CalIcon.Forward, onClick = { state.shiftDay(1) }, label = str(StrKeys.home_14), tint = colors.textSecondary, size = 36.dp, iconSize = 18.dp)
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -516,7 +518,7 @@ private fun CancelledToggle(shown: Boolean, onToggle: () -> Unit) {
         Surface(shape = RoundedCornerShape(Dims.pillRadius), color = if (shown) colors.accentSoft else colors.surface) {
             Box(Modifier.padding(horizontal = Dims.s, vertical = 3.dp)) {
                 Text(
-                    if (shown) "إخفاء الملغاة" else "إظهار الملغاة",
+                    if (shown) str(StrKeys.home_13) else str(StrKeys.home_12),
                     style = CalTheme.type.label,
                     color = if (shown) colors.accent else colors.textSecondary,
                 )
@@ -536,7 +538,7 @@ private fun TodayButton(onClick: () -> Unit) {
             color = colors.accentSoft,
         ) {
             Box(Modifier.padding(horizontal = Dims.m), contentAlignment = Alignment.Center) {
-                Text("اليوم", style = CalTheme.type.label, color = colors.accent)
+                Text(str(StrKeys.home_11), style = CalTheme.type.label, color = colors.accent)
             }
         }
     }
@@ -575,15 +577,15 @@ private fun MonthHeader(
             }
         }
         // RTL: the previous-month arrow points right, the next-month arrow points left.
-        CalIconButton(CalIcon.Back, onClick = onPrev, label = "الشهر السابق", tint = colors.textSecondary, size = 36.dp, iconSize = 18.dp)
-        CalIconButton(CalIcon.Forward, onClick = onNext, label = "الشهر التالي", tint = colors.textSecondary, size = 36.dp, iconSize = 18.dp)
+        CalIconButton(CalIcon.Back, onClick = onPrev, label = str(StrKeys.dialogs_17), tint = colors.textSecondary, size = 36.dp, iconSize = 18.dp)
+        CalIconButton(CalIcon.Forward, onClick = onNext, label = str(StrKeys.dialogs_16), tint = colors.textSecondary, size = 36.dp, iconSize = 18.dp)
         // The show/hide control sits with the grid it controls, and is absent where the grid is
         // the whole pane.
         if (showToggle) {
             CalIconButton(
                 icon = if (calendarVisible) CalIcon.ChevronUp else CalIcon.ChevronDown,
                 onClick = onToggleCalendar,
-                label = if (calendarVisible) "إخفاء التقويم" else "إظهار التقويم",
+                label = if (calendarVisible) str(StrKeys.home_10) else str(StrKeys.home_09),
                 tint = colors.textSecondary,
                 size = 36.dp,
                 iconSize = 18.dp,
@@ -604,7 +606,7 @@ private fun AddEventButton(onClick: () -> Unit) {
             modifier = Modifier.size(32.dp).background(colors.accent, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            CalIconView(CalIcon.Plus, contentDescription = "حدث جديد", tint = colors.onAccent, size = 18.dp, stroke = 2.dp)
+            CalIconView(CalIcon.Plus, contentDescription = str(StrKeys.home_08), tint = colors.onAccent, size = 18.dp, stroke = 2.dp)
         }
     }
 }
@@ -709,8 +711,8 @@ state.daySheet?.let { day ->
         title = ArabicFormat.gregorianFull(day),
         subtitle = ArabicFormat.hijriFull(day),
         actions = listOf(
-            "إنشاء حدث في هذا اليوم" to CalIcon.Plus,
-            "الانتقال إلى هذا اليوم" to CalIcon.Today,
+            str(StrKeys.home_07) to CalIcon.Plus,
+            str(StrKeys.home_06) to CalIcon.Today,
         ),
         onAction = { index ->
             state.daySheet = null
@@ -727,11 +729,11 @@ state.eventSheet?.let { event ->
         title = event.title,
         subtitle = ArabicFormat.gregorianFull(event.date),
         actions = listOf(
-            "فتح التفاصيل" to CalIcon.Agenda,
-            "تعديل الحدث" to CalIcon.Edit,
-            "نسخ الحدث" to CalIcon.Plus,
-            "مشاركة" to CalIcon.Forward,
-            "حذف الحدث" to CalIcon.Trash,
+            str(StrKeys.home_05) to CalIcon.Agenda,
+            str(StrKeys.home_04) to CalIcon.Edit,
+            str(StrKeys.home_03) to CalIcon.Plus,
+            str(StrKeys.home_02) to CalIcon.Forward,
+            str(StrKeys.home_01) to CalIcon.Trash,
         ),
         onAction = { index ->
             state.eventSheet = null

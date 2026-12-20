@@ -1,5 +1,7 @@
 package com.temzit.calender.data
 
+import com.temzit.calender.strings.StrKeys
+import com.temzit.calender.strings.str
 /**
  * What the calendar provider actually returned, so a missing Google calendar can be diagnosed from
  * her screen instead of guessed at.
@@ -52,27 +54,27 @@ data class ProviderDiagnostics(
 
     /** One compact line per calendar: everything needed to tell a missing row from a filtered one. */
     fun rowLines(): List<String> = rows.map { row ->
-        "#${row.id} · ${row.name.ifBlank { "بلا اسم" }} · أحداث ${eventsByCalendar[row.id] ?: 0} · " +
-            "نسخ ${instancesByCalendar[row.id] ?: 0} · ${row.account.ifBlank { "بلا حساب" }} " +
-            "(${row.accountType.ifBlank { "?" }}) · ظاهر ${row.visibleText} · وصول ${row.accessLevel} · " +
-            "مزامنة ${row.syncText} · محذوف ${row.deletedText}"
+        str(StrKeys.diag_09, row.id, row.name.ifBlank { "بلا اسم" }, eventsByCalendar[row.id] ?: 0) +
+            str(StrKeys.diag_08, instancesByCalendar[row.id] ?: 0, row.account.ifBlank { "بلا حساب" }) +
+            str(StrKeys.diag_07, row.accountType.ifBlank { "?" }, row.visibleText, row.accessLevel) +
+            str(StrKeys.diag_06, row.syncText, row.deletedText)
     }
 
     fun countsLine(): String =
-        "قراءة ${if (readGranted) "ممنوحة" else "مرفوضة"} · كتابة ${if (writeGranted) "ممنوحة" else "مرفوضة"}"
+        str(StrKeys.diag_05, if (readGranted) "ممنوحة" else "مرفوضة", if (writeGranted) "ممنوحة" else "مرفوضة")
 
     /** The counts side by side, so a filter's effect is visible rather than argued about. */
     fun filterLines(): List<String> = listOf(
-        "بلا شرط $calendarsRaw · ظاهر $calendarsVisible · غير محذوف $calendarsNotDeleted · الاثنان $calendarsBoth · بمعرّف صالح $calendarsKept · قابل للكتابة $writable",
+        str(StrKeys.diag_04, calendarsRaw, calendarsVisible, calendarsNotDeleted, calendarsBoth, calendarsKept, writable),
     )
 
     /** Whether we asked at all, which a bare "denied" can never tell her. */
     fun permissionLine(): String =
-        "طُلب: ${requestedNames.ifBlank { "لا شيء بعد" }} · النتيجة: ${permissionResults.ifBlank { "بلا" }} · المحاولات $permissionAttempts"
+        str(StrKeys.diag_03, requestedNames.ifBlank { "لا شيء بعد" }, permissionResults.ifBlank { "بلا" }, permissionAttempts)
 
     fun providerLine(): String =
-        "مزوّد التقويم: ${providerPackage.ifBlank { "غير معروف" }} ${providerVersion.ifBlank { "" }}"
+        str(StrKeys.diag_02, providerPackage.ifBlank { "غير معروف" }, providerVersion.ifBlank { "" })
 
     fun instancesLine(): String =
-        "نسخ النافذة $instances · بلا تقويم معروف $instancesUnmatched · من $windowFrom إلى $windowTo"
+        str(StrKeys.diag_01, instances, instancesUnmatched, windowFrom, windowTo)
 }

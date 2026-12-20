@@ -43,6 +43,8 @@ import com.temzit.calender.model.CalendarAccount
 import com.temzit.calender.state.TaqwimState
 import com.temzit.calender.theme.CalTheme
 import com.temzit.calender.theme.Dims
+import com.temzit.calender.strings.StrKeys
+import com.temzit.calender.strings.str
 
 /**
  * The colours a calendar can take. These are the document's calendar hues (p39: red, blue,
@@ -50,12 +52,12 @@ import com.temzit.calender.theme.Dims
  * use it because she decided calendars keep their own palette.
  */
 val CalendarPalette: List<Pair<Long, String>> = listOf(
-    0xFFFF3B30 to "أحمر",
-    0xFF0A84FF to "أزرق",
-    0xFF34C759 to "أخضر",
-    0xFFAF52DE to "بنفسجي",
-    0xFFFF9500 to "برتقالي",
-    0xFF8E8E93 to "رمادي",
+    0xFFFF3B30 to str(StrKeys.calendars_19),
+    0xFF0A84FF to str(StrKeys.calendars_18),
+    0xFF34C759 to str(StrKeys.calendars_17),
+    0xFFAF52DE to str(StrKeys.calendars_16),
+    0xFFFF9500 to str(StrKeys.calendars_15),
+    0xFF8E8E93 to str(StrKeys.calendars_14),
 )
 
 /**
@@ -74,7 +76,7 @@ fun CalendarsScreen(state: TaqwimState, onBack: () -> Unit) {
 
     Column(Modifier.fillMaxSize()) {
         CalTopBar(
-            title = "التقاويم",
+            title = str(StrKeys.calendars_13),
             onBack = onBack,
             actions = {
                 Box(
@@ -85,7 +87,7 @@ fun CalendarsScreen(state: TaqwimState, onBack: () -> Unit) {
                         modifier = Modifier.size(32.dp).background(colors.accent, CircleShape),
                         contentAlignment = Alignment.Center,
                     ) {
-                        CalIconView(CalIcon.Plus, contentDescription = "تقويم جديد", tint = colors.onAccent, size = 18.dp, stroke = 2.dp)
+                        CalIconView(CalIcon.Plus, contentDescription = str(StrKeys.calendars_08), tint = colors.onAccent, size = 18.dp, stroke = 2.dp)
                     }
                 }
             },
@@ -113,7 +115,7 @@ fun CalendarsScreen(state: TaqwimState, onBack: () -> Unit) {
                     // write their events, but it cannot create or rename a calendar. The button
                     // used to look like it worked and the change was gone on the next read.
                     CalButton(
-                        text = "تقويم جديد",
+                        text = str(StrKeys.calendars_08),
                         onClick = { creating = true },
                         style = CalButtonStyle.Secondary,
                         icon = CalIcon.Plus,
@@ -125,7 +127,7 @@ fun CalendarsScreen(state: TaqwimState, onBack: () -> Unit) {
             if (providerMode) {
                 item {
                     Text(
-                        text = "في وضع «تقويم أندرويد» تأتي التقاويم من تطبيق التقويم على الهاتف؛ أضفها أو أعد تسميتها هناك.",
+                        text = str(StrKeys.calendars_12),
                         style = CalTheme.type.caption,
                         color = colors.textSecondary,
                         modifier = Modifier.padding(horizontal = Dims.screenPadding),
@@ -134,7 +136,7 @@ fun CalendarsScreen(state: TaqwimState, onBack: () -> Unit) {
             }
             item {
                 Text(
-                    text = "لا يمكن حذف تقويم ما دام فيه أحداث. انقل الأحداث أو احذفها أولاً.",
+                    text = str(StrKeys.calendars_11),
                     style = CalTheme.type.caption,
                     color = colors.textSecondary,
                     modifier = Modifier.padding(horizontal = Dims.screenPadding),
@@ -170,7 +172,7 @@ fun CalendarsScreen(state: TaqwimState, onBack: () -> Unit) {
                     val problem = state.deleteCalendar(calendar.id)
                     if (problem == null) {
                         editing = null
-                        state.snackbar = TaqwimState.Snackbar("حُذف «${calendar.name}»")
+                        state.snackbar = TaqwimState.Snackbar(str(StrKeys.calendars_10, calendar.name))
                     } else {
                         state.snackbar = TaqwimState.Snackbar(problem)
                     }
@@ -202,7 +204,7 @@ private fun CalendarRow(calendar: CalendarAccount, eventCount: Int, onClick: () 
         )
         Spacer(Modifier.weight(1f))
         Text(
-            text = if (eventCount == 0) "لا أحداث" else "$eventCount ${if (eventCount == 1) "حدث" else "أحداث"}",
+            text = if (eventCount == 0) str(StrKeys.calendars_09) else "$eventCount ${if (eventCount == 1) "حدث" else "أحداث"}",
             style = CalTheme.type.caption,
             color = colors.textSecondary,
         )
@@ -231,26 +233,26 @@ private fun CalendarEditorDialog(
         Surface(shape = RoundedCornerShape(22.dp), color = colors.surface) {
             Column(Modifier.padding(Dims.l)) {
                 Text(
-                    text = if (initial == null) "تقويم جديد" else "تعديل التقويم",
+                    text = if (initial == null) str(StrKeys.calendars_08) else str(StrKeys.calendars_07),
                     style = CalTheme.type.titleL,
                     color = colors.textPrimary,
                 )
                 Spacer(Modifier.height(Dims.m))
                 CalField(
-                    label = "الاسم",
+                    label = str(StrKeys.calendars_06),
                     value = name,
                     onValueChange = {
                         name = it
                         error = null
                     },
-                    placeholder = "مثال: العمل",
+                    placeholder = str(StrKeys.calendars_05),
                 )
                 if (error != null) {
                     Spacer(Modifier.height(Dims.xs))
                     Text(error!!, style = CalTheme.type.caption, color = colors.accent)
                 }
                 Spacer(Modifier.height(Dims.l))
-                Text("اللون", style = CalTheme.type.label, color = colors.textSecondary)
+                Text(str(StrKeys.calendars_04), style = CalTheme.type.label, color = colors.textSecondary)
                 Spacer(Modifier.height(Dims.s))
                 Row(horizontalArrangement = Arrangement.spacedBy(Dims.m)) {
                     CalendarPalette.forEach { (argb, _) ->
@@ -278,16 +280,16 @@ private fun CalendarEditorDialog(
                 Spacer(Modifier.height(Dims.l))
                 Row(horizontalArrangement = Arrangement.spacedBy(Dims.m)) {
                     CalButton(
-                        text = "حفظ",
+                        text = str(StrKeys.calendars_03),
                         onClick = {
                             val ok = onSave(name, colorArgb)
-                            if (!ok) error = "الاسم مطلوب"
+                            if (!ok) error = str(StrKeys.calendars_02)
                         },
                         enabled = name.isNotBlank(),
                         modifier = Modifier.weight(1f),
                     )
                     CalButton(
-                        text = "إلغاء",
+                        text = str(StrKeys.dialogs_10),
                         onClick = onDismiss,
                         style = CalButtonStyle.Secondary,
                         modifier = Modifier.weight(1f),
@@ -296,7 +298,7 @@ private fun CalendarEditorDialog(
                 if (onDelete != null) {
                     Spacer(Modifier.height(Dims.s))
                     CalButton(
-                        text = "حذف التقويم",
+                        text = str(StrKeys.calendars_01),
                         onClick = { onDelete() },
                         style = CalButtonStyle.Danger,
                         icon = CalIcon.Trash,

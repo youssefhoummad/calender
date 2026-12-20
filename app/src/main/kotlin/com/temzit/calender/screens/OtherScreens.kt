@@ -70,6 +70,8 @@ import com.temzit.calender.theme.CalTheme
 import com.temzit.calender.theme.Dims
 import java.time.DayOfWeek
 import java.time.LocalDate
+import com.temzit.calender.strings.StrKeys
+import com.temzit.calender.strings.str
 
 /**
  * Live search: every keystroke filters title, location and notes, and the chips narrow it to
@@ -85,7 +87,7 @@ fun AgendaScreen(state: TaqwimState) {
     // groupBy keeps the order the state returned: ahead first, then what has happened.
     val grouped = shown.groupBy { it.date }
     Column(Modifier.fillMaxSize()) {
-        CalTopBar(title = "الأحداث")
+        CalTopBar(title = str(StrKeys.other_80))
         // Her four filters, one scrolling row like the calendar chips. «كل التقاويم» is the
         // default and shows everything; the pills on the cards are unchanged.
         Row(
@@ -105,14 +107,14 @@ fun AgendaScreen(state: TaqwimState) {
         if (shown.isEmpty()) {
             CalEmptyState(
                 when (state.agendaFilter) {
-                    com.temzit.calender.model.AgendaFilter.Past -> "لا شيء انتهى بعد"
-                    com.temzit.calender.model.AgendaFilter.Soon -> "لا شيء قريب الآن"
-                    com.temzit.calender.model.AgendaFilter.Upcoming -> "لا شيء بعد الغد"
-                    com.temzit.calender.model.AgendaFilter.All -> "لا توجد أحداث بعد"
+                    com.temzit.calender.model.AgendaFilter.Past -> str(StrKeys.other_79)
+                    com.temzit.calender.model.AgendaFilter.Soon -> str(StrKeys.other_78)
+                    com.temzit.calender.model.AgendaFilter.Upcoming -> str(StrKeys.other_77)
+                    com.temzit.calender.model.AgendaFilter.All -> str(StrKeys.other_76)
                 },
                 when (state.agendaFilter) {
-                    com.temzit.calender.model.AgendaFilter.All -> "أنشئ حدثاً من زر +"
-                    else -> "جرّب «كل التقاويم» لترى كل شيء"
+                    com.temzit.calender.model.AgendaFilter.All -> str(StrKeys.other_75)
+                    else -> str(StrKeys.other_74)
                 },
             )
         } else {
@@ -159,15 +161,15 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
     // bar, which the shell draws outside the screen's area.
     val backupBridge = LocalBackup.current
     Column(Modifier.fillMaxSize()) {
-        CalTopBar(title = "الإعدادات")
+        CalTopBar(title = str(StrKeys.other_73))
         LazyColumn(contentPadding = PaddingValues(bottom = Dims.xxl)) {
             item {
                 CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Column(Modifier.padding(Dims.l)) {
-                        Text("مخزن الأحداث", style = CalTheme.type.label, color = colors.textSecondary)
+                        Text(str(StrKeys.other_72), style = CalTheme.type.label, color = colors.textSecondary)
                         Spacer(Modifier.height(Dims.s))
                         CalSegmented(
-                            options = listOf("محلي", "تقويم أندرويد"),
+                            options = listOf(str(StrKeys.other_71), str(StrKeys.other_70)),
                             selectedIndex = if (state.storeKind == "android") 1 else 0,
                             onSelect = { state.storeKind = if (it == 1) "android" else "local" },
                             modifier = Modifier.fillMaxWidth(),
@@ -177,7 +179,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                         ) {
                             Spacer(Modifier.height(Dims.xs))
                             CalButton(
-                                text = "امنح إذن التقويم",
+                                text = str(StrKeys.other_69),
                                 onClick = { onRequestCalendarPermission?.invoke() },
                                 modifier = Modifier.fillMaxWidth(),
                             )
@@ -185,7 +187,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                         if (state.storeKind == "android" && state.storeDiagnostics?.writeGranted == false) {
                             Spacer(Modifier.height(Dims.xs))
                             Text(
-                                "إذن الكتابة مرفوض، فلا يمكن حفظ الأحداث في تقويم أندرويد. امنحه من إعدادات التطبيق في النظام.",
+                                str(StrKeys.other_68),
                                 style = CalTheme.type.caption,
                                 color = colors.accent,
                             )
@@ -193,9 +195,9 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                         Spacer(Modifier.height(Dims.xs))
                         Text(
                             if (state.storeKind == "android") {
-                                "أحداثك تُشارَك مع تقويم أندرويد على هذا الهاتف، ويحتاج التطبيق إلى إذن التقويم. وأحداث تقويم جوجل تظهر هنا إن كان الحساب عليه."
+                                str(StrKeys.other_67)
                             } else {
-                                "أحداثك تبقى على هذا الهاتف، بلا أذونات، ولا تظهر في جوجل."
+                                str(StrKeys.other_66)
                             },
                             style = CalTheme.type.caption,
                             color = colors.textSecondary,
@@ -211,10 +213,10 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                 if (targetCalendars.isNotEmpty()) {
                     CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                         Column(Modifier.padding(Dims.l)) {
-                            Text("نسخ الأحداث إلى المخزن الآخر", style = CalTheme.type.label, color = colors.textSecondary)
+                            Text(str(StrKeys.other_65), style = CalTheme.type.label, color = colors.textSecondary)
                             Spacer(Modifier.height(Dims.xs))
                             Text(
-                                "النسخ لا يمسّ المخزن الحالي: يبقى كل شيء فيه كما هو، وتُنسخ الأحداث مرة واحدة إلى الوجهة التي تختارينها.",
+                                str(StrKeys.other_64),
                                 style = CalTheme.type.caption,
                                 color = colors.textSecondary,
                             )
@@ -235,7 +237,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                             }
                             Spacer(Modifier.height(Dims.s))
                             CalButton(
-                                text = "انسخ",
+                                text = str(StrKeys.other_63),
                                 onClick = { state.copyEventsToOther(destination) },
                                 enabled = destination != null,
                                 modifier = Modifier.fillMaxWidth(),
@@ -254,7 +256,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     if (diagnostics != null) {
                         CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                             Column(Modifier.padding(Dims.l)) {
-                                Text("تشخيص تقويم أندرويد", style = CalTheme.type.label, color = colors.textSecondary)
+                                Text(str(StrKeys.other_62), style = CalTheme.type.label, color = colors.textSecondary)
                                 Spacer(Modifier.height(Dims.xs))
                                 Text(diagnostics.countsLine(), style = CalTheme.type.caption, color = colors.textSecondary)
                                 diagnostics.filterLines().forEach { line ->
@@ -264,7 +266,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                                 Text(diagnostics.providerLine(), style = CalTheme.type.caption, color = colors.textSecondary)
                                 Text(diagnostics.instancesLine(), style = CalTheme.type.caption, color = colors.textSecondary)
                                 state.lastWriteReport?.let { report ->
-                                    Text("آخر كتابة: $report", style = CalTheme.type.caption, color = colors.textSecondary)
+                                    Text(str(StrKeys.other_61, report), style = CalTheme.type.caption, color = colors.textSecondary)
                                 }
                                 Spacer(Modifier.height(Dims.xs))
                                 diagnostics.rowLines().forEach { line ->
@@ -278,11 +280,11 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
             item {
                 CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Column(Modifier.padding(Dims.l)) {
-                        Text("المظهر", style = CalTheme.type.label, color = colors.textSecondary)
+                        Text(str(StrKeys.other_60), style = CalTheme.type.label, color = colors.textSecondary)
                         Spacer(Modifier.height(Dims.s))
                         val modes = listOf("light", "dark", "auto")
                         CalSegmented(
-                            options = listOf("فاتح", "داكن", "تلقائي"),
+                            options = listOf(str(StrKeys.other_59), str(StrKeys.other_58), str(StrKeys.other_57)),
                             selectedIndex = modes.indexOf(state.themeMode).coerceAtLeast(0),
                             onSelect = { state.themeMode = modes[it] },
                             modifier = Modifier.fillMaxWidth(),
@@ -293,7 +295,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
             item {
                 CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Column(Modifier.padding(Dims.l)) {
-                        Text("لون التطبيق", style = CalTheme.type.label, color = colors.textSecondary)
+                        Text(str(StrKeys.other_56), style = CalTheme.type.label, color = colors.textSecondary)
                         Spacer(Modifier.height(Dims.s))
                         // Dot-only swatches: six colours visible at once, no scrolling. The dot
                         // is the preset's own accent for the mode on screen, so a colour that
@@ -311,7 +313,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                         )
                         Spacer(Modifier.height(Dims.xs))
                         Text(
-                            "اللون يسري على كل الشاشات، في الوضع الفاتح والداكن. الأحمر هو الافتراضي.",
+                            str(StrKeys.other_55),
                             style = CalTheme.type.caption,
                             color = colors.textSecondary,
                         )
@@ -321,7 +323,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
             item {
                 CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Column(Modifier.padding(Dims.l)) {
-                        Text("بداية الأسبوع", style = CalTheme.type.label, color = colors.textSecondary)
+                        Text(str(StrKeys.other_54), style = CalTheme.type.label, color = colors.textSecondary)
                         Spacer(Modifier.height(Dims.s))
                         CalSegmented(
                             options = weekStarts.map { ArabicFormat.weekdayName(it) },
@@ -335,10 +337,10 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
             item {
                 CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Column(Modifier.padding(Dims.l)) {
-                        Text("التاريخ الهجري", style = CalTheme.type.label, color = colors.textSecondary)
+                        Text(str(StrKeys.other_53), style = CalTheme.type.label, color = colors.textSecondary)
                         Spacer(Modifier.height(Dims.s))
                         CalSegmented(
-                            options = listOf("ظاهر", "مخفي"),
+                            options = listOf(str(StrKeys.other_52), str(StrKeys.other_51)),
                             selectedIndex = if (state.showHijri) 0 else 1,
                             onSelect = { state.showHijri = it == 0 },
                             modifier = Modifier.fillMaxWidth(),
@@ -347,7 +349,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                         // The method and the adjustment live on their own screen, with a preview:
                         // a conversion choice is abstract until it is a date she recognises.
                         CalButton(
-                            text = "طريقة التحويل والمعاينة",
+                            text = str(StrKeys.other_50),
                             onClick = { state.route = com.temzit.calender.model.Route.Hijri },
                             style = CalButtonStyle.Secondary,
                             modifier = Modifier.fillMaxWidth(),
@@ -359,7 +361,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                 val offsets = listOf(-2, -1, 0, 1, 2)
                 CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Column(Modifier.padding(Dims.l)) {
-                        Text("إزاحة التاريخ الهجري", style = CalTheme.type.label, color = colors.textSecondary)
+                        Text(str(StrKeys.other_49), style = CalTheme.type.label, color = colors.textSecondary)
                         Spacer(Modifier.height(Dims.s))
                         CalSegmented(
                             options = offsets.map {
@@ -378,7 +380,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                         )
                         Spacer(Modifier.height(Dims.xs))
                         Text(
-                            "تقديم أو تأخير التاريخ الهجري بيوم أو يومين، إن اختلف عن التقويم المتبع عندك.",
+                            str(StrKeys.other_48),
                             style = CalTheme.type.caption,
                             color = colors.textSecondary,
                         )
@@ -388,10 +390,10 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
             item {
                 CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Column(Modifier.padding(Dims.l)) {
-                        Text("نظام الوقت", style = CalTheme.type.label, color = colors.textSecondary)
+                        Text(str(StrKeys.other_47), style = CalTheme.type.label, color = colors.textSecondary)
                         Spacer(Modifier.height(Dims.s))
                         CalSegmented(
-                            options = listOf("24 ساعة", "12 ساعة"),
+                            options = listOf(str(StrKeys.other_46), str(StrKeys.other_45)),
                             selectedIndex = if (state.use24Hour) 0 else 1,
                             onSelect = { state.use24Hour = it == 0 },
                             modifier = Modifier.fillMaxWidth(),
@@ -403,7 +405,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                 val durations = listOf(30, 45, 60, 90)
                 CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Column(Modifier.padding(Dims.l)) {
-                        Text("مدة الحدث الجديد", style = CalTheme.type.label, color = colors.textSecondary)
+                        Text(str(StrKeys.other_44), style = CalTheme.type.label, color = colors.textSecondary)
                         Spacer(Modifier.height(Dims.s))
                         CalSegmented(
                             options = durations.map { ArabicFormat.minutesCount(it) },
@@ -419,7 +421,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                 val labels = reminders.map { ArabicFormat.reminderLabel(it) }
                 CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Column(Modifier.padding(Dims.l)) {
-                        Text("التذكير الافتراضي", style = CalTheme.type.label, color = colors.textSecondary)
+                        Text(str(StrKeys.other_43), style = CalTheme.type.label, color = colors.textSecondary)
                         Spacer(Modifier.height(Dims.s))
                         CalSegmented(
                             options = labels,
@@ -433,17 +435,17 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
             item {
                 CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Column(Modifier.padding(Dims.l)) {
-                        Text("أرقام الأسابيع", style = CalTheme.type.label, color = colors.textSecondary)
+                        Text(str(StrKeys.other_42), style = CalTheme.type.label, color = colors.textSecondary)
                         Spacer(Modifier.height(Dims.s))
                         CalSegmented(
-                            options = listOf("ظاهرة", "مخفية"),
+                            options = listOf(str(StrKeys.other_41), str(StrKeys.other_40)),
                             selectedIndex = if (state.showWeekNumbers) 0 else 1,
                             onSelect = { state.showWeekNumbers = it == 0 },
                             modifier = Modifier.fillMaxWidth(),
                         )
                         Spacer(Modifier.height(Dims.xs))
                         Text(
-                            "عمود على حافة شبكة الشهر يعرض رقم الأسبوع.",
+                            str(StrKeys.other_39),
                             style = CalTheme.type.caption,
                             color = colors.textSecondary,
                         )
@@ -453,11 +455,11 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
             item {
                 CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Column(Modifier.padding(Dims.l)) {
-                        Text("حول التطبيق", style = CalTheme.type.label, color = colors.textSecondary)
+                        Text(str(StrKeys.other_38), style = CalTheme.type.label, color = colors.textSecondary)
                         Spacer(Modifier.height(Dims.s))
-                        SettingRow("تقويم", BuildInfo.VERSION)
-                        SettingRow("التقويم الميلادي والهجري", "بلا إنترنت")
-                        SettingRow("النسخ الاحتياطي", "ملف JSON تختارين مكانه")
+                        SettingRow(str(StrKeys.other_30), BuildInfo.VERSION)
+                        SettingRow(str(StrKeys.other_37), str(StrKeys.other_36))
+                        SettingRow(str(StrKeys.other_35), str(StrKeys.other_34))
                     }
                 }
             }
@@ -466,22 +468,22 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                 if (bridge != null) {
                     CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                         Column(Modifier.padding(Dims.l)) {
-                            Text("الملفات", style = CalTheme.type.label, color = colors.textSecondary)
+                            Text(str(StrKeys.other_33), style = CalTheme.type.label, color = colors.textSecondary)
                             Spacer(Modifier.height(Dims.xs))
                             Text(
-                                "ملف iCalendar يفتح في تقويم جوجل أو أي تقويم آخر. الاستيراد يضيف الأحداث ولا يمسح شيئاً.",
+                                str(StrKeys.other_32),
                                 style = CalTheme.type.caption,
                                 color = colors.textSecondary,
                             )
                             Spacer(Modifier.height(Dims.s))
                             CalButton(
-                                text = "تصدير ICS",
+                                text = str(StrKeys.other_31),
                                 onClick = {
                                     bridge.exportText(
                                         "taqwim-${state.today}.ics",
                                         com.temzit.calender.data.Ics.encode(
                                             state.events,
-                                            "تقويم",
+                                            str(StrKeys.other_30),
                                             exceptions = state.exceptions,
                                             calendars = state.calendars,
                                         ),
@@ -492,7 +494,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                             Spacer(Modifier.height(Dims.s))
 
                             CalButton(
-                                text = "استيراد ICS",
+                                text = str(StrKeys.other_29),
                                 onClick = {
                                     bridge.chooseText { text ->
                                         if (text != null) {
@@ -503,7 +505,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                                             }
                                             state.icsImportDestination = match?.id
                                             state.icsImportNote = match?.let {
-                                                "اسم الملف يطابق «${it.displayName}»، اختير مسبقاً."
+                                                str(StrKeys.other_28, it.displayName)
                                             }
                                         }
                                     }
@@ -513,7 +515,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                             if (state.icsImportFile != null) {
                                 Spacer(Modifier.height(Dims.s))
                                 Text(
-                                    state.icsImportNote ?: "اختر التقويم الذي تُضاف إليه أحداث الملف.",
+                                    state.icsImportNote ?: str(StrKeys.other_27),
                                     style = CalTheme.type.caption,
                                     color = colors.textSecondary,
                                 )
@@ -533,7 +535,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                                 }
                                 Spacer(Modifier.height(Dims.s))
                                 CalButton(
-                                    text = "استيراد",
+                                    text = str(StrKeys.other_22),
                                     onClick = {
                                         val file = state.icsImportFile
                                         if (file != null) {
@@ -556,16 +558,16 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                 val backup = LocalBackup.current
                 CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Column(Modifier.padding(Dims.l)) {
-                        Text("النسخة الاحتياطية", style = CalTheme.type.label, color = colors.textSecondary)
+                        Text(str(StrKeys.other_26), style = CalTheme.type.label, color = colors.textSecondary)
                         Spacer(Modifier.height(Dims.s))
                         Text(
-                            "احفظ كل الأحداث والتقاويم في ملف تختارين مكانه، أو استعيديها من ملف سابق.",
+                            str(StrKeys.other_25),
                             style = CalTheme.type.bodySmall,
                             color = colors.textSecondary,
                         )
                         Spacer(Modifier.height(Dims.xs))
                         Text(
-                            "الاستيراد يستبدل كل ما عندك الآن بما في الملف. سيُطلب منك التأكيد قبل أي تغيير.",
+                            str(StrKeys.other_24),
                             style = CalTheme.type.caption,
                             color = colors.accent,
                         )
@@ -573,13 +575,13 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                         Row(horizontalArrangement = Arrangement.spacedBy(Dims.s)) {
                             // Export is the safe action, so it is the primary one.
                             CalButton(
-                                text = "تصدير",
+                                text = str(StrKeys.other_23),
                                 onClick = { backup?.export() },
                                 enabled = backup != null,
                                 modifier = Modifier.weight(1f),
                             )
                             CalButton(
-                                text = "استيراد",
+                                text = str(StrKeys.other_22),
                                 onClick = { backup?.chooseImport { picked -> state.pendingRestore = picked } },
                                 style = CalButtonStyle.Secondary,
                                 enabled = backup != null,
@@ -589,7 +591,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                         if (backup == null) {
                             Spacer(Modifier.height(Dims.xs))
                             Text(
-                                "اختيار الملف غير متاح في هذه النسخة.",
+                                str(StrKeys.other_21),
                                 style = CalTheme.type.caption,
                                 color = colors.textSecondary,
                             )
@@ -604,7 +606,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
             item {
                 CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Column(Modifier.padding(Dims.l)) {
-                        Text("نغمة التنبيه", style = CalTheme.type.label, color = colors.textSecondary)
+                        Text(str(StrKeys.other_20), style = CalTheme.type.label, color = colors.textSecondary)
                         Spacer(Modifier.height(Dims.s))
                         CalChipRow {
                             AlertSound.entries.forEach { tone ->
@@ -621,7 +623,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                         }
                         Spacer(Modifier.height(Dims.s))
                         Text(
-                            "الصامت يوقف الصوت ويُبقي الاهتزاز. الاختيار يسري على التذكيرات القادمة وعلى المجدولة منها.",
+                            str(StrKeys.other_19),
                             style = CalTheme.type.caption,
                             color = colors.textSecondary,
                         )
@@ -631,12 +633,12 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
             item {
                 CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Column(Modifier.padding(Dims.l)) {
-                        Text("تكرار التنبيه", style = CalTheme.type.label, color = colors.textSecondary)
+                        Text(str(StrKeys.other_18), style = CalTheme.type.label, color = colors.textSecondary)
                         Spacer(Modifier.height(Dims.s))
                         // The same on/off control every other setting on this screen uses, rather
                         // than a platform switch that would be the only one of its kind here.
                         CalSegmented(
-                            options = listOf("مفعّل", "متوقف"),
+                            options = listOf(str(StrKeys.other_17), str(StrKeys.other_16)),
                             selectedIndex = if (state.repeatAlerts) 0 else 1,
                             onSelect = { index ->
                                 state.repeatAlerts = index == 0
@@ -663,7 +665,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
             item {
                 CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Column(Modifier.padding(Dims.l)) {
-                        Text("الخصوصية", style = CalTheme.type.label, color = colors.textSecondary)
+                        Text(str(StrKeys.other_15), style = CalTheme.type.label, color = colors.textSecondary)
                         Spacer(Modifier.height(Dims.s))
                         com.temzit.calender.data.Privacy.statements.forEach { line ->
                             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
@@ -709,7 +711,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     ) {
                         CalIconView(CalIcon.Calendar, contentDescription = null, tint = colors.textSecondary, size = 18.dp)
                         Spacer(Modifier.width(Dims.m))
-                        Text("إدارة التقاويم", style = CalTheme.type.titleM, color = colors.textPrimary)
+                        Text(str(StrKeys.other_14), style = CalTheme.type.titleM, color = colors.textPrimary)
                         Spacer(Modifier.weight(1f))
                         Text(
                             text = ArabicFormat.calendarsCount(state.calendars.size),
@@ -724,7 +726,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
             item {
                 CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Column(Modifier.padding(horizontal = Dims.l, vertical = Dims.s)) {
-                        Text("التقويمات", style = CalTheme.type.label, color = colors.textSecondary, modifier = Modifier.padding(vertical = Dims.s))
+                        Text(str(StrKeys.other_13), style = CalTheme.type.label, color = colors.textSecondary, modifier = Modifier.padding(vertical = Dims.s))
                         state.calendars.forEach { calendar ->
                             Row(
                                 modifier = Modifier
@@ -738,7 +740,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                                 Text(calendar.name, style = CalTheme.type.titleM, color = colors.textPrimary)
                                 Spacer(Modifier.weight(1f))
                                 if (calendar.id !in state.hiddenCalendars) {
-                                    CalIconView(CalIcon.Check, contentDescription = "محدد", tint = colors.accent, size = 18.dp)
+                                    CalIconView(CalIcon.Check, contentDescription = str(StrKeys.other_12), tint = colors.accent, size = 18.dp)
                                 }
                             }
                             if (calendar != state.calendars.last()) CalDivider()
@@ -749,13 +751,13 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
             item {
                 CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Column(Modifier.padding(horizontal = Dims.l, vertical = Dims.s)) {
-                        SettingRow("المنطقة الزمنية", EventTimeRules.zoneLabel(state.deviceZone, java.time.Instant.now()))
+                        SettingRow(str(StrKeys.other_11), EventTimeRules.zoneLabel(state.deviceZone, java.time.Instant.now()))
                         CalDivider()
-                        SettingRow("أحداث اليوم الكامل", "تُخزَّن كتواريخ محلية بلا وقت")
+                        SettingRow(str(StrKeys.other_10), str(StrKeys.other_09))
                         CalDivider()
-                        SettingRow("الأحداث الموقوتة", "تُخزَّن كلحظة UTC مع منطقتها")
+                        SettingRow(str(StrKeys.other_08), str(StrKeys.other_07))
                         CalDivider()
-                        SettingRow("الإصدار", com.temzit.calender.BuildInfo.VERSION)
+                        SettingRow(str(StrKeys.other_06), com.temzit.calender.BuildInfo.VERSION)
                     }
                 }
             }
@@ -834,7 +836,7 @@ fun AlertStatusCard(alarms: AlarmBridge?, alertState: AlertState? = alarms?.stat
     val state = alertState ?: AlertState(AlertPermission.NOT_REQUIRED, ExactState.NOT_REQUIRED, dndOn = false)
     CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
         Column(Modifier.padding(Dims.l)) {
-            Text("التنبيهات", style = CalTheme.type.label, color = colors.textSecondary)
+            Text(str(StrKeys.other_05), style = CalTheme.type.label, color = colors.textSecondary)
             Spacer(Modifier.height(Dims.s))
             Text(
                 AlertText.title(state.permission),
@@ -895,7 +897,7 @@ fun AlertStatusCard(alarms: AlarmBridge?, alertState: AlertState? = alarms?.stat
             }
             Spacer(Modifier.height(Dims.s))
             CalButton(
-                text = "إعفاء من توفير الطاقة",
+                text = str(StrKeys.other_04),
                 onClick = { alarms?.openBatterySettings() },
                 style = CalButtonStyle.Ghost,
                 enabled = alarms != null,
@@ -914,10 +916,10 @@ fun RestoreConfirmSheet(
     bottomInset: androidx.compose.ui.unit.Dp = 0.dp,
 ) {
     CalActionSheet(
-        title = "استعادة من ملف",
-        subtitle = "الملف فيه ${ArabicFormat.eventsCount(snapshot.events.size)} و${ArabicFormat.calendarsCount(snapshot.calendars.size)}",
+        title = str(StrKeys.other_03),
+        subtitle = str(StrKeys.other_02, ArabicFormat.eventsCount(snapshot.events.size), ArabicFormat.calendarsCount(snapshot.calendars.size)),
         actions = listOf(
-            "استبدال كل شيء: يُحذف ${ArabicFormat.eventsCount(currentEvents)} و${ArabicFormat.calendarsCount(currentCalendars)}" to CalIcon.Trash,
+            str(StrKeys.other_01, ArabicFormat.eventsCount(currentEvents), ArabicFormat.calendarsCount(currentCalendars)) to CalIcon.Trash,
         ),
         onAction = { onConfirm() },
         onDismiss = onDismiss,

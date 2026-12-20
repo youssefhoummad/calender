@@ -7,6 +7,8 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
+import com.temzit.calender.strings.StrKeys
+import com.temzit.calender.strings.str
 
 /** A calendar the events are filed under. Colour is the calendar's own colour. */
 data class CalendarAccount(
@@ -149,11 +151,11 @@ enum class Section { CALENDAR, SEARCH, AGENDA, SETTINGS }
 
 /** Recurrence presets, stored as the RRULE body the model asks for. */
 enum class Recurrence(val rrule: String?, val label: String) {
-    NONE(null, "لا يتكرر"),
-    DAILY("FREQ=DAILY", "كل يوم"),
-    WEEKLY("FREQ=WEEKLY", "كل أسبوع"),
-    MONTHLY("FREQ=MONTHLY", "كل شهر"),
-    YEARLY("FREQ=YEARLY", "كل سنة");
+    NONE(null, str(StrKeys.model_10)),
+    DAILY("FREQ=DAILY", str(StrKeys.model_09)),
+    WEEKLY("FREQ=WEEKLY", str(StrKeys.model_08)),
+    MONTHLY("FREQ=MONTHLY", str(StrKeys.model_07)),
+    YEARLY("FREQ=YEARLY", str(StrKeys.model_06));
 
     companion object {
         fun from(rrule: String?): Recurrence = entries.firstOrNull { it.rrule == rrule } ?: NONE
@@ -168,7 +170,7 @@ object Reminders {
 
     /** Every reminder on the event, in order, for the details row. */
     fun summary(minutes: List<Int>): String =
-        if (minutes.isEmpty()) "لا يوجد" else minutes.sorted().joinToString("، ") { label(it) }
+        if (minutes.isEmpty()) str(StrKeys.model_05) else minutes.sorted().joinToString(str(StrKeys.grid_06)) { label(it) }
 }
 
 /**
@@ -185,17 +187,17 @@ object DraftRules {
 
     /** null when the draft can be saved. */
     fun error(draft: EventDraft): String? = when {
-        draft.title.isBlank() -> "العنوان مطلوب"
+        draft.title.isBlank() -> str(StrKeys.create_31)
         draft.isAllDay -> {
             val end = draft.allDayEndDate ?: draft.date
-            if (end < draft.date) "تاريخ النهاية قبل تاريخ البداية" else null
+            if (end < draft.date) str(StrKeys.model_04) else null
         }
         // No ordering rule: the draft moves its own end to follow the start.
         else -> null
     }
 
     /** Only the ordering rules, for the inline message next to the date and time fields. */
-    fun timingError(draft: EventDraft): String? = error(draft)?.takeIf { it != "العنوان مطلوب" }
+    fun timingError(draft: EventDraft): String? = error(draft)?.takeIf { it != str(StrKeys.create_31) }
 }
 
 /**
@@ -210,8 +212,8 @@ enum class SearchLayout { Current, FieldFirst, Scoped }
  * within a day, what starts later than that, and what has already ended.
  */
 enum class AgendaFilter(val label: String) {
-    All("كل التقاويم"),
-    Soon("القريبة"),
-    Upcoming("القادمة"),
-    Past("المنتهية"),
+    All(str(StrKeys.search_02)),
+    Soon(str(StrKeys.model_03)),
+    Upcoming(str(StrKeys.model_02)),
+    Past(str(StrKeys.model_01)),
 }

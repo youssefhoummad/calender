@@ -52,6 +52,8 @@ import com.temzit.calender.theme.CalTheme
 import com.temzit.calender.theme.Dims
 import com.temzit.calender.theme.Layout
 import java.time.LocalDate
+import com.temzit.calender.strings.StrKeys
+import com.temzit.calender.strings.str
 
 // ---------------------------------------------------------------- primitives
 
@@ -151,7 +153,7 @@ fun CalTopBar(
     ) {
         if (onBack != null) {
             // In RTL this button sits at the right edge, which is where a back control belongs.
-            CalIconButton(icon = CalIcon.Back, onClick = onBack, label = "رجوع")
+            CalIconButton(icon = CalIcon.Back, onClick = onBack, label = str(StrKeys.comp_01))
             Spacer(Modifier.width(Dims.xs))
         }
         Text(
@@ -593,10 +595,10 @@ fun CalBottomBar(current: Section, onSelect: (Section) -> Unit) {
             modifier = Modifier.fillMaxWidth().height(CalBottomBarContentHeight),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            BottomItem("التقويم", CalIcon.Calendar, current == Section.CALENDAR, Modifier.weight(1f)) { onSelect(Section.CALENDAR) }
-            BottomItem("البحث", CalIcon.Search, current == Section.SEARCH, Modifier.weight(1f)) { onSelect(Section.SEARCH) }
-            BottomItem("الأحداث", CalIcon.Agenda, current == Section.AGENDA, Modifier.weight(1f)) { onSelect(Section.AGENDA) }
-            BottomItem("الإعدادات", CalIcon.Settings, current == Section.SETTINGS, Modifier.weight(1f)) { onSelect(Section.SETTINGS) }
+            BottomItem(str(StrKeys.create_14), CalIcon.Calendar, current == Section.CALENDAR, Modifier.weight(1f)) { onSelect(Section.CALENDAR) }
+            BottomItem(str(StrKeys.search_09), CalIcon.Search, current == Section.SEARCH, Modifier.weight(1f)) { onSelect(Section.SEARCH) }
+            BottomItem(str(StrKeys.other_80), CalIcon.Agenda, current == Section.AGENDA, Modifier.weight(1f)) { onSelect(Section.AGENDA) }
+            BottomItem(str(StrKeys.other_73), CalIcon.Settings, current == Section.SETTINGS, Modifier.weight(1f)) { onSelect(Section.SETTINGS) }
         }
     }
 }

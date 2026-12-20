@@ -23,6 +23,8 @@ import com.temzit.calender.theme.CalTheme
 import com.temzit.calender.theme.Dims
 import java.time.LocalDate
 import java.time.YearMonth
+import com.temzit.calender.strings.StrKeys
+import com.temzit.calender.strings.str
 
 /**
  * The Hijri settings: which arithmetic the app uses, the adjustment on top of it, and a preview of
@@ -36,12 +38,12 @@ import java.time.YearMonth
 fun HijriScreen(state: TaqwimState) {
     val colors = CalTheme.colors
     Column(Modifier.fillMaxSize()) {
-        CalTopBar(title = "التاريخ الهجري", onBack = { state.route = Route.Home })
+        CalTopBar(title = str(StrKeys.other_53), onBack = { state.route = Route.Home })
         LazyColumn(contentPadding = PaddingValues(bottom = Dims.xxl)) {
             item {
                 CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Column(Modifier.padding(Dims.l)) {
-                        Text("اليوم", style = CalTheme.type.label, color = colors.textSecondary)
+                        Text(str(StrKeys.home_11), style = CalTheme.type.label, color = colors.textSecondary)
                         Spacer(Modifier.height(Dims.xs))
                         Text(
                             ArabicFormat.hijriFull(state.today),
@@ -60,7 +62,7 @@ fun HijriScreen(state: TaqwimState) {
             item {
                 CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Column(Modifier.padding(Dims.l)) {
-                        Text("طريقة التحويل", style = CalTheme.type.label, color = colors.textSecondary)
+                        Text(str(StrKeys.hijri_06), style = CalTheme.type.label, color = colors.textSecondary)
                         Spacer(Modifier.height(Dims.s))
                         CalSegmented(
                             options = HijriMethod.entries.map { it.label },
@@ -70,8 +72,8 @@ fun HijriScreen(state: TaqwimState) {
                         )
                         Spacer(Modifier.height(Dims.xs))
                         Text(
-                            "أم القرى تتبع جدول الأشهر المنشور، والحساب الفلكي دورة ثابتة من ثلاثين سنة. " +
-                                "قد يختلفان بيوم أو يومين في آخر الشهر، ولهذا الإزاحة تحتهما.",
+                            str(StrKeys.hijri_05) +
+                                str(StrKeys.hijri_04),
                             style = CalTheme.type.caption,
                             color = colors.textSecondary,
                         )
@@ -82,7 +84,7 @@ fun HijriScreen(state: TaqwimState) {
                 val offsets = listOf(-2, -1, 0, 1, 2)
                 CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Column(Modifier.padding(Dims.l)) {
-                        Text("الإزاحة", style = CalTheme.type.label, color = colors.textSecondary)
+                        Text(str(StrKeys.hijri_03), style = CalTheme.type.label, color = colors.textSecondary)
                         Spacer(Modifier.height(Dims.s))
                         CalSegmented(
                             options = offsets.map {
@@ -99,7 +101,7 @@ fun HijriScreen(state: TaqwimState) {
                         )
                         Spacer(Modifier.height(Dims.xs))
                         Text(
-                            "تقديم أو تأخير كل تاريخ هجري بيوم أو يومين، إن اختلف عمّا هو متبع عندك.",
+                            str(StrKeys.hijri_02),
                             style = CalTheme.type.caption,
                             color = colors.textSecondary,
                         )
@@ -109,7 +111,7 @@ fun HijriScreen(state: TaqwimState) {
             item {
                 CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Column(Modifier.padding(Dims.l)) {
-                        Text("معاينة", style = CalTheme.type.label, color = colors.textSecondary)
+                        Text(str(StrKeys.hijri_01), style = CalTheme.type.label, color = colors.textSecondary)
                         Spacer(Modifier.height(Dims.s))
                         previewDays(state).forEach { day ->
                             val hijri = HijriCalc.of(day, state.hijriMethod, state.hijriOffset)

@@ -10,6 +10,8 @@ import java.time.ZoneId
 import com.temzit.calender.data.EventStore
 import com.temzit.calender.state.TaqwimState
 import java.time.LocalTime
+import com.temzit.calender.strings.StrKeys
+import com.temzit.calender.strings.str
 
 /**
  * One alarm the system has to hold for one event.
@@ -175,47 +177,47 @@ data class AlertState(
 
 object AlertText {
     fun title(permission: AlertPermission): String = when (permission) {
-        AlertPermission.GRANTED -> "التنبيهات مفعّلة"
-        AlertPermission.NOT_REQUIRED -> "التنبيهات مفعّلة"
-        AlertPermission.NOT_ASKED -> "التنبيهات تحتاج إذناً"
-        AlertPermission.DENIED -> "التنبيهات مرفوضة"
+        AlertPermission.GRANTED -> str(StrKeys.alerts_33)
+        AlertPermission.NOT_REQUIRED -> str(StrKeys.alerts_33)
+        AlertPermission.NOT_ASKED -> str(StrKeys.alerts_32)
+        AlertPermission.DENIED -> str(StrKeys.alerts_31)
     }
 
     fun body(permission: AlertPermission): String = when (permission) {
-        AlertPermission.GRANTED -> "كل حدث له تذكير سينبّهك في وقته، حتى بعد إعادة تشغيل الهاتف."
-        AlertPermission.NOT_REQUIRED -> "كل حدث له تذكير سينبّهك في وقته، حتى بعد إعادة تشغيل الهاتف."
-        AlertPermission.NOT_ASKED -> "اسمح بالإشعارات حتى يصلك تذكير الأحداث."
+        AlertPermission.GRANTED -> str(StrKeys.alerts_30)
+        AlertPermission.NOT_REQUIRED -> str(StrKeys.alerts_30)
+        AlertPermission.NOT_ASKED -> str(StrKeys.alerts_29)
         AlertPermission.DENIED ->
-            "الإشعارات مرفوضة من إعدادات النظام، والتذكيرات لن تصلك. افتح إعدادات التطبيق وفعّل الإشعارات."
+            str(StrKeys.alerts_28)
     }
 
     fun action(permission: AlertPermission): String? = when (permission) {
         AlertPermission.GRANTED, AlertPermission.NOT_REQUIRED -> null
-        AlertPermission.NOT_ASKED -> "السماح"
-        AlertPermission.DENIED -> "فتح الإعدادات"
+        AlertPermission.NOT_ASKED -> str(StrKeys.alerts_27)
+        AlertPermission.DENIED -> str(StrKeys.alerts_26)
     }
 
     /** The exact-alarm permission, which is what decides whether a reminder is minutes late. */
     fun exactTitle(exact: ExactState): String? =
-        if (exact == ExactState.DENIED) "التنبيهات غير دقيقة" else null
+        if (exact == ExactState.DENIED) str(StrKeys.alerts_25) else null
 
     fun exactBody(): String =
-        "النظام يؤجل التذكيرات حتى 15 دقيقة لأن التطبيق لا يملك إذن التنبيهات الدقيقة."
+        str(StrKeys.alerts_24)
 
     fun exactAction(exact: ExactState): String? =
-        if (exact == ExactState.DENIED) "اسمح بالتنبيهات الدقيقة" else null
+        if (exact == ExactState.DENIED) str(StrKeys.alerts_23) else null
 
-    fun dndTitle(): String = "الوضع الصامت مفعّل"
+    fun dndTitle(): String = str(StrKeys.alerts_22)
 
     fun dndBody(): String =
-        "الإشعارات ستصل، لكن بلا صوت. هذا إعداد النظام، لا التطبيق."
+        str(StrKeys.alerts_21)
 
-    fun testTitle(): String = "جرب التنبيه"
+    fun testTitle(): String = str(StrKeys.alerts_20)
 
     fun testBody(): String =
-        "سيصلك إشعار بعد دقيقة واحدة، بنفس المسار الذي يسلكه تذكير حقيقي. إذا تأخر، فالنظام هو الذي يؤجله."
+        str(StrKeys.alerts_19)
 
-    fun testAction(): String = "أرسل اختباراً"
+    fun testAction(): String = str(StrKeys.alerts_18)
 
     /**
      * After a rebuild: the count is the evidence that the reminders already in the system were
@@ -224,21 +226,21 @@ object AlertText {
      */
     fun resyncLine(state: AlertState): String? {
         val count = state.resyncedCount ?: return null
-        if (count == 0) return "لا تذكيرات قادمة الآن."
+        if (count == 0) return str(StrKeys.alerts_17)
         val exact = state.resyncedExact == true
         return if (exact) {
-            "أُعيدت جدولة ${ArabicFormat.remindersCount(count)} بدقة."
+            str(StrKeys.alerts_16, ArabicFormat.remindersCount(count))
         } else {
-            "أُعيدت جدولة ${ArabicFormat.remindersCount(count)}، لكن النظام ما زال يؤجلها."
+            str(StrKeys.alerts_15, ArabicFormat.remindersCount(count))
         }
     }
 
     fun testResult(state: AlertState): String? {
         val delay = state.testDelayMinutes ?: return null
         return when {
-            delay <= 0 -> "الاختبار وصل في وقته."
-            delay < 60 -> "الاختبار تأخر ${ArabicFormat.minutesCount(delay.toInt())}."
-            else -> "الاختبار تأخر ${ArabicFormat.hoursCount((delay / 60).toInt())}."
+            delay <= 0 -> str(StrKeys.alerts_14)
+            delay < 60 -> str(StrKeys.alerts_13, ArabicFormat.minutesCount(delay.toInt()))
+            else -> str(StrKeys.alerts_13, ArabicFormat.hoursCount((delay / 60).toInt()))
         }
     }
 }
@@ -324,15 +326,15 @@ object AlarmSync {
  * the same choice always lands on the same channel and a switch never leaves two live.
  */
 enum class AlertSound(val key: String, val label: String, val silent: Boolean) {
-    Bell("bell", "جرس", false),
-    Chime("chime", "نغمة", false),
-    Pulse("pulse", "نبض", false),
-    Wood("wood", "خشبي", false),
-    Silent("silent", "صامت", true);
+    Bell("bell", str(StrKeys.alerts_12), false),
+    Chime("chime", str(StrKeys.alerts_11), false),
+    Pulse("pulse", str(StrKeys.alerts_10), false),
+    Wood("wood", str(StrKeys.alerts_09), false),
+    Silent("silent", str(StrKeys.alerts_08), true);
 
     val channelId: String get() = "taqwim.reminders.$key"
 
-    val channelName: String get() = "تذكيرات تقويم — $label"
+    val channelName: String get() = str(StrKeys.alerts_07, label)
 
     companion object {
         /** The channel earlier builds posted to. Deleted once the first tone channel exists. */
@@ -417,14 +419,14 @@ object AlertChain {
     fun live(records: List<AlertChainRecord>, liveEventIds: Set<String>): List<AlertChainRecord> =
         records.filter { it.eventId in liveEventIds }
 
-    fun summary(): String = "التنبيه يتكرر كل 5 دقائق حتى تُلغيه، ويتوقف بعد ساعة."
+    fun summary(): String = str(StrKeys.alerts_06)
 
     fun body(): String =
-        "يعمل حتى بعد إعادة تشغيل الهاتف. يتوقف عند إزالة الإشعار أو الضغط على «إيقاف»."
+        str(StrKeys.alerts_05)
 
-    fun stoppedText(): String = "توقف تكرار التنبيه بعد ساعة."
+    fun stoppedText(): String = str(StrKeys.alerts_04)
 
-    fun dismissAction(): String = "إيقاف"
+    fun dismissAction(): String = str(StrKeys.alerts_03)
 
     /** The switch, as the settings table keeps it. On unless it was turned off. */
     const val SETTING_KEY_REPEAT = "alertRepeat"
@@ -448,9 +450,9 @@ object AlertChain {
     /** The card's wording with the switch on, and with it off. */
     fun onSummary(): String = summary()
 
-    fun offSummary(): String = "تنبيه واحد في وقت الحدث، بلا تكرار."
+    fun offSummary(): String = str(StrKeys.alerts_02)
 
-    fun offBody(): String = "التنبيه الواحد يصل في وقته، ويُلغى بإزالته. تشغيل التكرار يوقف التذكيرات المجدولة عند تنبيهها التالي."
+    fun offBody(): String = str(StrKeys.alerts_01)
 }
 
 /**

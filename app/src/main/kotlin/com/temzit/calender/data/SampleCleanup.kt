@@ -4,6 +4,8 @@ import com.temzit.calender.model.CalEvent
 import com.temzit.calender.model.CalendarAccount
 import java.time.LocalDate
 import java.time.ZoneId
+import com.temzit.calender.strings.StrKeys
+import com.temzit.calender.strings.str
 
 /**
  * Removes the sample rows an earlier build seeded, and nothing else.
@@ -58,7 +60,7 @@ object SampleCleanup {
         store.loadCalendars().forEach { calendar ->
             if (!isSeededCalendar(calendar)) return@forEach
             if (remaining.any { it.calendarId == calendar.id }) {
-                left += "تقويم «${calendar.name}» فيه أحداث ليست من العيّنة"
+                left += str(StrKeys.sweep_03, calendar.name)
                 return@forEach
             }
             store.deleteCalendar(calendar.id)
@@ -66,11 +68,11 @@ object SampleCleanup {
         }
         remaining.filter { event ->
             event.id.startsWith("provider-") && isSeededCalendarTitle(event)
-        }.forEach { left += "حدث من الهاتف «${it.title}»" }
+        }.forEach { left += str(StrKeys.sweep_02, it.title) }
         // A row that carries a seeded id but not the seeder's own creation instant is reported,
         // not deleted: it may be hers, written into an id the seeder happened to use.
         events.filterNot { it in seeded }.filter { it.id in markers(today, zone) }.forEach {
-            left += "«${it.title}» بمعرّف من العيّنة لكن ليس من إنشائها"
+            left += str(StrKeys.sweep_01, it.title)
         }
         return Report(seeded.size, removedCalendars, left)
     }

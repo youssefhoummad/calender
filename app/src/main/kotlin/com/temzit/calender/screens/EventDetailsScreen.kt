@@ -49,6 +49,8 @@ import com.temzit.calender.state.TaqwimState
 import com.temzit.calender.theme.CalTheme
 import com.temzit.calender.theme.Dims
 import java.time.LocalDateTime
+import com.temzit.calender.strings.StrKeys
+import com.temzit.calender.strings.str
 
 @Composable
 fun EventDetailsScreen(
@@ -69,17 +71,17 @@ fun EventDetailsScreen(
 
     Column(Modifier.fillMaxSize()) {
         CalTopBar(
-            title = "تفاصيل الحدث",
+            title = str(StrKeys.details_07),
             onBack = onBack,
             actions = {
                 Box {
-                    CalIconButton(CalIcon.More, onClick = { menuOpen = true }, label = "خيارات الحدث")
+                    CalIconButton(CalIcon.More, onClick = { menuOpen = true }, label = str(StrKeys.details_06))
                     CalMenu(
                         expanded = menuOpen,
                         onDismiss = { menuOpen = false },
                         items = listOf(
-                            "تعديل الحدث" to { onEdit(event.id) },
-                            "حذف الحدث" to {
+                            str(StrKeys.home_04) to { onEdit(event.id) },
+                            str(StrKeys.home_01) to {
                                 menuOpen = false
                                 if (state.isRecurring(event.id)) scopeMode = ScopeSheetMode.DELETE else onDelete(event.id)
                             },
@@ -104,7 +106,7 @@ fun EventDetailsScreen(
                         Spacer(Modifier.height(Dims.m))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (event.isAllDay) {
-                                Text("طوال اليوم", style = CalTheme.type.titleM, color = colors.accent)
+                                Text(str(StrKeys.create_20), style = CalTheme.type.titleM, color = colors.accent)
                             } else {
                                 // One run, forced LTR: the range reads 09:30 – 10:30 as a clock does,
                                 // and bidi cannot swap the two ends around it.
@@ -157,18 +159,18 @@ fun EventDetailsScreen(
                                 .clickable {
                                     if (!com.temzit.calender.data.LocationBridge.open(event.location)) {
                                         clipboard.setText(androidx.compose.ui.text.AnnotatedString(event.location))
-                                        state.snackbar = TaqwimState.Snackbar("نُسخ العنوان: ${event.location}")
+                                        state.snackbar = TaqwimState.Snackbar(str(StrKeys.details_05, event.location))
                                     }
                                 },
                         ) {
-                            CalRowItem(label = "الموقع", value = event.location, icon = CalIcon.Location)
+                            CalRowItem(label = str(StrKeys.create_24), value = event.location, icon = CalIcon.Location)
                         }
                         CalDivider()
                     }
                     Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                         CalIconViewSmall(CalIcon.Month, colors.textSecondary)
                         Spacer(Modifier.width(Dims.m))
-                        Text("التقويم", style = CalTheme.type.bodySmall, color = colors.textSecondary)
+                        Text(str(StrKeys.create_14), style = CalTheme.type.bodySmall, color = colors.textSecondary)
                         Spacer(Modifier.weight(1f))
                         val calendar = state.calendar(event.calendarId)
                         if (calendar != null) {
@@ -181,14 +183,14 @@ fun EventDetailsScreen(
                     // Every reminder the event carries, not just the first one: the form can
                     // set several and the details screen has to show what was set.
                     CalRowItem(
-                        label = "التذكير",
+                        label = str(StrKeys.create_11),
                         value = Reminders.summary(event.reminderMinutes),
                         icon = CalIcon.Bell,
                         onClick = { onEdit(event.id) },
                     )
                     CalDivider()
                     CalRowItem(
-                        label = "التكرار",
+                        label = str(StrKeys.create_09),
                         value = Recurrence.from(event.recurrenceRule).label,
                         icon = CalIcon.Repeat,
                     )
@@ -199,7 +201,7 @@ fun EventDetailsScreen(
                 Spacer(Modifier.height(Dims.m))
                 CalCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(Dims.l)) {
-                        Text("ملاحظات", style = CalTheme.type.label, color = colors.textSecondary)
+                        Text(str(StrKeys.create_08), style = CalTheme.type.label, color = colors.textSecondary)
                         Spacer(Modifier.height(6.dp))
                         Text(event.notes, style = CalTheme.type.body, color = colors.textPrimary)
                     }
@@ -208,15 +210,15 @@ fun EventDetailsScreen(
 
             Spacer(Modifier.height(Dims.m))
             Column(Modifier.padding(horizontal = Dims.xs)) {
-                StampLine("أُنشئ في", stamp(event, event.createdAt))
-                StampLine("آخر تعديل في", stamp(event, event.updatedAt))
+                StampLine(str(StrKeys.details_04), stamp(event, event.createdAt))
+                StampLine(str(StrKeys.details_03), stamp(event, event.updatedAt))
             }
 
             Spacer(Modifier.height(Dims.l))
             Row(horizontalArrangement = Arrangement.spacedBy(Dims.m)) {
-                CalButton("تعديل", onClick = { onEdit(event.id) }, style = CalButtonStyle.Secondary, icon = CalIcon.Edit, modifier = Modifier.weight(1f))
+                CalButton(str(StrKeys.details_02), onClick = { onEdit(event.id) }, style = CalButtonStyle.Secondary, icon = CalIcon.Edit, modifier = Modifier.weight(1f))
                 CalButton(
-                    "حذف",
+                    str(StrKeys.details_01),
                     onClick = {
                         if (state.isRecurring(event.id)) scopeMode = ScopeSheetMode.DELETE else onDelete(event.id)
                     },

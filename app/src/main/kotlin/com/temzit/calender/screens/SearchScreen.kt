@@ -39,6 +39,8 @@ import com.temzit.calender.model.SearchLayout
 import com.temzit.calender.state.TaqwimState
 import com.temzit.calender.theme.CalTheme
 import com.temzit.calender.theme.Dims
+import com.temzit.calender.strings.StrKeys
+import com.temzit.calender.strings.str
 
 /**
  * Search, in one of three layouts. [SearchLayout.Current] is what ships; the other two are the
@@ -71,13 +73,13 @@ fun SearchScreen(state: TaqwimState, layout: SearchLayout) {
     Column(Modifier.fillMaxSize()) {
         when (layout) {
             SearchLayout.Current -> {
-                CalTopBar(title = "البحث")
+                CalTopBar(title = str(StrKeys.search_09))
                 Column(Modifier.padding(horizontal = Dims.screenPadding)) {
                     CalField(
-                        label = "ابحث في الأحداث",
+                        label = str(StrKeys.search_15),
                         value = state.query,
                         onValueChange = { state.query = it },
-                        placeholder = "عنوان، مكان، أو ملاحظة",
+                        placeholder = str(StrKeys.search_14),
                         focusRequester = focusRequester,
                         trailing = {
                             if (state.query.isNotEmpty()) {
@@ -89,7 +91,7 @@ fun SearchScreen(state: TaqwimState, layout: SearchLayout) {
                     SearchChips(state)
                     Spacer(Modifier.height(Dims.m))
                     if (state.query.isBlank()) {
-                        CalEmptyState("اكتب للبحث في كل الأحداث", "النتائج تظهر أثناء الكتابة")
+                        CalEmptyState(str(StrKeys.search_13), str(StrKeys.search_12))
                     } else {
                         SearchCount(results.size)
                     }
@@ -106,7 +108,7 @@ fun SearchScreen(state: TaqwimState, layout: SearchLayout) {
                         label = "",
                         value = state.query,
                         onValueChange = { state.query = it },
-                        placeholder = "عنوان، مكان، تقويم، أو تاريخ",
+                        placeholder = str(StrKeys.search_11),
                         focusRequester = focusRequester,
                         pill = true,
                         compact = true,
@@ -124,7 +126,7 @@ fun SearchScreen(state: TaqwimState, layout: SearchLayout) {
                     Spacer(Modifier.height(Dims.m))
                     if (state.query.isBlank()) {
                         Text(
-                            "تظهر النتائج أثناء الكتابة",
+                            str(StrKeys.search_10),
                             style = CalTheme.type.caption,
                             color = colors.textSecondary,
                         )
@@ -140,7 +142,7 @@ fun SearchScreen(state: TaqwimState, layout: SearchLayout) {
             // behind. Examples stand in for an empty screen, so the wider scope is shown, not
             // described.
             SearchLayout.Scoped -> {
-                CalTopBar(title = "البحث")
+                CalTopBar(title = str(StrKeys.search_09))
                 Column(Modifier.padding(horizontal = Dims.screenPadding)) {
                     SearchChips(state)
                     Spacer(Modifier.height(Dims.s))
@@ -148,7 +150,7 @@ fun SearchScreen(state: TaqwimState, layout: SearchLayout) {
                         label = "",
                         value = state.query,
                         onValueChange = { state.query = it },
-                        placeholder = "ما الذي تبحث عنه؟",
+                        placeholder = str(StrKeys.search_08),
                         focusRequester = focusRequester,
                         pill = true,
                         compact = true,
@@ -163,19 +165,19 @@ fun SearchScreen(state: TaqwimState, layout: SearchLayout) {
                     )
                     Spacer(Modifier.height(Dims.xs))
                     Text(
-                        "يشمل البحث: العنوان، المكان، الملاحظة، اسم التقويم، والتاريخ",
+                        str(StrKeys.search_07),
                         style = CalTheme.type.caption,
                         color = colors.textSecondary,
                     )
                     Spacer(Modifier.height(Dims.m))
                     if (state.query.isBlank()) {
-                        Text("جرّب", style = CalTheme.type.label, color = colors.textSecondary)
+                        Text(str(StrKeys.search_06), style = CalTheme.type.label, color = colors.textSecondary)
                         Spacer(Modifier.height(Dims.xs))
                         FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(Dims.s),
                             verticalArrangement = Arrangement.spacedBy(Dims.s),
                         ) {
-                            listOf("رمضان", "العمل", "17 ديسمبر").forEach { example ->
+                            listOf(str(StrKeys.search_05), str(StrKeys.search_04), str(StrKeys.search_03)).forEach { example ->
                                 CalChip(
                                     text = example,
                                     selected = false,
@@ -213,7 +215,7 @@ fun SearchScreen(state: TaqwimState, layout: SearchLayout) {
 private fun SearchChips(state: TaqwimState) {
     CalChipRow {
         CalChip(
-            text = "كل التقاويم",
+            text = str(StrKeys.search_02),
             selected = state.searchCalendarId == null,
             onClick = { state.searchCalendarId = null },
         )
@@ -234,7 +236,7 @@ private fun SearchChips(state: TaqwimState) {
 @Composable
 private fun SearchCount(count: Int) {
     Text(
-        text = if (count == 0) "لا نتائج" else eventCountLabel(count),
+        text = if (count == 0) str(StrKeys.search_01) else eventCountLabel(count),
         style = CalTheme.type.label,
         color = CalTheme.colors.textSecondary,
     )

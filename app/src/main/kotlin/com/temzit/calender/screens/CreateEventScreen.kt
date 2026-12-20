@@ -51,6 +51,8 @@ import com.temzit.calender.model.Reminders
 import com.temzit.calender.state.TaqwimState
 import com.temzit.calender.theme.CalTheme
 import com.temzit.calender.theme.Dims
+import com.temzit.calender.strings.StrKeys
+import com.temzit.calender.strings.str
 
 /**
  * Create / edit. Same screen for both, because the fields are the same and one form is one
@@ -77,7 +79,7 @@ fun CreateEventScreen(
 
     fun update(next: EventDraft) = state.updateDraft(next)
 
-    val titleError = if (draft.title.isBlank()) "العنوان مطلوب" else null
+    val titleError = if (draft.title.isBlank()) str(StrKeys.create_31) else null
     val timingError = DraftRules.timingError(draft)
     // In the Android store the calendar is not assumed: she picks it, and the chips carry the
     // account so two calendars with the same name are not interchangeable.
@@ -103,13 +105,13 @@ fun CreateEventScreen(
         val failure = attempt.exceptionOrNull()
         if (failure != null) {
             state.snackbar = TaqwimState.Snackbar(
-                "تعذّر حفظ الحدث: ${failure.message ?: failure::class.java.simpleName}",
+                str(StrKeys.create_30, failure.message ?: failure::class.java.simpleName),
             )
             return
         }
         val result = attempt.getOrNull()
         if (result == null) {
-            state.snackbar = TaqwimState.Snackbar("لم يُحفظ الحدث. تحقّق من التقويم المختار.")
+            state.snackbar = TaqwimState.Snackbar(str(StrKeys.create_29))
             return
         }
         // Which calendar it went to, and whether a sync was asked for: she should never have to
@@ -128,10 +130,10 @@ fun CreateEventScreen(
         when (resolved.shift) {
             EventTimeRules.Shift.GAP -> {
                 val actual = EventTimeRules.localTime(state.deviceZone, resolved.instant)
-                "التوقيت ${draft.startLabel} غير موجود في هذا اليوم بسبب تغيير الساعة؛ سيُسجَّل ${ArabicFormat.time(actual.hour, actual.minute)}."
+                str(StrKeys.create_28, draft.startLabel, ArabicFormat.time(actual.hour, actual.minute))
             }
             EventTimeRules.Shift.OVERLAP ->
-                "التوقيت ${draft.startLabel} يتكرر مرتين في هذا اليوم؛ سيُسجَّل في المرة الأولى."
+                str(StrKeys.create_27, draft.startLabel)
             else -> null
         }
     }
@@ -139,7 +141,7 @@ fun CreateEventScreen(
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             CalTopBar(
-                title = if (editingId == null) "حدث جديد" else "تعديل الحدث",
+                title = if (editingId == null) str(StrKeys.home_08) else str(StrKeys.home_04),
                 onBack = onClose,
             )
             Column(
@@ -150,10 +152,10 @@ fun CreateEventScreen(
                     .padding(horizontal = Dims.screenPadding),
             ) {
                 CalField(
-                    label = "العنوان",
+                    label = str(StrKeys.create_26),
                     value = draft.title,
                     onValueChange = { update(draft.copy(title = it)) },
-                    placeholder = "مثال: اجتماع فريق التصميم",
+                    placeholder = str(StrKeys.create_25),
                 )
                 if (titleError != null) {
                     Spacer(Modifier.height(Dims.xs))
@@ -161,17 +163,17 @@ fun CreateEventScreen(
                 }
                 Spacer(Modifier.height(Dims.l))
                 CalField(
-                    label = "الموقع",
+                    label = str(StrKeys.create_24),
                     value = draft.location,
                     onValueChange = { update(draft.copy(location = it)) },
-                    placeholder = "مثال: مكتب المراكش",
+                    placeholder = str(StrKeys.create_23),
                 )
                 Spacer(Modifier.height(Dims.l))
 
-                Text("النوع", style = CalTheme.type.label, color = colors.textSecondary)
+                Text(str(StrKeys.create_22), style = CalTheme.type.label, color = colors.textSecondary)
                 Spacer(Modifier.height(6.dp))
                 CalSegmented(
-                    options = listOf("بوقت", "طوال اليوم"),
+                    options = listOf(str(StrKeys.create_21), str(StrKeys.create_20)),
                     selectedIndex = if (draft.isAllDay) 1 else 0,
                     onSelect = { update(draft.copy(isAllDay = it == 1)) },
                 )
@@ -184,7 +186,7 @@ fun CreateEventScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Column(Modifier.weight(1f)) {
-                                Text("التاريخ", style = CalTheme.type.label, color = colors.textSecondary)
+                                Text(str(StrKeys.create_19), style = CalTheme.type.label, color = colors.textSecondary)
                                 Spacer(Modifier.height(2.dp))
                                 CalDualDate(draft.date, primaryStyle = CalTheme.type.titleM)
                             }
@@ -197,7 +199,7 @@ fun CreateEventScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Column(Modifier.weight(1f)) {
-                                    Text("إلى تاريخ", style = CalTheme.type.label, color = colors.textSecondary)
+                                    Text(str(StrKeys.create_18), style = CalTheme.type.label, color = colors.textSecondary)
                                     Spacer(Modifier.height(2.dp))
                                     CalDualDate(draft.allDayEndDate ?: draft.date, primaryStyle = CalTheme.type.titleM)
                                 }
@@ -206,14 +208,14 @@ fun CreateEventScreen(
                         } else {
                             CalDivider()
                             Row(Modifier.fillMaxWidth().padding(vertical = Dims.m), verticalAlignment = Alignment.CenterVertically) {
-                                TimeCell("يبدأ", draft.startLabel, Modifier.weight(1f)) { state.timeTarget = 0 }
+                                TimeCell(str(StrKeys.create_17), draft.startLabel, Modifier.weight(1f)) { state.timeTarget = 0 }
                                 Box(Modifier.width(1.dp).height(36.dp).background(colors.divider))
                                 Spacer(Modifier.width(Dims.m))
-                                TimeCell("ينتهي", draft.endLabel, Modifier.weight(1f)) { state.timeTarget = 1 }
+                                TimeCell(str(StrKeys.create_16), draft.endLabel, Modifier.weight(1f)) { state.timeTarget = 1 }
                             }
                             CalDivider()
                             Row(Modifier.fillMaxWidth().padding(vertical = Dims.m), verticalAlignment = Alignment.CenterVertically) {
-                                Text("التوقيت", style = CalTheme.type.label, color = colors.textSecondary)
+                                Text(str(StrKeys.create_15), style = CalTheme.type.label, color = colors.textSecondary)
                                 Spacer(Modifier.weight(1f))
                                 Text(
                                     text = EventTimeRules.zoneLabel(
@@ -244,7 +246,7 @@ fun CreateEventScreen(
                 }
 
                 Spacer(Modifier.height(Dims.l))
-                Text("التقويم", style = CalTheme.type.label, color = colors.textSecondary)
+                Text(str(StrKeys.create_14), style = CalTheme.type.label, color = colors.textSecondary)
                 Spacer(Modifier.height(6.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Dims.s), verticalArrangement = Arrangement.spacedBy(Dims.s)) {
                     state.calendars.forEach { calendar ->
@@ -259,12 +261,12 @@ fun CreateEventScreen(
 
                 if (needsCalendar) {
                     Spacer(Modifier.height(Dims.xs))
-                    Text("اختر تقويماً لهذا الحدث.", style = CalTheme.type.caption, color = colors.accent)
+                    Text(str(StrKeys.create_13), style = CalTheme.type.caption, color = colors.accent)
                 }
                 if (editingSeries) {
                     Spacer(Modifier.height(Dims.xs))
                     Text(
-                        "تعديل حدث متكرر غير مدعوم بعد. يمكنك إنشاء حدث منفصل بدلاً منه.",
+                        str(StrKeys.create_12),
                         style = CalTheme.type.caption,
                         color = colors.accent,
                     )
@@ -272,7 +274,7 @@ fun CreateEventScreen(
 
                 Spacer(Modifier.height(Dims.l))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("التذكير", style = CalTheme.type.label, color = colors.textSecondary)
+                    Text(str(StrKeys.create_11), style = CalTheme.type.label, color = colors.textSecondary)
                     Spacer(Modifier.weight(1f))
                     if (draft.reminderMinutes.isNotEmpty()) {
                         Text(
@@ -308,7 +310,7 @@ fun CreateEventScreen(
                         .padding(vertical = Dims.s),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("خيارات إضافية", style = CalTheme.type.label, color = colors.accent)
+                    Text(str(StrKeys.create_10), style = CalTheme.type.label, color = colors.accent)
                     Spacer(Modifier.width(Dims.xs))
                     CalIconView(
                         if (showAdvanced) CalIcon.ChevronUp else CalIcon.ChevronDown,
@@ -319,7 +321,7 @@ fun CreateEventScreen(
                 }
                 if (showAdvanced) {
                 Spacer(Modifier.height(Dims.l))
-                Text("التكرار", style = CalTheme.type.label, color = colors.textSecondary)
+                Text(str(StrKeys.create_09), style = CalTheme.type.label, color = colors.textSecondary)
                 Spacer(Modifier.height(6.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Dims.s), verticalArrangement = Arrangement.spacedBy(Dims.s)) {
                     Recurrence.entries.forEach { recurrence ->
@@ -333,10 +335,10 @@ fun CreateEventScreen(
 
                 Spacer(Modifier.height(Dims.l))
                 CalField(
-                    label = "ملاحظات",
+                    label = str(StrKeys.create_08),
                     value = draft.notes,
                     onValueChange = { update(draft.copy(notes = it)) },
-                    placeholder = "أي تفاصيل تريد تذكرها",
+                    placeholder = str(StrKeys.create_07),
                     singleLine = false,
                     minLines = 3,
                 )
@@ -361,7 +363,7 @@ fun CreateEventScreen(
                 // The Android store has no writable calendar: say so here rather than accept a
                 // save it cannot keep.
                 Text(
-                    "لا يوجد تقويم قابل للكتابة على هذا الهاتف. اختر تقويماً آخر أو استخدم المخزن المحلي.",
+                    str(StrKeys.create_06),
                     style = CalTheme.type.bodySmall,
                     color = CalTheme.colors.accent,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.s),
@@ -369,7 +371,7 @@ fun CreateEventScreen(
             }
             Box(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.s)) {
                 CalButton(
-                    text = if (editingId == null) "حفظ الحدث" else "حفظ التعديلات",
+                    text = if (editingId == null) str(StrKeys.create_05) else str(StrKeys.create_04),
                     onClick = { save() },
                     enabled = canSave && state.storeCanWrite,
                     modifier = Modifier.fillMaxWidth(),
@@ -396,7 +398,7 @@ fun CreateEventScreen(
                 today = state.today,
                 weekStart = state.weekStart,
                 eventsByDay = emptyMap(),
-                title = "تاريخ الانتهاء",
+                title = str(StrKeys.create_03),
                 onDismiss = { state.endDatePickerOpen = false },
                 onConfirm = {
                     update(draft.copy(allDayEndDate = it))
@@ -409,7 +411,7 @@ fun CreateEventScreen(
             // Keyed on the target, so opening the other field starts from that field's own time.
             androidx.compose.runtime.key(state.timeTarget) {
             CalTimePickerDialog(
-                title = if (start) "وقت البداية" else "وقت النهاية",
+                title = if (start) str(StrKeys.create_02) else str(StrKeys.create_01),
                 hour = if (start) draft.startHour else draft.endHour,
                 minute = if (start) draft.startMinute else draft.endMinute,
                 onDismiss = { state.timeTarget = -1 },

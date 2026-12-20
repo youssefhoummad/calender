@@ -44,6 +44,8 @@ import com.temzit.calender.theme.Dims
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
+import com.temzit.calender.strings.StrKeys
+import com.temzit.calender.strings.str
 
 /**
  * The calendar's own seven-column grid. It is a grid in its own right: the same 16dp screen
@@ -163,9 +165,9 @@ fun CalDayCell(
     // states that change what the tap does. Without this the cell announced a bare number.
     val described = buildString {
         append(ArabicFormat.gregorianFull(date))
-        if (events.isNotEmpty()) append("، ").append(ArabicFormat.eventsCount(events.size))
-        if (isToday) append("، اليوم")
-        if (selected) append("، محدد")
+        if (events.isNotEmpty()) append(str(StrKeys.grid_06)).append(ArabicFormat.eventsCount(events.size))
+        if (isToday) append(str(StrKeys.grid_05))
+        if (selected) append(str(StrKeys.grid_04))
     }
 
     Column(
@@ -292,7 +294,7 @@ fun CalEventCard(
             Row(Modifier.padding(horizontal = Dims.m, vertical = Dims.m).height(IntrinsicSize.Min)) {
                 Column(Modifier.width(54.dp)) {
                     if (event.isAllDay) {
-                        Text("طوال اليوم", style = CalTheme.type.time, color = colors.accent, maxLines = 2)
+                        Text(str(StrKeys.create_20), style = CalTheme.type.time, color = colors.accent, maxLines = 2)
                     } else {
                         Text(
                             text = ArabicFormat.time(event.startTime!!.hour, event.startTime!!.minute),
@@ -328,9 +330,9 @@ fun CalEventCard(
                             ) {
                                 Text(
                                     text = when {
-                                        isLive -> "الآن"
-                                        isSoon -> "قريبا"
-                                        else -> "انتهى"
+                                        isLive -> str(StrKeys.grid_03)
+                                        isSoon -> str(StrKeys.grid_02)
+                                        else -> str(StrKeys.grid_01)
                                     },
                                     style = CalTheme.type.caption,
                                     color = if (isLive) colors.accent else colors.textSecondary,

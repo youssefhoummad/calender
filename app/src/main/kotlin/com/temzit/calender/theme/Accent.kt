@@ -4,6 +4,8 @@ import androidx.compose.ui.graphics.Color
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
+import com.temzit.calender.strings.StrKeys
+import com.temzit.calender.strings.str
 
 /**
  * The accent presets.
@@ -104,7 +106,7 @@ object Accents {
     /** The default first: it is the colour she already approved, unchanged. */
     val Red = Accent(
         key = "red",
-        label = "الأحمر",
+        label = str(StrKeys.accent_06),
         light = AccentShades(
             accent = LightPalette.accent,
             soft = LightPalette.accentSoft,
@@ -121,11 +123,11 @@ object Accents {
 
     // The dark blues and purples are lighter than the usual platform values: on the dark surface a
     // dim accent reads worse than the default red, which the bar in LC3 does not allow.
-    val Blue = preset("blue", "الأزرق", Color(0xFF007AFF), Color(0xFF3399FF))
-    val Green = preset("green", "الأخضر", Color(0xFF248A3D), Color(0xFF30D158))
-    val Orange = preset("orange", "البرتقالي", Color(0xFFC2410C), Color(0xFFFF9F0A))
-    val Purple = preset("purple", "البنفسجي", Color(0xFF8944AB), Color(0xFFC77DFF))
-    val Teal = preset("teal", "السماوي", Color(0xFF0E7490), Color(0xFF40C8E0))
+    val Blue = preset("blue", str(StrKeys.accent_05), Color(0xFF007AFF), Color(0xFF3399FF))
+    val Green = preset("green", str(StrKeys.accent_04), Color(0xFF248A3D), Color(0xFF30D158))
+    val Orange = preset("orange", str(StrKeys.accent_03), Color(0xFFC2410C), Color(0xFFFF9F0A))
+    val Purple = preset("purple", str(StrKeys.accent_02), Color(0xFF8944AB), Color(0xFFC77DFF))
+    val Teal = preset("teal", str(StrKeys.accent_01), Color(0xFF0E7490), Color(0xFF40C8E0))
 
     /** The order she sees: the default, then the rest. */
     val all: List<Accent> = listOf(Red, Blue, Green, Orange, Purple, Teal)

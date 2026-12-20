@@ -36,6 +36,8 @@ import com.temzit.calender.theme.Dims
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
+import com.temzit.calender.strings.StrKeys
+import com.temzit.calender.strings.str
 
 /** A modal that reuses the calendar's own seven-column grid, so picking a date looks like the month. */
 @Composable
@@ -44,7 +46,7 @@ fun CalDatePickerDialog(
     today: LocalDate,
     weekStart: DayOfWeek,
     eventsByDay: Map<LocalDate, List<CalEvent>>,
-    title: String = "اختيار التاريخ",
+    title: String = str(StrKeys.dialogs_18),
     onDismiss: () -> Unit,
     onConfirm: (LocalDate) -> Unit,
 ) {
@@ -58,7 +60,7 @@ fun CalDatePickerDialog(
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(title, style = CalTheme.type.titleL, color = colors.textPrimary)
                     Spacer(Modifier.weight(1f))
-                    CalIconButton(CalIcon.Close, onClick = onDismiss, label = "إغلاق", tint = colors.textSecondary, size = 32.dp, iconSize = 16.dp)
+                    CalIconButton(CalIcon.Close, onClick = onDismiss, label = str(StrKeys.dialogs_14), tint = colors.textSecondary, size = 32.dp, iconSize = 16.dp)
                 }
                 Spacer(Modifier.height(Dims.s))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -66,8 +68,8 @@ fun CalDatePickerDialog(
                         Text(ArabicFormat.gregorianMonth(month), style = CalTheme.type.titleM, color = colors.textPrimary)
                         Text(ArabicFormat.hijriMonthRange(month), style = CalTheme.type.caption, color = colors.textSecondary)
                     }
-                    CalIconButton(CalIcon.Back, onClick = { month = month.minusMonths(1) }, label = "الشهر السابق", tint = colors.textSecondary, size = 36.dp, iconSize = 18.dp)
-                    CalIconButton(CalIcon.Forward, onClick = { month = month.plusMonths(1) }, label = "الشهر التالي", tint = colors.textSecondary, size = 36.dp, iconSize = 18.dp)
+                    CalIconButton(CalIcon.Back, onClick = { month = month.minusMonths(1) }, label = str(StrKeys.dialogs_17), tint = colors.textSecondary, size = 36.dp, iconSize = 18.dp)
+                    CalIconButton(CalIcon.Forward, onClick = { month = month.plusMonths(1) }, label = str(StrKeys.dialogs_16), tint = colors.textSecondary, size = 36.dp, iconSize = 18.dp)
                 }
                 Spacer(Modifier.height(Dims.s))
                 CalMonthGrid(
@@ -83,8 +85,8 @@ fun CalDatePickerDialog(
                 CalDualDate(picked, Modifier.fillMaxWidth())
                 Spacer(Modifier.height(Dims.l))
                 Row(horizontalArrangement = Arrangement.spacedBy(Dims.m)) {
-                    CalButton("إلغاء", onClick = onDismiss, style = CalButtonStyle.Secondary, modifier = Modifier.weight(1f))
-                    CalButton("اختيار", onClick = { onConfirm(picked) }, modifier = Modifier.weight(1f))
+                    CalButton(str(StrKeys.dialogs_10), onClick = onDismiss, style = CalButtonStyle.Secondary, modifier = Modifier.weight(1f))
+                    CalButton(str(StrKeys.dialogs_15), onClick = { onConfirm(picked) }, modifier = Modifier.weight(1f))
                 }
             }
         }
@@ -112,7 +114,7 @@ fun CalTimePickerDialog(
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(title, style = CalTheme.type.titleL, color = colors.textPrimary)
                     Spacer(Modifier.weight(1f))
-                    CalIconButton(CalIcon.Close, onClick = onDismiss, label = "إغلاق", tint = colors.textSecondary, size = 32.dp, iconSize = 16.dp)
+                    CalIconButton(CalIcon.Close, onClick = onDismiss, label = str(StrKeys.dialogs_14), tint = colors.textSecondary, size = 32.dp, iconSize = 16.dp)
                 }
                 Spacer(Modifier.height(Dims.m))
                 Text(
@@ -125,7 +127,7 @@ fun CalTimePickerDialog(
                 Spacer(Modifier.height(Dims.m))
                 Row(Modifier.fillMaxWidth().height(200.dp), horizontalArrangement = Arrangement.spacedBy(Dims.m)) {
                     Column(Modifier.weight(1f)) {
-                        Text("الساعة", style = CalTheme.type.label, color = colors.textSecondary, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                        Text(str(StrKeys.dialogs_13), style = CalTheme.type.label, color = colors.textSecondary, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                         LazyColumn(Modifier.fillMaxWidth()) {
                             items(hours) { value ->
                                 PickerRow(ArabicFormat.hourLabel(value), value == h) { h = value }
@@ -133,7 +135,7 @@ fun CalTimePickerDialog(
                         }
                     }
                     Column(Modifier.weight(1f)) {
-                        Text("الدقيقة", style = CalTheme.type.label, color = colors.textSecondary, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                        Text(str(StrKeys.dialogs_12), style = CalTheme.type.label, color = colors.textSecondary, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                         LazyColumn(Modifier.fillMaxWidth()) {
                             items(minutes) { value ->
                                 PickerRow(ArabicFormat.time24(0, value).substringAfter(":"), value == m) { m = value }
@@ -143,8 +145,8 @@ fun CalTimePickerDialog(
                 }
                 Spacer(Modifier.height(Dims.l))
                 Row(horizontalArrangement = Arrangement.spacedBy(Dims.m)) {
-                    CalButton("إلغاء", onClick = onDismiss, style = CalButtonStyle.Secondary, modifier = Modifier.weight(1f))
-                    CalButton("تم", onClick = { onConfirm(h, m) }, modifier = Modifier.weight(1f))
+                    CalButton(str(StrKeys.dialogs_10), onClick = onDismiss, style = CalButtonStyle.Secondary, modifier = Modifier.weight(1f))
+                    CalButton(str(StrKeys.dialogs_11), onClick = { onConfirm(h, m) }, modifier = Modifier.weight(1f))
                 }
             }
         }
@@ -227,7 +229,7 @@ fun CalActionSheet(
                 }
             }
             CalButton(
-                text = "إلغاء",
+                text = str(StrKeys.dialogs_10),
                 onClick = onDismiss,
                 style = CalButtonStyle.Secondary,
                 modifier = Modifier.fillMaxWidth().padding(start = Dims.m, end = Dims.m, bottom = Dims.m),
@@ -251,26 +253,26 @@ fun CalScopeSheet(
     onDismiss: () -> Unit,
 ) {
     val title = when (mode) {
-        ScopeSheetMode.EDIT -> "تعديل حدث متكرر"
-        ScopeSheetMode.DELETE -> "حذف حدث متكرر"
+        ScopeSheetMode.EDIT -> str(StrKeys.dialogs_09)
+        ScopeSheetMode.DELETE -> str(StrKeys.dialogs_08)
     }
     val rows = when (mode) {
         ScopeSheetMode.EDIT -> listOf(
-            "هذه النسخة فقط" to com.temzit.calender.components.CalIcon.Edit,
-            "هذه النسخة وما بعدها" to com.temzit.calender.components.CalIcon.Repeat,
+            str(StrKeys.dialogs_07) to com.temzit.calender.components.CalIcon.Edit,
+            str(StrKeys.dialogs_06) to com.temzit.calender.components.CalIcon.Repeat,
             // The series row is not an arrow like the row above it, and it is not a trash can:
             // editing a series is not deleting it. A calendar page reads as "the whole thing".
-            "كل التكرارات" to com.temzit.calender.components.CalIcon.Calendar,
+            str(StrKeys.dialogs_05) to com.temzit.calender.components.CalIcon.Calendar,
         )
         ScopeSheetMode.DELETE -> listOf(
-            "إلغاء هذه النسخة فقط" to com.temzit.calender.components.CalIcon.Close,
-            "إلغاء هذه النسخة وما بعدها" to com.temzit.calender.components.CalIcon.Repeat,
-            "حذف كل التكرارات" to com.temzit.calender.components.CalIcon.Trash,
+            str(StrKeys.dialogs_04) to com.temzit.calender.components.CalIcon.Close,
+            str(StrKeys.dialogs_03) to com.temzit.calender.components.CalIcon.Repeat,
+            str(StrKeys.dialogs_02) to com.temzit.calender.components.CalIcon.Trash,
         )
     }
     CalActionSheet(
         title = title,
-        subtitle = "النسخة: $dateLabel",
+        subtitle = str(StrKeys.dialogs_01, dateLabel),
         actions = rows,
         onAction = { index ->
             onScope(

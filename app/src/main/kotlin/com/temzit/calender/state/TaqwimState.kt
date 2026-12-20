@@ -30,6 +30,8 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
 import java.time.ZoneId
+import com.temzit.calender.strings.StrKeys
+import com.temzit.calender.strings.str
 
 /**
  * One state holder for the whole app: events, the month being looked at, the selected day,
@@ -329,8 +331,8 @@ class TaqwimState(
         val markers = com.temzit.calender.data.StoreMigration.markersAfter(plan, source, copiedMarkers())
         copiedMarkersState = markers
         store?.putSetting(KEY_COPIED_MARKERS, markers.joinToString("|"))
-        copyNotice = "نُسخ ${plan.toWrite.size} حدثاً · موجود مسبقاً ${plan.alreadyThere} · " +
-            "لم تُنسخ ${plan.skippedOccurrences} نسخة من أحداث متكررة"
+        copyNotice = str(StrKeys.state_21, plan.toWrite.size, plan.alreadyThere) +
+            str(StrKeys.state_20, plan.skippedOccurrences)
         return plan
     }
 
@@ -824,13 +826,13 @@ class TaqwimState(
                 val instanceId = RecurrenceExpander.instanceId(series.id, occurrence)
                 val override = built.copy(id = instanceId, recurrenceRule = null)
                 applyWrites(ScopeEdits.thisOnly(series, occurrence, override, instanceId))
-                SaveResult(override, "عُدّلت هذه النسخة فقط")
+                SaveResult(override, str(StrKeys.state_19))
             }
             else -> {
                 val newSeriesId = "ev-${nextId++}"
                 val tail = built.copy(id = newSeriesId, recurrenceRule = series.recurrenceRule)
                 applyWrites(ScopeEdits.thisAndFuture(series, occurrence, tail, newSeriesId))
-                SaveResult(tail, "عُدّلت هذه النسخة وما بعدها")
+                SaveResult(tail, str(StrKeys.state_18))
             }
         }
     }
@@ -844,17 +846,17 @@ class TaqwimState(
         return when (scope) {
             EditScope.ALL -> {
                 applyWrites(ScopeEdits.allDelete(series, exceptions.filter { it.seriesId == series.id }))
-                snackbar = Snackbar("حُذفت سلسلة «${series.title}»")
+                snackbar = Snackbar(str(StrKeys.state_17, series.title))
                 true
             }
             EditScope.THIS_ONLY -> {
                 applyWrites(ScopeEdits.thisOnlyDelete(series, occurrence, exceptionFor(series.id, occurrence)))
-                snackbar = Snackbar("أُلغيت نسخة $label. السلسلة باقية.", actionLabel = null)
+                snackbar = Snackbar(str(StrKeys.state_16, label), actionLabel = null)
                 true
             }
             EditScope.THIS_AND_FUTURE -> {
                 applyWrites(ScopeEdits.thisAndFutureDelete(series, occurrence))
-                snackbar = Snackbar("أُلغيت نسخ $label وما بعدها")
+                snackbar = Snackbar(str(StrKeys.state_15, label))
                 true
             }
         }
@@ -1029,11 +1031,11 @@ class TaqwimState(
      * shows; null means it was deleted.
      */
     fun deleteCalendar(id: String): String? {
-        val calendar = calendars.firstOrNull { it.id == id } ?: return "التقويم غير موجود"
-        if (calendars.size == 1) return "يجب أن يبقى تقويم واحد على الأقل"
+        val calendar = calendars.firstOrNull { it.id == id } ?: return str(StrKeys.state_14)
+        if (calendars.size == 1) return str(StrKeys.state_13)
         val count = eventsInCalendar(id)
         if (count > 0) {
-            return "«${calendar.name}» فيه ${com.temzit.calender.calendar.ArabicFormat.eventsCount(count)}. انقلها أو احذفها أولاً."
+            return str(StrKeys.state_12, calendar.name, com.temzit.calender.calendar.ArabicFormat.eventsCount(count))
         }
         calendars = calendars.filterNot { it.id == id }
         val target = store
@@ -1146,9 +1148,9 @@ class TaqwimState(
             timing = Timing.Timed(start.instant, fixedEnd.instant)
             notice = when {
                 start.shift == EventTimeRules.Shift.GAP ->
-                    "التوقيت ${draft.startLabel} غير موجود في هذا اليوم بسبب تغيير الساعة؛ سُجّل ${EventTimeRules.localTime(zone, start.instant).let { com.temzit.calender.calendar.ArabicFormat.time(it.hour, it.minute) }}."
+                    str(StrKeys.state_11, draft.startLabel, EventTimeRules.localTime(zone, start.instant).let { com.temzit.calender.calendar.ArabicFormat.time(it.hour, it.minute) })
                 start.shift == EventTimeRules.Shift.OVERLAP ->
-                    "التوقيت ${draft.startLabel} يتكرر مرتين في هذا اليوم؛ سُجّل في المرة الأولى."
+                    str(StrKeys.state_10, draft.startLabel)
                 else -> null
             }
         }
@@ -1198,12 +1200,12 @@ class TaqwimState(
         // No destination, no import. The Android store can hold a work or shared calendar, and an
         // import that picks one for her is the mistake this afternoon was spent removing.
         if (destinationCalendarId.isNullOrBlank()) {
-            snackbar = Snackbar("اختر تقويماً قبل الاستيراد")
+            snackbar = Snackbar(str(StrKeys.state_09))
             return 0
         }
         val parsed = com.temzit.calender.data.Ics.decode(text, deviceZone)
         if (parsed.isEmpty()) {
-            snackbar = Snackbar("لم يحتوِ الملف أحداثاً يمكن قراءتها")
+            snackbar = Snackbar(str(StrKeys.state_08))
             return 0
         }
         val target = store
@@ -1217,7 +1219,7 @@ class TaqwimState(
                 events = target.loadEvents()
             }
         }
-        snackbar = Snackbar("أُضيف ${com.temzit.calender.calendar.ArabicFormat.eventsCount(parsed.size)} من الملف")
+        snackbar = Snackbar(str(StrKeys.state_07, com.temzit.calender.calendar.ArabicFormat.eventsCount(parsed.size)))
         return parsed.size
     }
 
@@ -1231,7 +1233,7 @@ class TaqwimState(
         val copy = source.copy(
             id = "ev-${nextId++}",
             timing = timing,
-            title = "${source.title} (نسخة)",
+            title = str(StrKeys.state_06, source.title),
             createdAt = now,
             updatedAt = now,
         )
@@ -1243,7 +1245,7 @@ class TaqwimState(
                 events = target.loadEvents()
             }
         }
-        snackbar = Snackbar("نُسخ «${source.title}»")
+        snackbar = Snackbar(str(StrKeys.state_05, source.title))
         return copy
     }
 
@@ -1253,7 +1255,7 @@ class TaqwimState(
         val lines = mutableListOf(event.title)
         lines += com.temzit.calender.calendar.ArabicFormat.gregorianFull(event.date)
         lines += when (val t = event.timing) {
-            is Timing.AllDay -> "طوال اليوم"
+            is Timing.AllDay -> str(StrKeys.create_20)
             is Timing.Timed -> {
                 val zone = event.timeZone
                 val start = t.start.atZone(zone)
@@ -1303,7 +1305,7 @@ class TaqwimState(
         // a wipe left the next event pointing at a calendar that no longer existed.
         val fresh = com.temzit.calender.model.CalendarAccount(
             id = DEFAULT_CALENDAR_ID,
-            name = "تقويمي",
+            name = str(StrKeys.state_04),
             colorArgb = 0xFFFF3B30,
         )
         calendars = listOf(fresh)
@@ -1341,7 +1343,7 @@ class TaqwimState(
         events = events.filterIndexed { i, _ -> i != index }
         val target = store
         if (target != null) storage.launch { target.delete(eventId) }
-        snackbar = Snackbar("تم حذف «${deleted!!.event.title}»", actionLabel = "تراجع", undo = true)
+        snackbar = Snackbar(str(StrKeys.state_03, deleted!!.event.title), actionLabel = str(StrKeys.state_02), undo = true)
         return true
     }
 
@@ -1353,7 +1355,7 @@ class TaqwimState(
         list.add(snapshot.index.coerceIn(0, list.size), snapshot.event)
         events = list
         deleted = null
-        snackbar = Snackbar("تم التراجع عن الحذف")
+        snackbar = Snackbar(str(StrKeys.state_01))
         return true
     }
 

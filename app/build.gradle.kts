@@ -71,10 +71,17 @@ val generateStrings by tasks.registering {
         val document = factory.newDocumentBuilder().parse(stringsXml)
         val nodes = document.getElementsByTagName("string")
         data class Entry(val key: String, val text: String)
+        /** Android's own escapes and its optional surrounding quotes, turned into plain text. */
+        fun plain(raw: String): String {
+            var t = raw
+            if (t.length >= 2 && t.startsWith("\"") && t.endsWith("\"")) t = t.substring(1, t.length - 1)
+            return t.replace("\\n", "\n").replace("\\t", "\t")
+                .replace("\\'", "'").replace("\\\"", "\"").replace("\\\\", "\\")
+        }
         val entries = (0 until nodes.length).map { i ->
             val node = nodes.item(i)
             val key = node.attributes.getNamedItem("name").nodeValue
-            Entry(key, node.textContent)
+            Entry(key, plain(node.textContent))
         }
         fun write(dir: File, name: String, body: String) {
             val file = File(dir, "com/temzit/calender/strings/$name")
@@ -88,7 +95,14 @@ val generateStrings by tasks.registering {
             "}\n")
         write(stringsDesktopDir.get().asFile, "StrDesktopValues.kt", header +
             "internal object StrDesktopValues {\n    val all: Map<String, String> = mapOf(\n" +
-            entries.joinToString("") { "        StrKeys.${it.key} to \"${it.text.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n")}\",\n" } +
+            entries.joinToString("") {
+                val escaped = it.text
+                    .replace("\\", "\\\\")
+                    .replace("\"", "\\\"")
+                    .replace("\n", "\\n")
+                    .replace("$", "\\$")
+                "        StrKeys.${it.key} to \"$escaped\",\n"
+            } +
             "    )\n}\n")
         write(stringsAndroidDir.get().asFile, "StrAndroidIds.kt", header +
             "import com.temzit.calender.R\n\ninternal object StrAndroidIds {\n    val all: Map<String, Int> = mapOf(\n" +

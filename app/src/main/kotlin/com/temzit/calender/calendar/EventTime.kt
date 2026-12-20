@@ -6,6 +6,8 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import com.temzit.calender.strings.StrKeys
+import com.temzit.calender.strings.str
 
 /**
  * All time arithmetic for events, including the daylight-saving edge cases.
@@ -88,14 +90,14 @@ object EventTimeRules {
         return if (minutes == 0) "GMT$sign$hours" else "GMT$sign$hours:$minutes"
     }
 
-    /** A readable zone label: "الدار البيضاء (GMT+1)". */
+    /** A readable zone label: str(StrKeys.evtime_06). */
     fun zoneLabel(zone: ZoneId, instant: Instant): String {
         val city = when (zone.id) {
-            "Africa/Casablanca" -> "الدار البيضاء"
-            "Europe/Paris" -> "باريس"
-            "Europe/London" -> "لندن"
-            "Asia/Riyadh" -> "الرياض"
-            "Asia/Dubai" -> "دبي"
+            "Africa/Casablanca" -> str(StrKeys.evtime_05)
+            "Europe/Paris" -> str(StrKeys.evtime_04)
+            "Europe/London" -> str(StrKeys.evtime_03)
+            "Asia/Riyadh" -> str(StrKeys.evtime_02)
+            "Asia/Dubai" -> str(StrKeys.evtime_01)
             "UTC" -> "UTC"
             else -> zone.id
         }

@@ -54,6 +54,8 @@ import com.temzit.calender.theme.CalTheme
 import com.temzit.calender.theme.Dims
 import java.time.LocalDate
 import java.time.LocalTime
+import com.temzit.calender.strings.StrKeys
+import com.temzit.calender.strings.str
 
 /**
  * The hour grid shared by the Day view and the Week view.
@@ -126,7 +128,7 @@ fun CalTimeGrid(
                     contentAlignment = Alignment.TopEnd,
                 ) {
                     Text(
-                        "طوال اليوم",
+                        str(StrKeys.create_20),
                         style = CalTheme.type.caption.copy(fontSize = 9.sp, lineHeight = 14.sp, textAlign = TextAlign.End),
                         color = colors.textSecondary,
                         maxLines = 2,
@@ -375,7 +377,7 @@ private fun GhostBlock(event: CalEvent, height: Dp, width: Dp, modifier: Modifie
     ) {
         Text(
             // Below ~40dp there is no room for a word, so the outline alone marks it cancelled.
-            if (width < 40.dp) "" else if (width < 96.dp) "ملغاة" else "ملغاة · ${event.title}",
+            if (width < 40.dp) "" else if (width < 96.dp) str(StrKeys.timegrid_02) else str(StrKeys.timegrid_01, event.title),
             style = CalTheme.type.caption.copy(fontSize = 10.sp, lineHeight = 16.sp),
             color = colors.textSecondary,
             maxLines = 1,
