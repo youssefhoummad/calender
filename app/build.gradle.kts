@@ -102,7 +102,7 @@ val generateStrings by tasks.registering {
 // vault; this properties file (mode 600, outside the source tree) is what the build reads.
 val releaseKeystorePropertiesFile = file(
     System.getenv("TAQWIM_RELEASE_KEYSTORE_PROPERTIES")
-        ?: "${System.getProperty("user.home")}/keystores/taqwim-release.properties",
+        ?: "${System.getProperty("user.home")}/keystores/calender-release.properties",
 )
 val releaseKeystoreProperties = Properties().apply {
     if (releaseKeystorePropertiesFile.isFile) {

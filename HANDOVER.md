@@ -70,14 +70,14 @@ Writes every named shot as PNG at 1080 px wide (phone size, density 3). The shot
 Send the APK and the source zip as real attachments, never as paths in prose. The signing
 certificate must match the previous build or the update will not install in place.
 
-**Signing, 0.4.32 onward.** Builds up to 0.4.31 were signed with the debug key
-`0564bbbeb5c8cbdb80dcabc24855d1301278787863cb4ab30b799a926e9ca782`. That keystore was not in the
-source archive and is gone, so 0.4.32 is signed with a new one,
-`481baf3b82412323770a82b5c50ff42d41703407f28402c3ddd6de7fbfaee2aa`. Android will refuse to install
-0.4.32 over 0.4.31: the owner has to uninstall once, or the key has to be recovered. From here on
-the key must be kept with the build box (`/downloads/taqwim-signing/debug.keystore`, sha256
-`f7b203fdf006a28fae05dd9385ab800acfc34b96ebc1fe021145b74414f712e4`) and copied into
-`~/.android/debug.keystore` before any build, or every release becomes un-installable again.
+**Signing.** Release builds are signed with a keystore that is kept outside this tree, at a
+stable path on the build box, and its passwords are in the owner's vault: a source archive never
+carries it and a rebuild signs with the same certificate. The build reads a properties file
+(mode 600, outside the source tree) named by `TAQWIM_RELEASE_KEYSTORE_PROPERTIES`. Without it a
+release build comes out unsigned rather than falling back to a debug key, which is deliberate.
+
+Since 0.5.0 the app is `com.temzit.calender` under its own key, so it installs as a new app and
+does not update the old `app.taqwim` build in place.
 
 ## Flags and defaults
 
