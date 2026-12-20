@@ -54,19 +54,25 @@ class MainActivity : ComponentActivity() {
                 RoomEventStore(TaqwimDatabase.open(applicationContext).eventDao())
             }
             val state = remember {
-                // No seeding: a real first run is empty, which is what she asked for. The sweep
-                // below removes what an earlier build seeded, on the first launch of this build
-                // and after every restore, because an old backup carries those rows back in.
-                val events = EventBootstrap.open(store) { emptyList() }
-                val calendars = EventBootstrap.openCalendars(store) { emptyList() }
-                com.temzit.calender.data.SampleCleanup.sweep(store, today, zone)
+                // Nothing is read here: the database is opened and read in the effect below, off
+                // the UI thread. Building the state used to run four blocking queries before the
+                // first frame, which is the defect this replaces.
                 TaqwimState(
-                    initialEvents = events,
+                    initialEvents = emptyList(),
                     today = today,
                     deviceZone = zone,
-                    initialCalendars = calendars,
+                    initialCalendars = emptyList(),
                     store = store,
                 )
+            }
+            androidx.compose.runtime.LaunchedEffect(Unit) {
+                // No seeding: a real first run is empty, which is what she asked for. The sweep
+                // removes what an earlier build seeded, on the first launch of this build and
+                // after every restore, because an old backup carries those rows back in.
+                store.open()
+                state.hydrate()
+                com.temzit.calender.data.SampleCleanup.sweep(store, today, zone)
+                state.reload()
             }
             // Notifications: the bridge schedules the reminders, the activity owns the permission
             // dialog, and the revision counter makes the settings row re-read the state after the
@@ -199,13 +205,10 @@ class MainActivity : ComponentActivity() {
                     store = store,
                     onDone = { message -> state.snackbar = TaqwimState.Snackbar(message) },
                     afterRestore = {
-                        state.reload()
                         // A backup written by an older build brings the sample rows back with it,
-                        // so the sweep runs again here and not only on first launch.
-                        val swept = com.temzit.calender.data.SampleCleanup.sweep(
-                            store, state.today, state.deviceZone,
-                        )
-                        if (!swept.nothingRemoved) state.reload()
+                        // so the sweep runs again here and not only on first launch. Both run on
+                        // the state's own scope, never on the thread that answered the picker.
+                        state.sweepAfterRestore()
                     },
                 )
             }

@@ -281,7 +281,7 @@ object AlarmResync {
      * The occurrences the alarms should be planned from, read from the store the app is showing.
      * [provider] is null on a build with no provider store, and the local store is used then.
      */
-    fun instances(
+    suspend fun instances(
         kind: String,
         local: EventStore,
         provider: EventStore?,

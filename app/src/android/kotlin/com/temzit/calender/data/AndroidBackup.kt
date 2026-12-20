@@ -3,6 +3,10 @@ package com.temzit.calender.data
 import android.content.Context
 import android.net.Uri
 import com.temzit.calender.calendar.ArabicFormat
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import java.time.Instant
 
 /**
@@ -18,6 +22,12 @@ class AndroidBackup(
     private val onDone: (String) -> Unit,
     private val afterRestore: () -> Unit,
 ) : BackupBridge {
+
+    /**
+     * Reading and writing a snapshot is storage work: it runs here, off the thread that answers
+     * the picker, and reports back on the same scope.
+     */
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     /** Set by the activity, which owns the pickers. */
     var onExportRequest: ((suggestedName: String) -> Unit)? = null
@@ -85,6 +95,7 @@ class AndroidBackup(
     }
 
     override fun applyRestore(snapshot: Snapshot) {
+      scope.launch {
         // A restore that fails halfway puts back what was there, so the message she reads is true.
         when (Backup.restoreOrRollback(store, snapshot)) {
             Backup.RestoreOutcome.Applied -> {
@@ -102,10 +113,11 @@ class AndroidBackup(
                 onDone("تعذّرت الاستعادة، وقد يكون بعض البيانات تغيّر. افتح «إدارة التقاويم» للتأكد.")
             }
         }
+      }
     }
 
     /** Writes the snapshot to the document the owner chose. */
-    fun writeTo(uri: Uri) {
+    fun writeTo(uri: Uri) = scope.launch {
         val snapshot = Backup.snapshotOf(store, exportedAt = Instant.now().toEpochMilli())
         val text = Backup.encode(snapshot)
         runCatching {

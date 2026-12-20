@@ -72,7 +72,7 @@ private fun check(step: String, name: String, condition: Boolean, observed: Stri
  * Walks the ten acceptance steps against the real state holder, in order, and prints what
  * each step observed.
  */
-fun runScenario() {
+suspend fun runScenario() {
     val today = TODAY
     val state = freshState()
 
@@ -248,7 +248,7 @@ fun runScenario() {
  * The system back button, driven for real: the app is composed in a scene and each press goes
  * through the same handler Android's BackHandler would call.
  */
-private fun runDisplayChecks() {
+private suspend fun runDisplayChecks() {
     // «الأرقام المشرقية ممنوعة»: no string the app builds may carry an Arabic-Indic digit.
     val samples = listOf(
         ArabicFormat.gregorianFull(TODAY),
@@ -307,7 +307,7 @@ private fun runDisplayChecks() {
     )
 }
 
-private fun runClockChecks() {
+private suspend fun runClockChecks() {
     val state = freshState(false)
     val h24 = ArabicFormat.time(9, 35)
     val m24 = ArabicFormat.time(21, 5)
@@ -334,7 +334,7 @@ private fun runClockChecks() {
     check("NU8", "الرجوع إلى 24 ساعة يعيد النص نفسه", back24, "«${ArabicFormat.time(9, 35)}» · «${ArabicFormat.time(21, 5)}» كما كانا")
 }
 
-private fun runCopyChecks() {
+private suspend fun runCopyChecks() {
     val state = freshState(false)
     val ten = ArabicFormat.reminderLabel(10)
     val thirty = ArabicFormat.reminderLabel(30)
@@ -370,7 +370,7 @@ private fun runCopyChecks() {
     )
 }
 
-private fun runEditorChecks() {
+private suspend fun runEditorChecks() {
     val state = freshState(false)
     val base = state.newDraft(TODAY).copy(startHour = 9, startMinute = 0, endHour = 10, endMinute = 0)
     val moved = base.withStart(10, 30, 60)
@@ -403,7 +403,7 @@ private fun runEditorChecks() {
     )
 }
 
-private fun runAlertChecks() {
+private suspend fun runAlertChecks() {
     // The card's copy is driven by the live state, so each state has to say something different.
     val notAsked = AlertState(AlertPermission.NOT_ASKED, ExactState.DENIED, dndOn = false)
     val granted = AlertState(AlertPermission.GRANTED, ExactState.GRANTED, dndOn = false)
@@ -432,7 +432,7 @@ private fun runAlertChecks() {
     )
 }
 
-private fun runThemeChecks() {
+private suspend fun runThemeChecks() {
     val state = freshState(false)
     val modes = listOf("light", "dark", "auto")
     state.themeMode = "dark"
@@ -458,7 +458,7 @@ private fun runThemeChecks() {
     )
 }
 
-private fun runAlarmSyncChecks() {
+private suspend fun runAlarmSyncChecks() {
     // Her case: a reminder scheduled while exact alarms were denied must become exact when the
     // permission is granted, without a second alarm for the same reminder.
     val state = freshState(false)
@@ -535,7 +535,7 @@ private fun runAlarmSyncChecks() {
  * This scans every source file the app is built from, so a new Eastern digit fails the suite
  * rather than waiting for a render to catch it.
  */
-private fun runSourceDigitChecks() {
+private suspend fun runSourceDigitChecks() {
     val base = listOf(java.io.File("."), java.io.File(".."), java.io.File("../.."))
         .firstOrNull { java.io.File(it, "app/src").isDirectory }
     if (base == null) {
@@ -560,7 +560,7 @@ private fun runSourceDigitChecks() {
     )
 }
 
-private fun runCalendarIntentChecks() {
+private suspend fun runCalendarIntentChecks() {
     val state = freshState(false)
     val zone = state.deviceZone
     val day = TODAY.plusDays(1)
@@ -646,7 +646,7 @@ private fun runCalendarIntentChecks() {
     )
 }
 
-private fun runProviderMappingChecks() {
+private suspend fun runProviderMappingChecks() {
     val day = LocalDate.of(2026, 12, 20)
     val allDayRow = com.temzit.calender.calendar.ProviderEventRow(
         id = 7,
@@ -712,7 +712,7 @@ private fun runProviderMappingChecks() {
     )
 }
 
-private fun runStoreMigrationChecks() {
+private suspend fun runStoreMigrationChecks() {
     val state = freshState(false)
     val events = state.events
     val destination = "provider-cal-3"
@@ -784,7 +784,7 @@ private fun runStoreMigrationChecks() {
     )
 }
 
-private fun runStoreChoiceChecks() {
+private suspend fun runStoreChoiceChecks() {
     val state = freshState(false)
     val local = state.newDraft(TODAY)
     val localSaved = state.save(local.copy(title = "محلي"))
@@ -836,7 +836,7 @@ private fun runStoreChoiceChecks() {
     state.storeKind = "local"
 }
 
-private fun runStoreStatusChecks() {
+private suspend fun runStoreStatusChecks() {
     val ok = com.temzit.calender.data.StoreStatus.Ok.message
     val denied = com.temzit.calender.data.StoreStatus.NoPermission.message
     val noCalendars = com.temzit.calender.data.StoreStatus.NoCalendars.message
@@ -871,7 +871,7 @@ private fun runStoreStatusChecks() {
     )
 }
 
-private fun runCalendarNameChecks() {
+private suspend fun runCalendarNameChecks() {
     val local = com.temzit.calender.data.CalendarNames.humanise("calendar_displayname_local")
     val account = com.temzit.calender.data.CalendarNames.humanise("account_name_local")
     val holidays = com.temzit.calender.data.CalendarNames.humanise("calendar_displayname_holidays")
@@ -908,7 +908,7 @@ private fun runCalendarNameChecks() {
     )
 }
 
-private fun runNullFilterChecks() {
+private suspend fun runNullFilterChecks() {
     val deleted = com.temzit.calender.data.NullSafeFilter.zeroOrNull("deleted")
     val visible = com.temzit.calender.data.NullSafeFilter.oneOrNull("visible")
     check(
@@ -941,7 +941,7 @@ private fun runNullFilterChecks() {
     )
 }
 
-private fun runInstancesWindowChecks() {
+private suspend fun runInstancesWindowChecks() {
     val zone = java.time.ZoneId.of("Africa/Casablanca")
     val window = com.temzit.calender.data.InstancesWindow.around(TODAY, zone)
     val path = window.path()
@@ -972,7 +972,7 @@ private fun runInstancesWindowChecks() {
     )
 }
 
-private fun runCopyToOtherStoreChecks() {
+private suspend fun runCopyToOtherStoreChecks() {
     val state = freshState(false)
     val target = com.temzit.calender.data.InMemoryEventStore(
         initialCalendars = listOf(
@@ -1017,7 +1017,7 @@ private fun runCopyToOtherStoreChecks() {
     )
 }
 
-private fun runProviderColumnChecks() {
+private suspend fun runProviderColumnChecks() {
     val written = com.temzit.calender.data.ProviderColumns.eventWrite
     val violations = com.temzit.calender.data.ProviderColumns.violations(written)
     check(
@@ -1042,7 +1042,7 @@ private fun runProviderColumnChecks() {
     )
 }
 
-private fun runArabicSearchChecks() {
+private suspend fun runArabicSearchChecks() {
     check(
         "SE1", "«احمد» تجد «أحمد»",
         com.temzit.calender.data.ArabicSearch.matches("أحمد", "احمد") && com.temzit.calender.data.ArabicSearch.matches("احمد", "أحمد"),
@@ -1079,7 +1079,7 @@ private fun runArabicSearchChecks() {
     )
 }
 
-private fun runEventActionChecks() {
+private suspend fun runEventActionChecks() {
     val state = freshState(false)
     val before = state.events.size
     val source = state.events.first()
@@ -1119,7 +1119,7 @@ private fun runEventActionChecks() {
     )
 }
 
-private fun runIcsChecks() {
+private suspend fun runIcsChecks() {
     val state = freshState(false)
     val text = com.temzit.calender.data.Ics.encode(state.events, "تقويم")
     check(
@@ -1160,7 +1160,7 @@ private fun runIcsChecks() {
     )
 }
 
-private fun runIcsImportChecks() {
+private suspend fun runIcsImportChecks() {
     val source = freshState(false)
     val text = com.temzit.calender.data.Ics.encode(source.events, "العمل")
 
@@ -1188,7 +1188,7 @@ private fun runIcsImportChecks() {
     )
 }
 
-private fun runBackChecks() {
+private suspend fun runBackChecks() {
     val state = freshState()
     val scene = androidx.compose.ui.ImageComposeScene(
         width = 1080,
@@ -1267,7 +1267,7 @@ private fun runBackChecks() {
 }
 
 /** The behaviour behind her interaction table that is logic rather than a gesture. */
-private fun runInteractionChecks() {
+private suspend fun runInteractionChecks() {
     val state = freshState()
 
     state.goToToday()
@@ -1316,7 +1316,7 @@ private fun runInteractionChecks() {
 }
 
 /** The form rules this round added: kept draft, visible ordering error, every reminder. */
-private fun runFormChecks() {
+private suspend fun runFormChecks() {
     val state = freshState()
 
     // D1 — a form closed by accident comes back with what was typed.
@@ -1381,7 +1381,7 @@ private fun runFormChecks() {
  * Storage, verified against a real SQLite file: the schema, the round-trip, seeding once, and
  * the four time rules read back out of the database instead of out of memory.
  */
-private fun runStorageChecks() {
+private suspend fun runStorageChecks() {
     val dir = File("/tmp/checks").apply { mkdirs() }
 
     // S1 — the table the JVM checks use matches the shared schema, column for column.
@@ -1551,7 +1551,7 @@ private fun runStorageChecks() {
  * The calendars section, against the same database: create, rename, recolour, the delete rules,
  * the search filter built from the calendars that exist, and the two settings that now stick.
  */
-private fun runCalendarChecks() {
+private suspend fun runCalendarChecks() {
     val dir = File("/tmp/checks").apply { mkdirs() }
     val file = File(dir, "calendars.db").also { it.delete() }
     val store = JdbcEventStore(file)
@@ -1880,14 +1880,14 @@ private fun runCalendarChecks() {
 
     // ---- recurrence expansion and the three edit scopes ------------------------------------
 
-    fun applyWrites(store: JdbcEventStore, writes: ScopeWrites) {
-        writes.upsertEvents.forEach(store::upsert)
-        writes.deleteEventIds.forEach(store::delete)
-        writes.upsertExceptions.forEach(store::upsertException)
-        writes.deleteExceptionIds.forEach(store::deleteException)
+    suspend fun applyWrites(store: JdbcEventStore, writes: ScopeWrites) {
+        writes.upsertEvents.forEach { store.upsert(it) }
+        writes.deleteEventIds.forEach { store.delete(it) }
+        writes.upsertExceptions.forEach { store.upsertException(it) }
+        writes.deleteExceptionIds.forEach { store.deleteException(it) }
     }
 
-    fun expandMonth(store: JdbcEventStore, series: CalEvent, month: YearMonth): List<CalEvent> {
+    suspend fun expandMonth(store: JdbcEventStore, series: CalEvent, month: YearMonth): List<CalEvent> {
         val overrides = store.loadEvents().associateBy { it.id }
         return RecurrenceExpander.expand(
             series,
@@ -2571,7 +2571,7 @@ private fun runCalendarChecks() {
  * a phone lying on its side, and how wide a reading measure is. The screens call these same
  * functions, so a layout that ignores the rule cannot pass.
  */
-private fun runLayoutChecks() {
+private suspend fun runLayoutChecks() {
     check(
         "LT1", "عرض الشاشة يُصنَّف مرة واحدة: مدمج ومتوسط وموسّع",
         Layout.width(320f) == Layout.Width.Compact && Layout.width(599f) == Layout.Width.Compact &&
@@ -2693,7 +2693,7 @@ private fun swatchFit(): Pair<Boolean, String> {
     return ok to lines.joinToString(" · ")
 }
 
-private fun runAlertToneChecks() {
+private suspend fun runAlertToneChecks() {
     val tones = AlertSound.entries
     check(
         "AS1", "لكل نغمة قناة خاصة، والصامت واحد منها بلا صوت",
@@ -3729,7 +3729,7 @@ private class PhoneOwnedStore(
 
     override fun ownsItsEvents(): Boolean = false
 
-    override fun delete(id: String) {
+    override suspend fun delete(id: String) {
         deletes++
     }
 }
@@ -3795,12 +3795,12 @@ private class FlakyStore(
         }
     }
 
-    override fun upsert(event: com.temzit.calender.model.CalEvent) {
+    override suspend fun upsert(event: com.temzit.calender.model.CalEvent) {
         tick()
         inner.upsert(event)
     }
 
-    override fun delete(id: String) {
+    override suspend fun delete(id: String) {
         tick()
         inner.delete(id)
     }

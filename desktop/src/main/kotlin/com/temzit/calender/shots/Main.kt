@@ -92,24 +92,24 @@ private object NoopBackup : com.temzit.calender.data.BackupBridge {
 
 /** A store that reports a denied permission, so the empty-state message can be seen and measured. */
 private class DeniedStore : com.temzit.calender.data.EventStore {
-    override fun loadEvents(): List<CalEvent> = emptyList()
-    override fun loadCalendars(): List<com.temzit.calender.model.CalendarAccount> = emptyList()
-    override fun upsert(event: CalEvent) {}
-    override fun delete(id: String) {}
-    override fun count(): Int = 0
-    override fun isSeeded(): Boolean = true
-    override fun markSeeded() {}
-    override fun upsertCalendar(calendar: com.temzit.calender.model.CalendarAccount, position: Int) {}
-    override fun deleteCalendar(id: String) {}
-    override fun isCalendarsSeeded(): Boolean = true
-    override fun markCalendarsSeeded() {}
-    override fun loadExceptions(): List<com.temzit.calender.calendar.RecurrenceException> = emptyList()
-    override fun upsertException(exception: com.temzit.calender.calendar.RecurrenceException) {}
-    override fun deleteException(id: String) {}
+    override suspend fun loadEvents(): List<CalEvent> = emptyList()
+    override suspend fun loadCalendars(): List<com.temzit.calender.model.CalendarAccount> = emptyList()
+    override suspend fun upsert(event: CalEvent) {}
+    override suspend fun delete(id: String) {}
+    override suspend fun count(): Int = 0
+    override suspend fun isSeeded(): Boolean = true
+    override suspend fun markSeeded() {}
+    override suspend fun upsertCalendar(calendar: com.temzit.calender.model.CalendarAccount, position: Int) {}
+    override suspend fun deleteCalendar(id: String) {}
+    override suspend fun isCalendarsSeeded(): Boolean = true
+    override suspend fun markCalendarsSeeded() {}
+    override suspend fun loadExceptions(): List<com.temzit.calender.calendar.RecurrenceException> = emptyList()
+    override suspend fun upsertException(exception: com.temzit.calender.calendar.RecurrenceException) {}
+    override suspend fun deleteException(id: String) {}
     override fun setting(key: String): String? = if (key == "storeKind") "android" else null
     override fun putSetting(key: String, value: String) {}
     override fun status(): com.temzit.calender.data.StoreStatus = com.temzit.calender.data.StoreStatus.NoPermission
-    override fun diagnostics(): com.temzit.calender.data.ProviderDiagnostics = com.temzit.calender.data.ProviderDiagnostics(
+    override suspend fun diagnostics(): com.temzit.calender.data.ProviderDiagnostics = com.temzit.calender.data.ProviderDiagnostics(
         readGranted = true,
         writeGranted = false,
         calendarsRaw = 4,
@@ -266,7 +266,7 @@ fun main(args: Array<String>) {
             args.getOrNull(1)?.let { path ->
                 System.setOut(java.io.PrintStream(java.io.File(path), "UTF-8"))
             }
-            runScenario()
+            kotlinx.coroutines.runBlocking { runScenario() }
         }
         "fieldtest" -> renderFieldTest(File("/tmp/shots"))
         // What the app costs, measured rather than argued: the month's data, a screen's
@@ -946,9 +946,11 @@ fun runBench() {
     val many = (1..2000).map { i ->
         SampleData.events(TODAY).first().copy(id = "bench-$i", title = "حدث $i")
     }
-    many.forEach { store.upsert(it) }
+    kotlinx.coroutines.runBlocking {
+        many.forEach { store.upsert(it) }
+    }
     time("database: 200 reads of 2000 events") {
-        repeat(200) { store.loadEvents() }
+        kotlinx.coroutines.runBlocking { repeat(200) { store.loadEvents() } }
     }
     dbFile.delete()
     println("BENCH | events in the database | ${many.size}")

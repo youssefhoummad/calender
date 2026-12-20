@@ -20,6 +20,10 @@ import com.temzit.calender.model.Route
 import com.temzit.calender.model.Section
 import com.temzit.calender.model.Timing
 import com.temzit.calender.model.ViewMode
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -45,6 +49,13 @@ class TaqwimState(
     initialExceptions: List<RecurrenceException> = emptyList(),
     /** The wall clock, injected so a render can be taken at a fixed time of day. */
     private val clock: () -> LocalTime = { LocalTime.now() },
+    /**
+     * Where storage work runs. Every write the app makes is handed to this scope, so a save, a
+     * delete or a calendar change never runs a query on the thread that draws the frame. Android
+     * passes the composition's scope (main dispatcher); the checks pass an unconfined one, which
+     * is how a single-threaded check can still assert immediately after a call.
+     */
+    private val storage: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
 ) {
     private var weekStartState by mutableStateOf(DayOfWeek.MONDAY)
     private var viewModeState by mutableStateOf(ViewMode.MONTH)
@@ -222,11 +233,30 @@ class TaqwimState(
      */
     fun swapStore(newStore: EventStore?) {
         store = newStore
-        reload()
+        storage.launch {
+            newStore?.open()
+            reloadNow()
+        }
     }
 
-    /** The provider's own numbers, when the active store has them. */
-    val storeDiagnostics: com.temzit.calender.data.ProviderDiagnostics? get() = store?.diagnostics()
+    /**
+     * The provider's own numbers, when the active store has them.
+     *
+     * Measured on the state's scope and read from here: the panel used to call the store from
+     * composition, which ran a pile of provider queries on the thread drawing the frame.
+     */
+    var storeDiagnostics: com.temzit.calender.data.ProviderDiagnostics? by mutableStateOf(null)
+        private set
+
+    /** Re-measures the provider panel. Called when the panel is shown, not while it is drawn. */
+    fun refreshDiagnostics() {
+        val current = store
+        if (current == null) {
+            storeDiagnostics = null
+            return
+        }
+        storage.launch { storeDiagnostics = current.diagnostics() }
+    }
 
     /** Why the grid is empty, when it is: no permission, no calendar, no events, or a failure. */
     val storeStatus: com.temzit.calender.data.StoreStatus get() = store?.status() ?: com.temzit.calender.data.StoreStatus.Ok
@@ -242,6 +272,26 @@ class TaqwimState(
      * both; null in the harness until a check provides one.
      */
     var otherStore: EventStore? = null
+
+    /**
+     * The other store's calendars, for the copy panel. Read on the scope and kept here: the panel
+     * used to query the store from composition.
+     */
+    var otherCalendars by mutableStateOf<List<CalendarAccount>>(emptyList())
+        private set
+
+    /** Re-reads the other store's calendars. Called when the copy panel is shown. */
+    fun refreshOtherCalendars() {
+        val source = otherStore
+        if (source == null) {
+            otherCalendars = emptyList()
+            return
+        }
+        storage.launch {
+            source.open()
+            otherCalendars = source.loadCalendars()
+        }
+    }
 
     /** What the last copy did, in her words, or null when no copy has run. */
     var copyNotice: String? by mutableStateOf(null)
@@ -275,7 +325,7 @@ class TaqwimState(
         val source = storeKindState
         val plan = com.temzit.calender.data.StoreMigration.plan(events, source, copiedMarkers(), destinationCalendarId)
             ?: return null
-        plan.toWrite.forEach { target.upsert(it) }
+        storage.launch { plan.toWrite.forEach { target.upsert(it) } }
         val markers = com.temzit.calender.data.StoreMigration.markersAfter(plan, source, copiedMarkers())
         copiedMarkersState = markers
         store?.putSetting(KEY_COPIED_MARKERS, markers.joinToString("|"))
@@ -668,37 +718,84 @@ class TaqwimState(
     }
 
     fun reload() {
+        storage.launch { reloadNow() }
+    }
+
+    /**
+     * Opens the store and reads everything the app shows, off the UI thread. The host calls this
+     * once before the first frame that matters; a first run and a restore both go through it.
+     */
+    suspend fun hydrate() {
+        store?.open()
+        reloadNow()
+    }
+
+    private suspend fun reloadNow() {
         val source = store ?: return
-        events = source.loadEvents()
+        val loaded = source.loadEvents()
+        events = loaded
         // A restore brings ids from another build or another phone. The counter moves past them,
         // or the next event she creates would be written over an event the file just brought back.
-        nextId = (events.mapNotNull { it.id.removePrefix("ev-").toIntOrNull() }.maxOrNull() ?: 0) + 1
+        nextId = (loaded.mapNotNull { it.id.removePrefix("ev-").toIntOrNull() }.maxOrNull() ?: 0) + 1
         exceptions = source.loadExceptions()
         calendars = source.loadCalendars()
         if (searchCalendarId != null && calendars.none { it.id == searchCalendarId }) searchCalendarId = null
-        hijriOffsetState = source.setting(KEY_HIJRI_OFFSET)?.toIntOrNull() ?: hijriOffsetState
+        applyStoredSettings()
+    }
+
+    /**
+     * After a restore: the rows the file brought in may include what an older build seeded, so the
+     * sweep runs again and the state re-reads the store. Storage work, so it runs on the scope.
+     */
+    fun sweepAfterRestore() {
+        val current = store ?: return
+        storage.launch {
+            val swept = com.temzit.calender.data.SampleCleanup.sweep(current, today, deviceZone)
+            if (!swept.nothingRemoved) reloadNow() else reloadNow()
+        }
+    }
+
+    /**
+     * Reads the persisted choices into the state. The store serves settings from memory, so this
+     * is one map read per key and not a query: it runs after the store is opened, which is the
+     * moment the answers can differ from the defaults the constructor saw.
+     */
+    private fun applyStoredSettings() {
+        val source = store ?: return
+        weekStartState = source.setting(KEY_WEEK_START)
+            ?.let { key -> DayOfWeek.entries.firstOrNull { it.name == key } } ?: DayOfWeek.MONDAY
+        viewModeState = source.setting(KEY_VIEW_MODE)
+            ?.let { key -> ViewMode.entries.firstOrNull { it.name == key } } ?: ViewMode.MONTH
+        hiddenCalendarsState = source.setting(KEY_HIDDEN_CALENDARS)
+            ?.split("|")?.filter { it.isNotBlank() }?.toSet().orEmpty()
+        hijriOffsetState = source.setting(KEY_HIJRI_OFFSET)?.toIntOrNull() ?: 0
         com.temzit.calender.calendar.Display.apply(hijriOffsetState, clock24State)
     }
 
-    /** Applies a scoped edit or delete: the store first, then the in-memory lists. */
+    /**
+     * Applies a scoped edit or delete.
+     *
+     * The in-memory lists change first, so the frame that follows the tap is already right, and
+     * the rows go to the store on the state's scope. When the store answers, its rows replace the
+     * lists: an event that did not land cannot sit in the grid looking saved.
+     */
     fun applyWrites(writes: ScopeWrites) {
-        writes.upsertEvents.forEach { store?.upsert(it) }
-        writes.deleteEventIds.forEach { store?.delete(it) }
-        writes.upsertExceptions.forEach { store?.upsertException(it) }
-        writes.deleteExceptionIds.forEach { store?.deleteException(it) }
-        val current = store
-        if (current != null) {
+        val rows = events.associateBy { it.id }.toMutableMap()
+        writes.upsertEvents.forEach { rows[it.id] = it }
+        writes.deleteEventIds.forEach { rows.remove(it) }
+        events = rows.values.toList()
+        val ex = exceptions.associateBy { it.id }.toMutableMap()
+        writes.upsertExceptions.forEach { ex[it.id] = it }
+        writes.deleteExceptionIds.forEach { ex.remove(it) }
+        exceptions = ex.values.toList()
+        val current = store ?: return
+        storage.launch {
+            writes.upsertEvents.forEach { current.upsert(it) }
+            writes.deleteEventIds.forEach { current.delete(it) }
+            writes.upsertExceptions.forEach { current.upsertException(it) }
+            writes.deleteExceptionIds.forEach { current.deleteException(it) }
             events = current.loadEvents()
             exceptions = current.loadExceptions()
-        } else {
-            val rows = events.associateBy { it.id }.toMutableMap()
-            writes.upsertEvents.forEach { rows[it.id] = it }
-            writes.deleteEventIds.forEach { rows.remove(it) }
-            events = rows.values.toList()
-            val ex = exceptions.associateBy { it.id }.toMutableMap()
-            writes.upsertExceptions.forEach { ex[it.id] = it }
-            writes.deleteExceptionIds.forEach { ex.remove(it) }
-            exceptions = ex.values.toList()
         }
     }
 
@@ -718,8 +815,9 @@ class TaqwimState(
         }
         val built = save(draft, null)?.event ?: return null
         // save() wrote a plain row; this occurrence is not a plain row, so it is re-filed.
-        store?.delete(built.id)
         events = events.filterNot { it.id == built.id }
+        val opened = store
+        if (opened != null) storage.launch { opened.delete(built.id) }
 
         return when (scope) {
             EditScope.THIS_ONLY -> {
@@ -886,8 +984,9 @@ class TaqwimState(
         val clean = name.trim()
         if (clean.isEmpty()) return null
         val calendar = CalendarAccount("cal-${nextCalendarId++}", clean, colorArgb)
-        store?.upsertCalendar(calendar, calendars.size)
         calendars = calendars + calendar
+        val target = store
+        if (target != null) storage.launch { target.upsertCalendar(calendar, calendars.size - 1) }
         return calendar
     }
 
@@ -896,8 +995,9 @@ class TaqwimState(
         val index = calendars.indexOfFirst { it.id == id }
         if (clean.isEmpty() || index < 0) return false
         val updated = calendars[index].copy(name = clean)
-        store?.upsertCalendar(updated, index)
         calendars = calendars.toMutableList().also { it[index] = updated }
+        val target = store
+        if (target != null) storage.launch { target.upsertCalendar(updated, index) }
         return true
     }
 
@@ -909,12 +1009,16 @@ class TaqwimState(
         val index = calendars.indexOfFirst { it.id == id }
         if (index < 0) return false
         val updated = calendars[index].copy(colorArgb = colorArgb)
-        store?.upsertCalendar(updated, index)
         calendars = calendars.toMutableList().also { it[index] = updated }
         events = events.map { event ->
-            if (event.calendarId == id && event.colorArgb != colorArgb) {
-                event.copy(colorArgb = colorArgb).also { store?.upsert(it) }
-            } else event
+            if (event.calendarId == id && event.colorArgb != colorArgb) event.copy(colorArgb = colorArgb) else event
+        }
+        val target = store
+        if (target != null) {
+            storage.launch {
+                target.upsertCalendar(updated, index)
+                events.filter { it.calendarId == id }.forEach { target.upsert(it) }
+            }
         }
         return true
     }
@@ -931,8 +1035,9 @@ class TaqwimState(
         if (count > 0) {
             return "«${calendar.name}» فيه ${com.temzit.calender.calendar.ArabicFormat.eventsCount(count)}. انقلها أو احذفها أولاً."
         }
-        store?.deleteCalendar(id)
         calendars = calendars.filterNot { it.id == id }
+        val target = store
+        if (target != null) storage.launch { target.deleteCalendar(id) }
         if (searchCalendarId == id) searchCalendarId = null
         hiddenCalendars = hiddenCalendars - id
         return null
@@ -1063,14 +1168,15 @@ class TaqwimState(
             updatedAt = now,
         )
 
+        // The grid is right the moment the form closes; the row follows on the state's scope and
+        // the store's own answer replaces the list, so a failed write still cannot look saved.
+        events = if (existing == null) events + event else events.map { if (it.id == existing.id) event else it }
         val target = store
         if (target != null) {
-            target.upsert(event)
-            // The store is the truth. Reloading here means an event that did not land cannot sit
-            // in the grid looking saved, which is exactly how a failed provider write hides.
-            events = target.loadEvents()
-        } else {
-            events = if (existing == null) events + event else events.map { if (it.id == existing.id) event else it }
+            storage.launch {
+                target.upsert(event)
+                events = target.loadEvents()
+            }
         }
         selectedDate = event.date
         visibleMonth = YearMonth.from(event.date)
@@ -1101,12 +1207,16 @@ class TaqwimState(
             return 0
         }
         val target = store
-        parsed.forEachIndexed { index, event ->
-            val copy = event.copy(id = "ics-${nextId++}-$index", calendarId = destinationCalendarId)
-            target?.upsert(copy)
-            if (target == null) events = events + copy
+        val copies = parsed.mapIndexed { index, event ->
+            event.copy(id = "ics-${nextId++}-$index", calendarId = destinationCalendarId)
         }
-        if (target != null) events = target.loadEvents()
+        events = events + copies
+        if (target != null) {
+            storage.launch {
+                copies.forEach { target.upsert(it) }
+                events = target.loadEvents()
+            }
+        }
         snackbar = Snackbar("أُضيف ${com.temzit.calender.calendar.ArabicFormat.eventsCount(parsed.size)} من الملف")
         return parsed.size
     }
@@ -1125,9 +1235,14 @@ class TaqwimState(
             createdAt = now,
             updatedAt = now,
         )
+        events = events + copy
         val target = store
-        target?.upsert(copy)
-        events = if (target != null) target.loadEvents() else events + copy
+        if (target != null) {
+            storage.launch {
+                target.upsert(copy)
+                events = target.loadEvents()
+            }
+        }
         snackbar = Snackbar("نُسخ «${source.title}»")
         return copy
     }
@@ -1163,19 +1278,24 @@ class TaqwimState(
     fun deleteAllLocalData(): Int {
         val removed = events.size
         val s = store
+        val goneEvents = events
+        val goneExceptions = exceptions
+        val goneCalendars = calendars
         if (s != null) {
-            // Only a store that owns its rows may have them deleted. The Android provider store
-            // is a window onto the phone's calendars, and her events there are not ours to delete.
-            if (s.ownsItsEvents()) {
-                events.forEach { s.delete(it.id) }
-                exceptions.forEach { s.deleteException(it.id) }
-                calendars.forEach { s.deleteCalendar(it.id) }
+            storage.launch {
+                // Only a store that owns its rows may have them deleted. The Android provider store
+                // is a window onto the phone's calendars, and her events there are not ours.
+                if (s.ownsItsEvents()) {
+                    goneEvents.forEach { s.delete(it.id) }
+                    goneExceptions.forEach { s.deleteException(it.id) }
+                    goneCalendars.forEach { s.deleteCalendar(it.id) }
+                }
+                com.temzit.calender.data.Privacy.settingKeys.forEach { s.removeSetting(it) }
+                // Nothing comes back on the next launch: the seeders are told the tables are set up,
+                // otherwise the sample events would reappear the moment the app restarts.
+                s.markSeeded()
+                s.markCalendarsSeeded()
             }
-            com.temzit.calender.data.Privacy.settingKeys.forEach { s.removeSetting(it) }
-            // Nothing comes back on the next launch: the seeders are told the tables are set up,
-            // otherwise the sample events would reappear the moment the app restarts.
-            s.markSeeded()
-            s.markCalendarsSeeded()
         }
         events = emptyList()
         exceptions = emptyList()
@@ -1187,8 +1307,12 @@ class TaqwimState(
             colorArgb = 0xFFFF3B30,
         )
         calendars = listOf(fresh)
-        s?.upsertCalendar(fresh, 0)
-        s?.markCalendarsSeeded()
+        if (s != null) {
+            storage.launch {
+                s.upsertCalendar(fresh, 0)
+                s.markCalendarsSeeded()
+            }
+        }
         // Back to the shipped defaults, so what she sees afterwards is the app's starting point
         // and not a half-cleared set of choices.
         themeModeState = "light"
@@ -1214,15 +1338,17 @@ class TaqwimState(
         val index = events.indexOfFirst { it.id == eventId }
         if (index < 0) return false
         deleted = Deleted(events[index], index)
-        store?.delete(eventId)
         events = events.filterIndexed { i, _ -> i != index }
+        val target = store
+        if (target != null) storage.launch { target.delete(eventId) }
         snackbar = Snackbar("تم حذف «${deleted!!.event.title}»", actionLabel = "تراجع", undo = true)
         return true
     }
 
     fun undoDelete(): Boolean {
         val snapshot = deleted ?: return false
-        store?.upsert(snapshot.event)
+        val target = store
+        if (target != null) storage.launch { target.upsert(snapshot.event) }
         val list = events.toMutableList()
         list.add(snapshot.index.coerceIn(0, list.size), snapshot.event)
         events = list

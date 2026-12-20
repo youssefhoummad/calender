@@ -204,9 +204,10 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                 }
             }
             item {
-                val targetCalendars = remember(state.storeKind, state.otherStore) {
-                    state.otherStore?.loadCalendars().orEmpty()
+                androidx.compose.runtime.LaunchedEffect(state.storeKind, state.otherStore) {
+                    state.refreshOtherCalendars()
                 }
+                val targetCalendars = state.otherCalendars
                 if (targetCalendars.isNotEmpty()) {
                     CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                         Column(Modifier.padding(Dims.l)) {

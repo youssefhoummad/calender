@@ -390,7 +390,7 @@ object EventBootstrap {
 
     suspend fun open(store: EventStore, seed: () -> List<CalEvent>): List<CalEvent> {
         if (!store.isSeeded()) {
-            seed().forEach(store::upsert)
+            seed().forEach { store.upsert(it) }
             store.markSeeded()
         }
         return store.loadEvents()

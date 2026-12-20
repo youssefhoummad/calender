@@ -26,6 +26,10 @@ import com.temzit.calender.model.CalEvent
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /**
  * The Android side of the alerts: one notification channel, one alarm per reminder, and the two
@@ -37,6 +41,9 @@ import java.time.ZoneId
  * cancelled and an edited event's alarm can be replaced rather than duplicated.
  */
 class AndroidAlarms(private val context: Context) : AlarmBridge, AlarmScheduler {
+
+    /** Storage work for the resync: a provider read never runs on the thread that called us. */
+    private val resyncScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private var previewPlayer: MediaPlayer? = null
 
@@ -357,13 +364,21 @@ class AndroidAlarms(private val context: Context) : AlarmBridge, AlarmScheduler 
     }
 
     /**
-     * Rebuilds every future alarm from the database. This is the work the boot receiver does, and
-     * it is what runs when the exact-alarm permission changes or the app returns to the
-     * foreground: alarms scheduled while the permission was missing stay inexact until rewritten.
+     * Rebuilds every future alarm from the database: the work the boot receiver does, and what
+     * runs when the exact-alarm permission changes or the app returns to the foreground.
+     *
+     * Rebuilds the plan from the store the app is showing. The read is storage work, so it runs on
+     * this object's own scope: a broadcast receiver answers at once instead of holding the main
+     * thread through a provider query.
      */
     fun resyncFromDatabase() {
+        resyncScope.launch { resyncNow() }
+    }
+
+    private suspend fun resyncNow() {
         runCatching {
             val store = RoomEventStore(TaqwimDatabase.open(context).eventDao())
+            store.open()
             // Seeded the same way the app seeds it, so a rebuild before the first launch does not
             // leave the calendar empty.
             EventBootstrap.open(store) { emptyList() }
@@ -377,6 +392,7 @@ class AndroidAlarms(private val context: Context) : AlarmBridge, AlarmScheduler 
             } else {
                 null
             }
+            provider?.open()
             val events = AlarmResync.instances(
                 kind = kind,
                 local = store,

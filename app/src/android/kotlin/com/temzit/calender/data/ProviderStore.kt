@@ -59,11 +59,11 @@ class ProviderEventStore(
             android.content.pm.PackageManager.PERMISSION_GRANTED
         if (!granted) {
             lastStatus = StoreStatus.NoPermission
-            return emptyList()
+            return@withContext emptyList()
         }
         if (loadCalendars().isEmpty()) {
             lastStatus = StoreStatus.NoCalendars
-            return emptyList()
+            return@withContext emptyList()
         }
         val window = com.temzit.calender.data.InstancesWindow.around(LocalDate.now(zone), zone)
         val from = window.fromMillis
@@ -224,7 +224,7 @@ class ProviderEventStore(
         val calendarId = providerCalendarId(event.calendarId)
         if (calendarId == null) {
             lastWrite = "لم يُكتب الحدث: التقويم المختار «${event.calendarId}» ليس تقويم أندرويد معروفاً."
-            return
+            return@withContext
         }
         val row = ProviderMapping.toRow(event, calendarId)
         // Built from the audited column list in ProviderColumns: the provider sets DIRTY itself on
@@ -255,13 +255,15 @@ class ProviderEventStore(
                 uri?.let { ContentUris.parseId(it) }
             }
         }
-        writeFailure.exceptionOrNull()?.let { failure ->
+        val failure = writeFailure.exceptionOrNull()
+        if (failure != null) {
             lastWrite = "لم يُكتب الحدث: ${failure.message ?: failure::class.java.simpleName}"
-            return
+            return@withContext
         }
-        val eventId = writeFailure.getOrNull() ?: run {
+        val eventId = writeFailure.getOrNull()
+        if (eventId == null) {
             lastWrite = "لم يُكتب الحدث: المزوّد رفض الإدراج."
-            return
+            return@withContext
         }
         // Remember which provider row this event is, so a later edit, delete or undo finds it
         // instead of writing a second row for the same event.
@@ -325,7 +327,7 @@ class ProviderEventStore(
     override suspend fun delete(id: String) = withContext(Dispatchers.IO) {
         // An event created in this app has our own id, not the provider's: without the mapping the
         // delete reached nothing and the event came back on the next read.
-        val providerId = ProviderMapping.Ids.resolve(id) { settings.setting(it) } ?: return
+        val providerId = ProviderMapping.Ids.resolve(id) { settings.setting(it) } ?: return@withContext
         runCatching {
             resolver.delete(ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, providerId), null, null)
         }
