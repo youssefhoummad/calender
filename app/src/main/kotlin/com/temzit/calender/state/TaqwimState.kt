@@ -108,15 +108,18 @@ class TaqwimState(
      * both are kept, so a relaunch does not put Monday and every calendar back.
      */
     var weekStart: DayOfWeek
+        // The stored value when the store has one, and the in-memory choice otherwise. The fallback
+        // used to be the shipped default, which meant a state without a store ignored its own
+        // setting: the harness could set the week to start on Sunday and still get Monday.
         get() = store?.setting(KEY_WEEK_START)?.let { key -> DayOfWeek.entries.firstOrNull { it.name == key } }
-            ?: DayOfWeek.MONDAY
+            ?: weekStartState
         set(value) {
             store?.putSetting(KEY_WEEK_START, value.name)
             weekStartState = value
         }
     var viewMode: ViewMode
         get() = store?.setting(KEY_VIEW_MODE)?.let { key -> ViewMode.entries.firstOrNull { it.name == key } }
-            ?: ViewMode.MONTH
+            ?: viewModeState
         set(value) {
             store?.putSetting(KEY_VIEW_MODE, value.name)
             viewModeState = value
