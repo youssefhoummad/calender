@@ -48,6 +48,55 @@ val generateBuildInfo by tasks.registering {
     }
 }
 
+/**
+ * Reads `res/values/strings.xml` and generates the three tables that make it the only place a
+ * word is written:
+ *
+ *  - `StrKeys` for both modules, so a call site names a key the compiler can check;
+ *  - `StrDesktopValues` for the JVM harness, which has no Android resources;
+ *  - `StrAndroidIds` for the app, mapping each key to its `R.string` id.
+ *
+ * All three come out of the same XML in the same task, so they cannot disagree.
+ */
+val stringsXml = rootProject.file("app/src/android/res/values/strings.xml")
+val stringsSharedDir = rootProject.layout.buildDirectory.dir("generated/strings-shared")
+val stringsDesktopDir = rootProject.layout.buildDirectory.dir("generated/strings-desktop")
+val stringsAndroidDir = rootProject.layout.buildDirectory.dir("generated/strings-android")
+
+val generateStrings by tasks.registering {
+    inputs.file(stringsXml)
+    outputs.dirs(stringsSharedDir, stringsDesktopDir, stringsAndroidDir)
+    doLast {
+        val factory = javax.xml.parsers.DocumentBuilderFactory.newInstance()
+        val document = factory.newDocumentBuilder().parse(stringsXml)
+        val nodes = document.getElementsByTagName("string")
+        data class Entry(val key: String, val text: String)
+        val entries = (0 until nodes.length).map { i ->
+            val node = nodes.item(i)
+            val key = node.attributes.getNamedItem("name").nodeValue
+            Entry(key, node.textContent)
+        }
+        fun write(dir: File, name: String, body: String) {
+            val file = File(dir, "com/temzit/calender/strings/$name")
+            file.parentFile.mkdirs()
+            file.writeText(body)
+        }
+        val header = "// Generated from res/values/strings.xml. Do not edit by hand.\npackage com.temzit.calender.strings\n\n"
+        write(stringsSharedDir.get().asFile, "StrKeys.kt", header +
+            "object StrKeys {\n" +
+            entries.joinToString("") { "    const val ${it.key} = \"${it.key}\"\n" } +
+            "}\n")
+        write(stringsDesktopDir.get().asFile, "StrDesktopValues.kt", header +
+            "internal object StrDesktopValues {\n    val all: Map<String, String> = mapOf(\n" +
+            entries.joinToString("") { "        StrKeys.${it.key} to \"${it.text.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n")}\",\n" } +
+            "    )\n}\n")
+        write(stringsAndroidDir.get().asFile, "StrAndroidIds.kt", header +
+            "import com.temzit.calender.R\n\ninternal object StrAndroidIds {\n    val all: Map<String, Int> = mapOf(\n" +
+            entries.joinToString("") { "        StrKeys.${it.key} to R.string.${it.key},\n" } +
+            "    )\n}\n")
+    }
+}
+
 // The release key lives outside this tree, at a stable path on the build box, so a source archive
 // never carries it and a rebuild signs with the same certificate. Its passwords are in the owner's
 // vault; this properties file (mode 600, outside the source tree) is what the build reads.
@@ -111,11 +160,13 @@ android {
         "src/main/kotlin",
         "src/android/kotlin",
         taqwimGeneratedDir.get().asFile.path,
+        stringsSharedDir.get().asFile.path,
+        stringsAndroidDir.get().asFile.path,
     )
 }
 
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-    dependsOn(generateBuildInfo)
+    dependsOn(generateBuildInfo, generateStrings)
 }
 
 ksp {

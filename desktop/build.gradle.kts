@@ -10,6 +10,9 @@ kotlin {
     sourceSets["main"].kotlin.srcDir("../app/src/main/kotlin")
     // The generated version constant, so the harness renders the same version the APK carries.
     sourceSets["main"].kotlin.srcDir("../build/generated/taqwim")
+    // The same strings.xml the app is built from, so the harness renders the shipped words.
+    sourceSets["main"].kotlin.srcDir("../build/generated/strings-shared")
+    sourceSets["main"].kotlin.srcDir("../build/generated/strings-desktop")
 }
 
 dependencies {
@@ -23,7 +26,7 @@ dependencies {
     implementation("org.xerial:sqlite-jdbc:3.47.1.0")
 }
 
-tasks.named("compileKotlin") { dependsOn(":app:generateBuildInfo") }
+tasks.named("compileKotlin") { dependsOn(":app:generateBuildInfo", ":app:generateStrings") }
 
 application {
     mainClass.set("com.temzit.calender.shots.MainKt")

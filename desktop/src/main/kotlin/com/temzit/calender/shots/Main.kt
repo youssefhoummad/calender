@@ -256,6 +256,11 @@ fun createDraft(state: TaqwimState) = state.newDraft(TODAY).copy(
 )
 
 fun main(args: Array<String>) {
+    // The words the app shows, from the same strings.xml the APK is built from: the harness has no
+    // Android resources, so it reads the table the build generated out of them.
+    com.temzit.calender.strings.Strings.install(
+        com.temzit.calender.strings.StrDesktopValues.all,
+    )
     System.setOut(java.io.PrintStream(java.io.FileOutputStream(java.io.FileDescriptor.out), true, "UTF-8"))
     System.setProperty("java.awt.headless", "true")
     System.setProperty("skiko.renderApi", "SOFTWARE")

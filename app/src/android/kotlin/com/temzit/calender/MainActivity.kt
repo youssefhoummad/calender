@@ -45,6 +45,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Every word the app shows comes from res/values/strings.xml; this is where the app hands
+        // the resolved text to the shared code.
+        com.temzit.calender.strings.Strings.install(
+            com.temzit.calender.strings.StrAndroidIds.all.mapValues { (_, id) -> getString(id) },
+        )
         incoming.value = readCalendarRequest(intent)
         enableEdgeToEdge()
         val zone: ZoneId = ZoneId.systemDefault()
