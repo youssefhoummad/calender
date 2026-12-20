@@ -19,6 +19,10 @@ import java.sql.ResultSet
  */
 class JdbcEventStore(private val file: File) : EventStore {
 
+    // The harness drives these from a single thread and asserts immediately after each call, so
+    // the work runs inline here rather than being handed to a pool. The app never uses this
+    // store: Android's Room and provider stores are the ones that hop off the caller's thread.
+
     init {
         file.parentFile?.mkdirs()
         connect().use { c ->
@@ -33,7 +37,7 @@ class JdbcEventStore(private val file: File) : EventStore {
 
     private fun connect(): Connection = DriverManager.getConnection("jdbc:sqlite:${file.absolutePath}")
 
-    override fun loadExceptions(): List<RecurrenceException> = connect().use { c ->
+    override suspend fun loadExceptions(): List<RecurrenceException> = connect().use { c ->
         c.prepareStatement("SELECT * FROM ${ExceptionSchema.TABLE}").use { ps ->
             ps.executeQuery().use { rs ->
                 buildList {
@@ -55,7 +59,7 @@ class JdbcEventStore(private val file: File) : EventStore {
         }
     }
 
-    override fun upsertException(exception: RecurrenceException) {
+    override suspend fun upsertException(exception: RecurrenceException) {
         val row = ExceptionRows.from(exception)
         connect().use { c ->
             c.prepareStatement(
@@ -70,7 +74,7 @@ class JdbcEventStore(private val file: File) : EventStore {
         }
     }
 
-    override fun deleteException(id: String) {
+    override suspend fun deleteException(id: String) {
         connect().use { c ->
             c.prepareStatement("DELETE FROM ${ExceptionSchema.TABLE} WHERE ${ExceptionSchema.COL_ID} = ?").use { ps ->
                 ps.setString(1, id)
@@ -79,7 +83,7 @@ class JdbcEventStore(private val file: File) : EventStore {
         }
     }
 
-    override fun loadEvents(): List<CalEvent> = connect().use { c ->
+    override suspend fun loadEvents(): List<CalEvent> = connect().use { c ->
         c.prepareStatement(
             "SELECT * FROM ${EventSchema.TABLE} ORDER BY ${EventSchema.COL_CREATED_AT} ASC, ${EventSchema.COL_ID} ASC",
         ).use { ps ->
@@ -89,7 +93,7 @@ class JdbcEventStore(private val file: File) : EventStore {
         }
     }
 
-    override fun upsert(event: CalEvent) {
+    override suspend fun upsert(event: CalEvent) {
         val row = EventRows.from(event)
         connect().use { c ->
             c.prepareStatement(
@@ -109,7 +113,7 @@ class JdbcEventStore(private val file: File) : EventStore {
         }
     }
 
-    override fun delete(id: String) {
+    override suspend fun delete(id: String) {
         connect().use { c ->
             c.prepareStatement("DELETE FROM ${EventSchema.TABLE} WHERE ${EventSchema.COL_ID} = ?").use { ps ->
                 ps.setString(1, id)
@@ -118,13 +122,13 @@ class JdbcEventStore(private val file: File) : EventStore {
         }
     }
 
-    override fun count(): Int = connect().use { c ->
+    override suspend fun count(): Int = connect().use { c ->
         c.prepareStatement("SELECT COUNT(*) FROM ${EventSchema.TABLE}").use { ps ->
             ps.executeQuery().use { rs -> rs.next(); rs.getInt(1) }
         }
     }
 
-    override fun isSeeded(): Boolean = connect().use { c ->
+    override suspend fun isSeeded(): Boolean = connect().use { c ->
         c.prepareStatement(
             "SELECT ${EventSchema.COL_META_VALUE} FROM ${EventSchema.META_TABLE} WHERE ${EventSchema.COL_META_KEY} = ?",
         ).use { ps ->
@@ -133,7 +137,7 @@ class JdbcEventStore(private val file: File) : EventStore {
         }
     }
 
-    override fun markSeeded() {
+    override suspend fun markSeeded() {
         connect().use { c ->
             c.prepareStatement(
                 "INSERT OR REPLACE INTO ${EventSchema.META_TABLE} (${EventSchema.COL_META_KEY}, ${EventSchema.COL_META_VALUE}) VALUES (?, ?)",
@@ -147,7 +151,7 @@ class JdbcEventStore(private val file: File) : EventStore {
 
     // ---- calendars ----
 
-    override fun loadCalendars(): List<CalendarAccount> = connect().use { c ->
+    override suspend fun loadCalendars(): List<CalendarAccount> = connect().use { c ->
         c.prepareStatement("SELECT * FROM ${CalendarSchema.TABLE} ORDER BY ${CalendarSchema.COL_POSITION} ASC").use { ps ->
             ps.executeQuery().use { rs ->
                 buildList {
@@ -168,7 +172,7 @@ class JdbcEventStore(private val file: File) : EventStore {
         }
     }
 
-    override fun upsertCalendar(calendar: CalendarAccount, position: Int) {
+    override suspend fun upsertCalendar(calendar: CalendarAccount, position: Int) {
         val row = CalendarRows.from(calendar, position)
         connect().use { c ->
             c.prepareStatement(
@@ -184,7 +188,7 @@ class JdbcEventStore(private val file: File) : EventStore {
         }
     }
 
-    override fun deleteCalendar(id: String) {
+    override suspend fun deleteCalendar(id: String) {
         connect().use { c ->
             c.prepareStatement("DELETE FROM ${CalendarSchema.TABLE} WHERE ${CalendarSchema.COL_ID} = ?").use { ps ->
                 ps.setString(1, id)
@@ -193,7 +197,7 @@ class JdbcEventStore(private val file: File) : EventStore {
         }
     }
 
-    override fun isCalendarsSeeded(): Boolean = connect().use { c ->
+    override suspend fun isCalendarsSeeded(): Boolean = connect().use { c ->
         c.prepareStatement(
             "SELECT ${EventSchema.COL_META_VALUE} FROM ${EventSchema.META_TABLE} WHERE ${EventSchema.COL_META_KEY} = ?",
         ).use { ps ->
@@ -202,7 +206,7 @@ class JdbcEventStore(private val file: File) : EventStore {
         }
     }
 
-    override fun markCalendarsSeeded() {
+    override suspend fun markCalendarsSeeded() {
         connect().use { c ->
             c.prepareStatement(
                 "INSERT OR REPLACE INTO ${EventSchema.META_TABLE} (${EventSchema.COL_META_KEY}, ${EventSchema.COL_META_VALUE}) VALUES (?, ?)",

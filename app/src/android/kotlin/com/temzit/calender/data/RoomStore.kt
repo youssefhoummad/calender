@@ -15,8 +15,13 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.temzit.calender.calendar.RecurrenceException
 import com.temzit.calender.model.CalEvent
 import com.temzit.calender.model.CalendarAccount
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * The Room side of [EventSchema] and [CalendarSchema]. Every column name and every column's
@@ -159,6 +164,9 @@ interface EventDao {
     @Query("SELECT ${EventSchema.COL_META_VALUE} FROM ${EventSchema.META_TABLE} WHERE ${EventSchema.COL_META_KEY} = :key")
     suspend fun meta(key: String): String?
 
+    @Query("SELECT * FROM ${EventSchema.META_TABLE}")
+    suspend fun allMeta(): List<MetaEntity>
+
     @Upsert
     suspend fun putMeta(meta: MetaEntity)
 
@@ -221,78 +229,101 @@ abstract class TaqwimDatabase : RoomDatabase() {
 /**
  * Room, behind the shared [EventStore] seam.
  *
- * Room refuses main-thread queries, and a save has to be on disk before the screen says it is
- * saved, so each call hops to IO and the caller waits for the commit. These are single-row
- * writes against tables of a few dozen rows.
+ * Room refuses main-thread queries and a save has to reach the disk, so every call is `suspend`
+ * and hops to [Dispatchers.IO]: the caller is a coroutine the app already started, and nothing
+ * here ever parks a frame waiting for SQLite. Before 0.5.0 each of these wrapped its DAO call in
+ * `runBlocking(Dispatchers.IO)`, which blocked the UI thread for the whole write — the defect
+ * this replaces.
+ *
+ * Settings are read from memory. [open] loads the meta table once; after that [setting] is a map
+ * lookup and [putSetting] updates the map and hands the row to a single writer coroutine, so the
+ * order of writes is kept and no caller waits for one.
  */
-class RoomEventStore(private val dao: EventDao) : EventStore {
+class RoomEventStore(
+    private val dao: EventDao,
+    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+) : EventStore {
 
-    override fun loadEvents(): List<CalEvent> = runBlocking(Dispatchers.IO) {
+    /** key → value, or a null value for a key that was removed. */
+    private val settings = ConcurrentHashMap<String, String>()
+
+    private val writes = Channel<Pair<String, String?>>(Channel.UNLIMITED)
+
+    init {
+        // One writer, in order: a put followed by a remove must land in that order.
+        scope.launch {
+            for ((key, value) in writes) {
+                if (value == null) dao.deleteMeta(key) else dao.putMeta(MetaEntity(key, value))
+            }
+        }
+    }
+
+    override suspend fun open() = withContext(Dispatchers.IO) {
+        settings.clear()
+        dao.allMeta().forEach { settings[it.metaKey] = it.metaValue }
+    }
+
+    override suspend fun loadEvents(): List<CalEvent> = withContext(Dispatchers.IO) {
         // A row this build cannot read (a damaged date, an unknown zone) is skipped, not thrown:
         // one bad row must not stop the calendar from opening. Every other row still arrives.
         dao.all().mapNotNull { entity -> runCatching { EventRows.to(entity.toRow()) }.getOrNull() }
     }
 
-    override fun upsert(event: CalEvent) {
-        val entity = EventEntity.from(EventRows.from(event))
-        runBlocking(Dispatchers.IO) { dao.upsert(entity) }
+    override suspend fun upsert(event: CalEvent) = withContext(Dispatchers.IO) {
+        dao.upsert(EventEntity.from(EventRows.from(event)))
     }
 
-    override fun delete(id: String) {
-        runBlocking(Dispatchers.IO) { dao.deleteById(id) }
+    override suspend fun delete(id: String) = withContext(Dispatchers.IO) { dao.deleteById(id) }
+
+    override suspend fun count(): Int = withContext(Dispatchers.IO) { dao.count() }
+
+    override suspend fun isSeeded(): Boolean = withContext(Dispatchers.IO) {
+        (settings[EventSchema.SEEDED_KEY] ?: dao.meta(EventSchema.SEEDED_KEY)) == "1"
     }
 
-    override fun count(): Int = runBlocking(Dispatchers.IO) { dao.count() }
-
-    override fun isSeeded(): Boolean = runBlocking(Dispatchers.IO) {
-        dao.meta(EventSchema.SEEDED_KEY) == "1"
+    override suspend fun markSeeded() = withContext(Dispatchers.IO) {
+        settings[EventSchema.SEEDED_KEY] = "1"
+        dao.putMeta(MetaEntity(EventSchema.SEEDED_KEY, "1"))
     }
 
-    override fun markSeeded() {
-        runBlocking(Dispatchers.IO) { dao.putMeta(MetaEntity(EventSchema.SEEDED_KEY, "1")) }
-    }
-
-    override fun loadCalendars(): List<CalendarAccount> = runBlocking(Dispatchers.IO) {
+    override suspend fun loadCalendars(): List<CalendarAccount> = withContext(Dispatchers.IO) {
         dao.calendars().map { CalendarRows.to(it.toRow()) }
     }
 
-    override fun upsertCalendar(calendar: CalendarAccount, position: Int) {
-        val entity = CalendarEntity.from(CalendarRows.from(calendar, position))
-        runBlocking(Dispatchers.IO) { dao.upsertCalendar(entity) }
+    override suspend fun upsertCalendar(calendar: CalendarAccount, position: Int) = withContext(Dispatchers.IO) {
+        dao.upsertCalendar(CalendarEntity.from(CalendarRows.from(calendar, position)))
     }
 
-    override fun deleteCalendar(id: String) {
-        runBlocking(Dispatchers.IO) { dao.deleteCalendar(id) }
+    override suspend fun deleteCalendar(id: String) = withContext(Dispatchers.IO) { dao.deleteCalendar(id) }
+
+    override suspend fun isCalendarsSeeded(): Boolean = withContext(Dispatchers.IO) {
+        (settings[EventSchema.CALENDARS_SEEDED_KEY] ?: dao.meta(EventSchema.CALENDARS_SEEDED_KEY)) == "1"
     }
 
-    override fun isCalendarsSeeded(): Boolean = runBlocking(Dispatchers.IO) {
-        dao.meta(EventSchema.CALENDARS_SEEDED_KEY) == "1"
+    override suspend fun markCalendarsSeeded() = withContext(Dispatchers.IO) {
+        settings[EventSchema.CALENDARS_SEEDED_KEY] = "1"
+        dao.putMeta(MetaEntity(EventSchema.CALENDARS_SEEDED_KEY, "1"))
     }
 
-    override fun markCalendarsSeeded() {
-        runBlocking(Dispatchers.IO) { dao.putMeta(MetaEntity(EventSchema.CALENDARS_SEEDED_KEY, "1")) }
-    }
-
-    override fun loadExceptions(): List<RecurrenceException> = runBlocking(Dispatchers.IO) {
+    override suspend fun loadExceptions(): List<RecurrenceException> = withContext(Dispatchers.IO) {
         dao.exceptions().map { ExceptionRows.to(it.toRow()) }
     }
 
-    override fun upsertException(exception: RecurrenceException) {
-        val entity = RecurrenceExceptionEntity.from(ExceptionRows.from(exception))
-        runBlocking(Dispatchers.IO) { dao.upsertException(entity) }
+    override suspend fun upsertException(exception: RecurrenceException) = withContext(Dispatchers.IO) {
+        dao.upsertException(RecurrenceExceptionEntity.from(ExceptionRows.from(exception)))
     }
 
-    override fun deleteException(id: String) {
-        runBlocking(Dispatchers.IO) { dao.deleteException(id) }
-    }
+    override suspend fun deleteException(id: String) = withContext(Dispatchers.IO) { dao.deleteException(id) }
 
-    override fun setting(key: String): String? = runBlocking(Dispatchers.IO) { dao.meta(key) }
+    override fun setting(key: String): String? = settings[key]
 
     override fun putSetting(key: String, value: String) {
-        runBlocking(Dispatchers.IO) { dao.putMeta(MetaEntity(key, value)) }
+        settings[key] = value
+        writes.trySend(key to value)
     }
 
     override fun removeSetting(key: String) {
-        runBlocking(Dispatchers.IO) { dao.deleteMeta(key) }
+        settings.remove(key)
+        writes.trySend(key to null)
     }
 }

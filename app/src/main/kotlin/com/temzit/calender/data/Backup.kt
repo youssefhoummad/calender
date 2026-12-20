@@ -176,11 +176,11 @@ object Backup {
      * Writes a snapshot into a store, replacing what is there. Used by restore, and by the checks
      * that prove a backup can be read back.
      */
-    fun restore(store: EventStore, snapshot: Snapshot) {
+    suspend fun restore(store: EventStore, snapshot: Snapshot) {
         store.loadEvents().forEach { store.delete(it.id) }
         store.loadExceptions().forEach { store.deleteException(it.id) }
-        snapshot.events.forEach(store::upsert)
-        snapshot.exceptions.forEach(store::upsertException)
+        snapshot.events.forEach { store.upsert(it) }
+        snapshot.exceptions.forEach { store.upsertException(it) }
         snapshot.calendars.forEachIndexed { index, calendar -> store.upsertCalendar(calendar, index) }
         // A restore is a replacement: a calendar that is not in the file does not survive it, or
         // the file's calendar list and the app's would disagree for ever.
@@ -209,7 +209,7 @@ object Backup {
      * [restore] with a way back: the current data is held in memory first, and put back when the
      * write throws. That is what lets the screen say «لم يتغيّر شيء» and mean it.
      */
-    fun restoreOrRollback(store: EventStore, snapshot: Snapshot): RestoreOutcome {
+    suspend fun restoreOrRollback(store: EventStore, snapshot: Snapshot): RestoreOutcome {
         val before = runCatching { snapshotOf(store, exportedAt = 0L) }.getOrNull()
         val write = runCatching { restore(store, snapshot) }
         if (write.isSuccess) return RestoreOutcome.Applied
@@ -219,7 +219,7 @@ object Backup {
     }
 
     /** Everything the app holds, ready to be written out. */
-    fun snapshotOf(store: EventStore, exportedAt: Long): Snapshot = Snapshot(
+    suspend fun snapshotOf(store: EventStore, exportedAt: Long): Snapshot = Snapshot(
         events = store.loadEvents(),
         calendars = store.loadCalendars(),
         exceptions = store.loadExceptions(),

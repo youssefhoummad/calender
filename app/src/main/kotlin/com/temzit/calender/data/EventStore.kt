@@ -276,32 +276,44 @@ object ExceptionRows {
 }
 
 /**
- * The storage seam. Synchronous on purpose: the callers are a save and a delete in a UI
- * handler, and the row is one small write. The Android implementation runs the actual work on
- * an IO dispatcher and returns when it is committed.
+ * The storage seam.
+ *
+ * Every call that touches the disk or the Android provider is `suspend`: the work happens on a
+ * dispatcher the implementation owns, and no caller ever waits for a row while a frame is being
+ * drawn. [open] is the one call a host makes before the first read, off the UI thread.
+ *
+ * Settings are the exception, deliberately: they are a handful of keys read on every
+ * composition (`isVisible` reads the hidden-calendar set once per event), so they are served
+ * from memory. [open] fills that memory and every write goes through to storage on the store's
+ * own writer, which is why a settings getter can never block a frame.
  */
 interface EventStore {
-    fun loadEvents(): List<CalEvent>
-    fun upsert(event: CalEvent)
-    fun delete(id: String)
-    fun count(): Int
-    fun isSeeded(): Boolean
-    fun markSeeded()
 
-    fun loadCalendars(): List<CalendarAccount>
-    fun upsertCalendar(calendar: CalendarAccount, position: Int)
-    fun deleteCalendar(id: String)
-    fun isCalendarsSeeded(): Boolean
-    fun markCalendarsSeeded()
+    /** Loads whatever this store serves from memory. Called once, off the UI thread. */
+    suspend fun open() {}
+
+    suspend fun loadEvents(): List<CalEvent>
+    suspend fun upsert(event: CalEvent)
+    suspend fun delete(id: String)
+    suspend fun count(): Int
+    suspend fun isSeeded(): Boolean
+    suspend fun markSeeded()
+
+    suspend fun loadCalendars(): List<CalendarAccount>
+    suspend fun upsertCalendar(calendar: CalendarAccount, position: Int)
+    suspend fun deleteCalendar(id: String)
+    suspend fun isCalendarsSeeded(): Boolean
+    suspend fun markCalendarsSeeded()
 
     /** Occurrences of a series that were cancelled or replaced. */
-    fun loadExceptions(): List<RecurrenceException>
-    fun upsertException(exception: RecurrenceException)
-    fun deleteException(id: String)
+    suspend fun loadExceptions(): List<RecurrenceException>
+    suspend fun upsertException(exception: RecurrenceException)
+    suspend fun deleteException(id: String)
 
     /**
      * Whether this store can take a write right now. The Android store cannot when the phone has
      * no writable calendar, and the editor has to say so rather than accept a save it cannot keep.
+     * Answered from a value the store already measured, never from a query at the call site.
      */
     fun canWrite(): Boolean = true
 
@@ -312,7 +324,7 @@ interface EventStore {
     fun lastWriteReport(): String? = null
 
     /** What the provider returned, for the diagnostic panel. Null when the store has none. */
-    fun diagnostics(): ProviderDiagnostics? = null
+    suspend fun diagnostics(): ProviderDiagnostics? = null
 
     /**
      * Whether the events this store returns are the app's own rows.
@@ -347,22 +359,22 @@ class InMemoryEventStore(
     private val settings = mutableMapOf<String, String>()
     private val exceptionRows = linkedMapOf<String, RecurrenceException>()
 
-    override fun loadEvents(): List<CalEvent> = rows.values.toList()
-    override fun upsert(event: CalEvent) { rows[event.id] = event }
-    override fun delete(id: String) { rows.remove(id) }
-    override fun count(): Int = rows.size
-    override fun isSeeded(): Boolean = seeded
-    override fun markSeeded() { seeded = true }
+    override suspend fun loadEvents(): List<CalEvent> = rows.values.toList()
+    override suspend fun upsert(event: CalEvent) { rows[event.id] = event }
+    override suspend fun delete(id: String) { rows.remove(id) }
+    override suspend fun count(): Int = rows.size
+    override suspend fun isSeeded(): Boolean = seeded
+    override suspend fun markSeeded() { seeded = true }
 
-    override fun loadCalendars(): List<CalendarAccount> = calendarRows.values.toList()
-    override fun upsertCalendar(calendar: CalendarAccount, position: Int) { calendarRows[calendar.id] = calendar }
-    override fun deleteCalendar(id: String) { calendarRows.remove(id) }
-    override fun isCalendarsSeeded(): Boolean = calendarsSeeded
-    override fun markCalendarsSeeded() { calendarsSeeded = true }
+    override suspend fun loadCalendars(): List<CalendarAccount> = calendarRows.values.toList()
+    override suspend fun upsertCalendar(calendar: CalendarAccount, position: Int) { calendarRows[calendar.id] = calendar }
+    override suspend fun deleteCalendar(id: String) { calendarRows.remove(id) }
+    override suspend fun isCalendarsSeeded(): Boolean = calendarsSeeded
+    override suspend fun markCalendarsSeeded() { calendarsSeeded = true }
 
-    override fun loadExceptions(): List<RecurrenceException> = exceptionRows.values.toList()
-    override fun upsertException(exception: RecurrenceException) { exceptionRows[exception.id] = exception }
-    override fun deleteException(id: String) { exceptionRows.remove(id) }
+    override suspend fun loadExceptions(): List<RecurrenceException> = exceptionRows.values.toList()
+    override suspend fun upsertException(exception: RecurrenceException) { exceptionRows[exception.id] = exception }
+    override suspend fun deleteException(id: String) { exceptionRows.remove(id) }
 
     override fun setting(key: String): String? = settings[key]
     override fun putSetting(key: String, value: String) { settings[key] = value }
@@ -376,15 +388,15 @@ class InMemoryEventStore(
  */
 object EventBootstrap {
 
-    fun open(store: EventStore, seed: () -> List<CalEvent>): List<CalEvent> {
+    suspend fun open(store: EventStore, seed: () -> List<CalEvent>): List<CalEvent> {
         if (!store.isSeeded()) {
-            seed().forEach(store::upsert)
+            seed().forEach { store.upsert(it) }
             store.markSeeded()
         }
         return store.loadEvents()
     }
 
-    fun openCalendars(store: EventStore, seed: () -> List<CalendarAccount>): List<CalendarAccount> {
+    suspend fun openCalendars(store: EventStore, seed: () -> List<CalendarAccount>): List<CalendarAccount> {
         if (!store.isCalendarsSeeded()) {
             seed().forEachIndexed { index, calendar -> store.upsertCalendar(calendar, index) }
             store.markCalendarsSeeded()

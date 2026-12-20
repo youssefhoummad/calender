@@ -47,7 +47,7 @@ object SampleCleanup {
      * Sweeps the store. Calendars are only removed once nothing that stays points at them, so a
      * calendar a kept event lives in is left alone.
      */
-    fun sweep(store: EventStore, today: LocalDate, zone: ZoneId = SampleData.zone): Report {
+    suspend fun sweep(store: EventStore, today: LocalDate, zone: ZoneId = SampleData.zone): Report {
         val events = store.loadEvents()
         val seeded = events.filter { isSeededEvent(it, today, zone) }
         seeded.forEach { store.delete(it.id) }
