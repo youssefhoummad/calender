@@ -1,5 +1,7 @@
 package com.temzit.calender.data
 
+import com.temzit.calender.strings.StrKeys
+import com.temzit.calender.strings.str
 /**
  * The provider hands back resource keys, not names.
  *
@@ -10,15 +12,15 @@ package com.temzit.calender.data
 object CalendarNames {
 
     private val known = mapOf(
-        "calendar_displayname_local" to "محلي",
-        "account_name_local" to "محلي",
-        "calendar_displayname_holidays" to "العطل",
-        "account_name_holidays" to "العطل",
-        "calendar_displayname_birthdays" to "أعياد الميلاد",
-        "calendar_displayname_phone" to "الهاتف",
-        "calendar_displayname_personal" to "شخصي",
-        "calendar_displayname_work" to "عمل",
-        "calendar_displayname_home" to "المنزل",
+        "calendar_displayname_local" to str(StrKeys.calname_local),
+        "account_name_local" to str(StrKeys.calname_local),
+        "calendar_displayname_holidays" to str(StrKeys.calname_holidays),
+        "account_name_holidays" to str(StrKeys.calname_holidays),
+        "calendar_displayname_birthdays" to str(StrKeys.calname_birthdays),
+        "calendar_displayname_phone" to str(StrKeys.calname_phone),
+        "calendar_displayname_personal" to str(StrKeys.calname_personal),
+        "calendar_displayname_work" to str(StrKeys.calname_work),
+        "calendar_displayname_home" to str(StrKeys.calname_home),
     )
 
     private val prefixes = listOf("calendar_displayname_", "account_name_", "calendar_name_")

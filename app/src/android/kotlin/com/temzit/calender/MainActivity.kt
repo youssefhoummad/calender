@@ -49,6 +49,7 @@ class MainActivity : ComponentActivity() {
         // the resolved text to the shared code.
         com.temzit.calender.strings.Strings.install(
             com.temzit.calender.strings.StrAndroidIds.all.mapValues { (_, id) -> getString(id) },
+            com.temzit.calender.strings.StrAndroidIds.arrays.mapValues { (_, id) -> resources.getStringArray(id).toList() },
         )
         incoming.value = readCalendarRequest(intent)
         enableEdgeToEdge()

@@ -319,4 +319,90 @@
     <string name="privacy_05">حذف كل البيانات المحلية</string>
     <string name="privacy_06">حذف كل البيانات المحلية؟</string>
     <string name="privacy_07">سيُحذف كل ما يحفظه هذا التطبيق: الأحداث والتقاويم والإعدادات. تقاويم أندرويد ليست جزءاً من هذا الحذف ولا تُمس: تبقى كما هي في النظام وفي التطبيقات الأخرى.</string>
+    <string-array name="months_gregorian">
+        <item>يناير</item>
+        <item>فبراير</item>
+        <item>مارس</item>
+        <item>أبريل</item>
+        <item>مايو</item>
+        <item>يونيو</item>
+        <item>يوليو</item>
+        <item>أغسطس</item>
+        <item>سبتمبر</item>
+        <item>أكتوبر</item>
+        <item>نوفمبر</item>
+        <item>ديسمبر</item>
+    </string-array>
+    <string-array name="months_hijri">
+        <item>محرم</item>
+        <item>صفر</item>
+        <item>ربيع الأول</item>
+        <item>ربيع الآخر</item>
+        <item>جمادى الأولى</item>
+        <item>جمادى الآخرة</item>
+        <item>رجب</item>
+        <item>شعبان</item>
+        <item>رمضان</item>
+        <item>شوال</item>
+        <item>ذو القعدة</item>
+        <item>ذو الحجة</item>
+    </string-array>
+    <string-array name="weekdays_full">
+        <item>الاثنين</item>
+        <item>الثلاثاء</item>
+        <item>الأربعاء</item>
+        <item>الخميس</item>
+        <item>الجمعة</item>
+        <item>السبت</item>
+        <item>الأحد</item>
+    </string-array>
+    <string-array name="weekdays_short">
+        <item>اثن</item>
+        <item>ثلا</item>
+        <item>أرب</item>
+        <item>خمي</item>
+        <item>جمع</item>
+        <item>سبت</item>
+        <item>أحد</item>
+    </string-array>
+    <string name="meridiem_am">ص</string>
+    <string name="meridiem_pm">م</string>
+    <string name="no_events">لا أحداث</string>
+    <string name="no_calendars">لا تقاويم</string>
+    <string name="no_reminder">بلا تذكير</string>
+    <string name="at_start">في موعد البدء</string>
+    <string name="before_lead">قبل %1$s</string>
+    <string name="duration_pair">%1$s و%2$s</string>
+    <string name="ev_one">حدث واحد</string>
+    <string name="ev_two">حدثان</string>
+    <string name="ev_few">أحداث</string>
+    <string name="ev_many">حدثاً</string>
+    <string name="cal_one">تقويم واحد</string>
+    <string name="cal_two">تقويمان</string>
+    <string name="cal_few">تقاويم</string>
+    <string name="cal_many">تقويماً</string>
+    <string name="rem_one">تذكير واحد</string>
+    <string name="rem_two">تذكيران</string>
+    <string name="rem_few">تذكيرات</string>
+    <string name="rem_many">تذكيراً</string>
+    <string name="min_one">دقيقة</string>
+    <string name="min_two">دقيقتان</string>
+    <string name="min_few">دقائق</string>
+    <string name="min_many">دقيقة</string>
+    <string name="hour_one">ساعة</string>
+    <string name="hour_two">ساعتان</string>
+    <string name="hour_few">ساعات</string>
+    <string name="hour_many">ساعة</string>
+    <string name="day_one">يوم</string>
+    <string name="day_two">يومان</string>
+    <string name="day_few">أيام</string>
+    <string name="day_many">يوماً</string>
+    <string name="calname_local">محلي</string>
+    <string name="calname_holidays">العطل</string>
+    <string name="calname_birthdays">أعياد الميلاد</string>
+    <string name="calname_phone">الهاتف</string>
+    <string name="calname_personal">شخصي</string>
+    <string name="calname_work">عمل</string>
+    <string name="calname_home">المنزل</string>
+    <string name="date_full">%1$s، %2$s %3$s %4$s</string>
 </resources>

@@ -11,6 +11,9 @@ import java.util.Locale
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.temzit.calender.strings.StrKeys
+import com.temzit.calender.strings.Strings
+import com.temzit.calender.strings.str
 
 /**
  * Every Arabic date string the calendar needs, in one place, so the three screens and every
@@ -65,19 +68,16 @@ object Display {
 
 object ArabicFormat {
 
-    val gregorianMonths = listOf(
-        "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
-        "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر",
-    )
+    // The names themselves live in res/values/strings.xml as string-arrays, read through the same
+    // table every other word in the app comes from: they are getters, not stored lists, so the
+    // words are whatever the installed resources say.
+    val gregorianMonths: List<String> get() = Strings.array(StrKeys.months_gregorian)
 
-    val hijriMonths = listOf(
-        "محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة",
-        "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة",
-    )
+    val hijriMonths: List<String> get() = Strings.array(StrKeys.months_hijri)
 
     /** Index 0 = Monday ... 6 = Sunday, matching DayOfWeek.value - 1. */
-    val weekdayFull = listOf("الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد")
-    val weekdayShort = listOf("اثن", "ثلا", "أرب", "خمي", "جمع", "سبت", "أحد")
+    val weekdayFull: List<String> get() = Strings.array(StrKeys.weekdays_full)
+    val weekdayShort: List<String> get() = Strings.array(StrKeys.weekdays_short)
 
     /** Every number this object prints goes through here. Latin digits, always. */
     fun n(value: Int): String = Display.digits(value.toString())
@@ -105,8 +105,13 @@ object ArabicFormat {
         }
     }
 
-    fun gregorianFull(date: LocalDate): String =
-        "${weekdayName(date.dayOfWeek)}، ${n(date.dayOfMonth)} ${gregorianMonths[date.monthValue - 1]} ${n(date.year)}"
+    fun gregorianFull(date: LocalDate): String = str(
+        StrKeys.date_full,
+        weekdayName(date.dayOfWeek),
+        n(date.dayOfMonth),
+        gregorianMonths[date.monthValue - 1],
+        n(date.year),
+    )
 
     fun gregorianMedium(date: LocalDate): String =
         "${n(date.dayOfMonth)} ${gregorianMonths[date.monthValue - 1]} ${n(date.year)}"
@@ -145,7 +150,7 @@ object ArabicFormat {
     }
 
     /** «ص» before noon, «م» after it. */
-    fun meridiem(hour: Int): String = if (hour % 24 < 12) "ص" else "م"
+    fun meridiem(hour: Int): String = if (hour % 24 < 12) str(StrKeys.meridiem_am) else str(StrKeys.meridiem_pm)
 
     /** A clock time, in whichever of the two clocks the owner chose. */
     fun time(hour: Int, minute: Int): String =
@@ -181,17 +186,25 @@ object ArabicFormat {
         else -> "${n(count)} $many"
     }
 
-    fun eventsCount(n: Int): String = if (n == 0) "لا أحداث" else counted(n, "حدث واحد", "حدثان", "أحداث", "حدثاً")
+    fun eventsCount(n: Int): String =
+        if (n == 0) str(StrKeys.no_events)
+        else counted(n, str(StrKeys.ev_one), str(StrKeys.ev_two), str(StrKeys.ev_few), str(StrKeys.ev_many))
 
-    fun calendarsCount(n: Int): String = if (n == 0) "لا تقاويم" else counted(n, "تقويم واحد", "تقويمان", "تقاويم", "تقويماً")
+    fun calendarsCount(n: Int): String =
+        if (n == 0) str(StrKeys.no_calendars)
+        else counted(n, str(StrKeys.cal_one), str(StrKeys.cal_two), str(StrKeys.cal_few), str(StrKeys.cal_many))
 
-    fun remindersCount(n: Int): String = counted(n, "تذكير واحد", "تذكيران", "تذكيرات", "تذكيراً")
+    fun remindersCount(n: Int): String =
+        counted(n, str(StrKeys.rem_one), str(StrKeys.rem_two), str(StrKeys.rem_few), str(StrKeys.rem_many))
 
-    fun minutesCount(n: Int): String = counted(n, "دقيقة", "دقيقتان", "دقائق", "دقيقة")
+    fun minutesCount(n: Int): String =
+        counted(n, str(StrKeys.min_one), str(StrKeys.min_two), str(StrKeys.min_few), str(StrKeys.min_many))
 
-    fun hoursCount(n: Int): String = counted(n, "ساعة", "ساعتان", "ساعات", "ساعة")
+    fun hoursCount(n: Int): String =
+        counted(n, str(StrKeys.hour_one), str(StrKeys.hour_two), str(StrKeys.hour_few), str(StrKeys.hour_many))
 
-    fun daysCount(n: Int): String = counted(n, "يوم", "يومان", "أيام", "يوماً")
+    fun daysCount(n: Int): String =
+        counted(n, str(StrKeys.day_one), str(StrKeys.day_two), str(StrKeys.day_few), str(StrKeys.day_many))
 
     /** How long an event lasts, for the chip on the details card: «45 دقيقة»، «ساعتان». */
     fun durationLabel(minutes: Int): String {
@@ -201,17 +214,17 @@ object ArabicFormat {
             minutes <= 0 -> minutesCount(0)
             h == 0 -> minutesCount(m)
             m == 0 -> hoursCount(h)
-            else -> "${hoursCount(h)} و${minutesCount(m)}"
+            else -> str(StrKeys.duration_pair, hoursCount(h), minutesCount(m))
         }
     }
 
     /** A reminder lead time: «قبل 10 دقائق»، «قبل ساعة»، «قبل يوم». */
     fun reminderLabel(minutes: Int): String = when {
-        minutes < 0 -> "بلا تذكير"
-        minutes == 0 -> "في موعد البدء"
-        minutes % 1440 == 0 -> "قبل ${daysCount(minutes / 1440)}"
-        minutes % 60 == 0 -> "قبل ${hoursCount(minutes / 60)}"
-        else -> "قبل ${minutesCount(minutes)}"
+        minutes < 0 -> str(StrKeys.no_reminder)
+        minutes == 0 -> str(StrKeys.at_start)
+        minutes % 1440 == 0 -> str(StrKeys.before_lead, daysCount(minutes / 1440))
+        minutes % 60 == 0 -> str(StrKeys.before_lead, hoursCount(minutes / 60))
+        else -> str(StrKeys.before_lead, minutesCount(minutes))
     }
 
     fun isoDate(date: LocalDate): String = date.format(DateTimeFormatter.ISO_LOCAL_DATE)

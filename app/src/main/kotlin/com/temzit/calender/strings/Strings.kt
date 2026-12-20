@@ -15,11 +15,16 @@ package com.temzit.calender.strings
  */
 object Strings {
     private var table: Map<String, String> = emptyMap()
+    private var arrays: Map<String, List<String>> = emptyMap()
 
     /** Called once per process, before the first screen is drawn. */
-    fun install(values: Map<String, String>) {
+    fun install(values: Map<String, String>, arrayValues: Map<String, List<String>> = emptyMap()) {
         table = values
+        arrays = arrayValues
     }
+
+    /** A list resource: month names, weekday names. Empty when the key is unknown. */
+    fun array(key: String): List<String> = arrays[key].orEmpty()
 
     /** For the checks: what the app would say, without a screen. */
     fun lookup(key: String): String = table[key] ?: key

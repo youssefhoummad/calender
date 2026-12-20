@@ -260,6 +260,7 @@ fun main(args: Array<String>) {
     // Android resources, so it reads the table the build generated out of them.
     com.temzit.calender.strings.Strings.install(
         com.temzit.calender.strings.StrDesktopValues.all,
+        com.temzit.calender.strings.StrDesktopArrays.all,
     )
     System.setOut(java.io.PrintStream(java.io.FileOutputStream(java.io.FileDescriptor.out), true, "UTF-8"))
     System.setProperty("java.awt.headless", "true")

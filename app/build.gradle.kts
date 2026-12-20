@@ -89,9 +89,21 @@ val generateStrings by tasks.registering {
             file.writeText(body)
         }
         val header = "// Generated from res/values/strings.xml. Do not edit by hand.\npackage com.temzit.calender.strings\n\n"
+        val arrayNodes = document.getElementsByTagName("string-array")
+        val arrays = (0 until arrayNodes.length).map { i ->
+            val node = arrayNodes.item(i)
+            val key = node.attributes.getNamedItem("name").nodeValue
+            val items = node.childNodes
+            val values = (0 until items.length).mapNotNull { k ->
+                val item = items.item(k)
+                if (item.nodeName != "item") null else plain(item.textContent)
+            }
+            key to values
+        }
         write(stringsSharedDir.get().asFile, "StrKeys.kt", header +
             "object StrKeys {\n" +
             entries.joinToString("") { "    const val ${it.key} = \"${it.key}\"\n" } +
+            arrays.joinToString("") { "    const val ${it.first} = \"${it.first}\"\n" } +
             "}\n")
         write(stringsDesktopDir.get().asFile, "StrDesktopValues.kt", header +
             "internal object StrDesktopValues {\n    val all: Map<String, String> = mapOf(\n" +
@@ -104,9 +116,17 @@ val generateStrings by tasks.registering {
                 "        StrKeys.${it.key} to \"$escaped\",\n"
             } +
             "    )\n}\n")
+        write(stringsDesktopDir.get().asFile, "StrDesktopArrays.kt", header +
+            "internal object StrDesktopArrays {\n    val all: Map<String, List<String>> = mapOf(\n" +
+            arrays.joinToString("") { (key, values) ->
+                "        StrKeys.$key to listOf(" + values.joinToString(", ") { "\"${it.replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$")}\"" } + "),\n"
+            } +
+            "    )\n}\n")
         write(stringsAndroidDir.get().asFile, "StrAndroidIds.kt", header +
             "import com.temzit.calender.R\n\ninternal object StrAndroidIds {\n    val all: Map<String, Int> = mapOf(\n" +
             entries.joinToString("") { "        StrKeys.${it.key} to R.string.${it.key},\n" } +
+            "    )\n\n    val arrays: Map<String, Int> = mapOf(\n" +
+            arrays.joinToString("") { "        StrKeys.${it.first} to R.array.${it.first},\n" } +
             "    )\n}\n")
     }
 }
