@@ -33,16 +33,32 @@ object DesktopBack {
         if (handler === registered) handler = null
     }
 
+    /** How many times the app asked to leave. The harness stands in for the platform's finish. */
+    var exits = 0
+        private set
+
+    fun exit() {
+        exits++
+    }
+
     fun clear() {
         handler = null
         registrations = 0
+        exits = 0
     }
 
-    /** True when the app consumed the press; false when the system would leave the app. */
+    /**
+     * True when the app consumed the press; false when it asked the platform to leave.
+     *
+     * The app keeps one handler registered and enabled for its whole life, so "nothing
+     * registered" is no longer a state a press can arrive in. What a press did is read from the
+     * app's own answer: it asked to leave, or it did not.
+     */
     fun press(): Boolean {
         val current = handler ?: return false
+        val before = exits
         current()
-        return true
+        return exits == before
     }
 }
 

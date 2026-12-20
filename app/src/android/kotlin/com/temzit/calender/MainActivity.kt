@@ -293,7 +293,10 @@ class MainActivity : ComponentActivity() {
                         type = type,
                         // System back: close the topmost surface, then the screen, then the
                         // section, and only leave the app from the root.
-                        backHandler = { enabled, onBack -> BackHandler(enabled = enabled, onBack = onBack) },
+                        backHandler = { _, onBack -> BackHandler(enabled = true, onBack = onBack) },
+                        // Back had nothing of ours left to close: the activity goes away, which is
+                        // what the system's own back does at the root.
+                        onExitApp = { finish() },
                         alarms = alarms,
                         backup = backup,
                         onRequestCalendarPermission = { askCalendarPermission() },

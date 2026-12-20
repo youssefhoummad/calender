@@ -64,6 +64,12 @@ fun App(
     state: TaqwimState,
     type: CalType,
     backHandler: @Composable (Boolean, () -> Unit) -> Unit = { _, _ -> },
+    /**
+     * What the platform does when back has nothing left to close. The app keeps one handler
+     * registered for its whole life and answers every press, so this is the only path that
+     * leaves the app: Android finishes the activity, the harness counts the exit.
+     */
+    onExitApp: () -> Unit = {},
     /** The platform's alert plumbing. Null in the harness, where there is no notification system. */
     alarms: AlarmBridge? = null,
     /** The platform's file pickers, for backup and restore. Null in the harness. */
@@ -100,7 +106,12 @@ fun App(
             LocalAlarms provides alarms,
             LocalBackup provides backup,
         ) {
-            backHandler(state.canHandleBack()) { state.handleBack() }
+            // One handler, registered for as long as the app is composed, and enabled on every
+            // route. Registering and unregistering it per route left a window where the press
+            // arrived with nothing registered, which is the lost press K4 was catching: the
+            // handler now always exists and reports whether it consumed the press, and the
+            // platform leaves the app only when it did not.
+            backHandler(true) { if (!state.handleBack()) onExitApp() }
 
             // One place keeps the system's alarms equal to the event list: a create, an edit, a
             // delete, an undo and the first launch all land here.

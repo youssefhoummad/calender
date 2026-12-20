@@ -314,6 +314,7 @@ fun renderShots(outDir: String) {
                 state = state,
                 type = type,
                 backHandler = { enabled, onBack -> desktopBackHandler(enabled, onBack) },
+                onExitApp = { DesktopBack.exit() },
                 alarms = alarms,
                 backup = backup,
             )
@@ -932,6 +933,7 @@ fun runBench() {
             state = state,
             type = type,
             backHandler = { enabled, onBack -> desktopBackHandler(enabled, onBack) },
+                onExitApp = { DesktopBack.exit() },
         )
     }
     time("home screen, 40 frames") {

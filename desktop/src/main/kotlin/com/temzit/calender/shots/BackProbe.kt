@@ -29,6 +29,7 @@ fun runBackProbe(cycles: Int) {
                 state = loopState,
                 type = desktopType(),
                 backHandler = { enabled, onBack -> desktopBackHandler(enabled, onBack) },
+                onExitApp = { DesktopBack.exit() },
             )
         }
         loopState.openEdit("ev-2")

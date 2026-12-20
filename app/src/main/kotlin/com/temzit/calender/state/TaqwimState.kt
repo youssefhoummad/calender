@@ -1202,6 +1202,11 @@ class TaqwimState(
         defaultReminderState = -1
         defaultCalendarState = null
         hijriOffsetState = 0
+        // The three that live in the same table but were never reset: the week started on Monday,
+        // the view went back to the month, and no calendar was hidden, exactly as on a first run.
+        weekStartState = DayOfWeek.MONDAY
+        viewModeState = ViewMode.MONTH
+        hiddenCalendarsState = emptySet()
         return removed
     }
 

@@ -1199,6 +1199,7 @@ private fun runBackChecks() {
             state = state,
             type = desktopType(),
             backHandler = { enabled, onBack -> desktopBackHandler(enabled, onBack) },
+                onExitApp = { DesktopBack.exit() },
         )
     }
     scene.render()
@@ -2239,6 +2240,7 @@ private fun runCalendarChecks() {
                 state = loopState,
                 type = desktopType(),
                 backHandler = { enabled, onBack -> desktopBackHandler(enabled, onBack) },
+                onExitApp = { DesktopBack.exit() },
             )
         }
         loopState.openEdit("ev-2")
@@ -3746,6 +3748,7 @@ private fun barBrightness(open: (TaqwimState) -> Unit): Double {
             state = state,
             type = desktopType(),
             backHandler = { enabled, onBack -> desktopBackHandler(enabled, onBack) },
+                onExitApp = { DesktopBack.exit() },
         )
     }
     val image = scene.render()

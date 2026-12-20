@@ -48,5 +48,11 @@ object Privacy {
         "defaultCalendar",
         "storeKind",
         "copiedMarkers",
+        // The three the state writes but the list used to leave behind: a wipe that kept the
+        // first day of the week, the view mode and the hidden calendars was not the wipe the
+        // confirmation describes.
+        "weekStart",
+        "viewMode",
+        "hiddenCalendars",
     )
 }
