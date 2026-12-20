@@ -2,7 +2,7 @@
 
 An Arabic-first calendar for one user (the owner). Kotlin + Jetpack Compose, Android app plus a
 desktop harness that renders screenshots and runs the check suite. Everything here is the working
-tree as it stood on 19 Dec 2026, at version 0.4.45 (versionCode 52). 0.4.44 differs only in the two
+tree as it stood on 19 Dec 2026, at version 0.5.0 (versionCode 53). 0.4.44 differs only in the two
 system bars and the pinned clock in SC1, both described below.
 
 There is no git history in this archive; the tree is the state, not the story.
@@ -78,6 +78,23 @@ release build comes out unsigned rather than falling back to a debug key, which 
 
 Since 0.5.0 the app is `com.temzit.calender` under its own key, so it installs as a new app and
 does not update the old `app.taqwim` build in place.
+
+## Strings (0.5.0)
+
+Every word the app shows lives in `app/src/android/res/values/strings.xml`: single `<string>`
+entries for sentences and labels, and `<string-array>` entries for the tables (Gregorian months,
+Hijri months, full and short weekday names). Nothing Arabic is written in a Kotlin file any more
+except two things that are not UI text: the sample event titles in `data/SampleData.kt`, which are
+fixture data for the checks and renders now that a first run seeds nothing, and the PRODID line of
+an exported .ics file, which is file format.
+
+The build task `generateStrings` reads that XML and writes three tables from it in one pass:
+`StrKeys` (the key constants both modules compile against), `StrAndroidIds` (key → `R.string` /
+`R.array`, app module) and `StrDesktopValues` / `StrDesktopArrays` (the harness, which has no
+Android resources). `Strings.install(...)` is called once per process - from `MainActivity` with
+the real resources, from the harness with the generated tables - and `str(key, args...)` fills
+positional placeholders. A counted sentence is therefore one resource, not a sentence assembled in
+code, and the checks render exactly the text the APK ships.
 
 ## Flags and defaults
 
