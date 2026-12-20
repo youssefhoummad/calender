@@ -54,14 +54,14 @@ data class ProviderDiagnostics(
 
     /** One compact line per calendar: everything needed to tell a missing row from a filtered one. */
     fun rowLines(): List<String> = rows.map { row ->
-        str(StrKeys.diag_09, row.id, row.name.ifBlank { "بلا اسم" }, eventsByCalendar[row.id] ?: 0) +
-            str(StrKeys.diag_08, instancesByCalendar[row.id] ?: 0, row.account.ifBlank { "بلا حساب" }) +
+        str(StrKeys.diagx_01, row.id, row.name.ifBlank { str(StrKeys.diagx_01) }, eventsByCalendar[row.id] ?: 0) +
+            str(StrKeys.diag_08, instancesByCalendar[row.id] ?: 0, row.account.ifBlank { str(StrKeys.diag_10) }) +
             str(StrKeys.diag_07, row.accountType.ifBlank { "?" }, row.visibleText, row.accessLevel) +
             str(StrKeys.diag_06, row.syncText, row.deletedText)
     }
 
     fun countsLine(): String =
-        str(StrKeys.diag_05, if (readGranted) "ممنوحة" else "مرفوضة", if (writeGranted) "ممنوحة" else "مرفوضة")
+        str(StrKeys.diag_05, if (readGranted) str(StrKeys.diag_11) else str(StrKeys.diag_12), if (writeGranted) str(StrKeys.diag_11) else str(StrKeys.diag_12))
 
     /** The counts side by side, so a filter's effect is visible rather than argued about. */
     fun filterLines(): List<String> = listOf(
@@ -70,10 +70,10 @@ data class ProviderDiagnostics(
 
     /** Whether we asked at all, which a bare "denied" can never tell her. */
     fun permissionLine(): String =
-        str(StrKeys.diag_03, requestedNames.ifBlank { "لا شيء بعد" }, permissionResults.ifBlank { "بلا" }, permissionAttempts)
+        str(StrKeys.diag_03, requestedNames.ifBlank { str(StrKeys.diag_13) }, permissionResults.ifBlank { str(StrKeys.diag_14) }, permissionAttempts)
 
     fun providerLine(): String =
-        str(StrKeys.diag_02, providerPackage.ifBlank { "غير معروف" }, providerVersion.ifBlank { "" })
+        str(StrKeys.diag_02, providerPackage.ifBlank { str(StrKeys.diag_15) }, providerVersion.ifBlank { "" })
 
     fun instancesLine(): String =
         str(StrKeys.diag_01, instances, instancesUnmatched, windowFrom, windowTo)

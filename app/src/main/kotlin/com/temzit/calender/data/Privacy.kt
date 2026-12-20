@@ -1,5 +1,7 @@
 package com.temzit.calender.data
 
+import com.temzit.calender.strings.StrKeys
+import com.temzit.calender.strings.str
 /**
  * What the app does with her data, in her words, and the one destructive action that follows.
  *
@@ -16,20 +18,19 @@ package com.temzit.calender.data
 object Privacy {
 
     /** The statement lines, in order, as the card shows them. */
-    val statements: List<String> = listOf(
-        "كل شيء يبقى على هذا الهاتف: الأحداث والتقاويم والإعدادات في قاعدة بيانات التطبيق، ولا يُرسل شيء إلى أي خادم.",
-        "لا حساب ولا تسجيل دخول، ولا تحليلات ولا إعلانات.",
-        "إذا اخترت تقويم أندرويد، يقرأ التطبيق أحداثه ويكتب فيها عبر النظام، وتبقى ملكيتها للنظام.",
-        "النسخة الاحتياطية ملف تُصدّره أنت، ويذهب إلى المكان الذي تختاره.",
-    )
+    val statements: List<String>
+        get() = listOf(
+            str(StrKeys.privacy_01),
+            str(StrKeys.privacy_02),
+            str(StrKeys.privacy_03),
+            str(StrKeys.privacy_04),
+        )
 
-    const val DELETE_ACTION = "حذف كل البيانات المحلية"
+    val DELETE_ACTION: String get() = str(StrKeys.privacy_05)
 
-    const val CONFIRM_TITLE = "حذف كل البيانات المحلية؟"
+    val CONFIRM_TITLE: String get() = str(StrKeys.privacy_06)
 
-    const val CONFIRM_BODY =
-        "سيُحذف كل ما يحفظه هذا التطبيق: الأحداث والتقاويم والإعدادات. " +
-            "تقاويم أندرويد ليست جزءاً من هذا الحذف ولا تُمس: تبقى كما هي في النظام وفي التطبيقات الأخرى."
+    val CONFIRM_BODY: String get() = str(StrKeys.privacy_07)
 
     /** The settings keys the app writes. Cleared on deletion so the app starts from its defaults. */
     val settingKeys: List<String> = listOf(

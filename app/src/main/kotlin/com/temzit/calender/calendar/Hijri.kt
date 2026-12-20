@@ -3,6 +3,8 @@ package com.temzit.calender.calendar
 import java.time.LocalDate
 import java.time.chrono.HijrahDate
 import java.time.temporal.ChronoField
+import com.temzit.calender.strings.StrKeys
+import com.temzit.calender.strings.str
 
 /**
  * Which arithmetic turns a Gregorian day into a Hijri one.
@@ -15,8 +17,8 @@ import java.time.temporal.ChronoField
  * top of it rather than inside it.
  */
 enum class HijriMethod(val label: String) {
-    UmmAlQura("أم القرى"),
-    Tabular("حساب فلكي"),
+    UmmAlQura(str(StrKeys.hijri_method_1)),
+    Tabular(str(StrKeys.hijri_method_2)),
 }
 
 /** A Hijri day as the arithmetic produces it, before month names. */
