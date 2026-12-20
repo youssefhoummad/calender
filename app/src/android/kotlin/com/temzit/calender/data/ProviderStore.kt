@@ -8,6 +8,8 @@ import com.temzit.calender.calendar.ProviderInstanceRow
 import com.temzit.calender.calendar.ProviderMapping
 import com.temzit.calender.model.CalEvent
 import com.temzit.calender.model.CalendarAccount
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -33,11 +35,24 @@ class ProviderEventStore(
 
     private var lastWrite: String? = null
 
+    /**
+     * Whether the editor may offer a save. Measured when the store opens and whenever the
+     * calendars are read, never by querying the provider from a getter: `canWrite()` is read
+     * during composition, and a provider query there is the UI thread blocking on a cursor.
+     */
+    @Volatile
+    private var writableKnown: Boolean = true
+
+    override suspend fun open() {
+        settings.open()
+        withContext(Dispatchers.IO) { writableKnown = writableCalendars().isNotEmpty() }
+    }
+
     override fun lastWriteReport(): String? = lastWrite
 
     override fun status(): StoreStatus = lastStatus
 
-    override fun loadEvents(): List<CalEvent> {
+    override suspend fun loadEvents(): List<CalEvent> = withContext(Dispatchers.IO) {
         // A denied permission and an empty provider both produce an empty cursor, so they are
         // separated here, before any query runs.
         val granted = context.checkSelfPermission(android.Manifest.permission.READ_CALENDAR) ==
@@ -108,7 +123,7 @@ class ProviderEventStore(
             events.isEmpty() -> StoreStatus.NoEventsInWindow
             else -> StoreStatus.Ok
         }
-        return events
+        events
     }
 
     /**
@@ -133,7 +148,7 @@ class ProviderEventStore(
         return out
     }
 
-    override fun loadCalendars(): List<CalendarAccount> {
+    override suspend fun loadCalendars(): List<CalendarAccount> = withContext(Dispatchers.IO) {
         val out = mutableListOf<CalendarAccount>()
         val projection = arrayOf(
             CalendarContract.Calendars._ID,
@@ -161,7 +176,7 @@ class ProviderEventStore(
                 }
             }
         }
-        return out
+        out
     }
 
     /** The calendars this app may write to, primary first: what the editor offers. */
@@ -193,13 +208,15 @@ class ProviderEventStore(
                 }
             }
         }
-        return out.sortedBy { it.first }.map { it.second }
+        val calendars = out.sortedBy { it.first }.map { it.second }
+        writableKnown = calendars.isNotEmpty()
+        return calendars
     }
 
     private fun providerCalendarId(calendarId: String): Long? =
         calendarId.removePrefix("provider-cal-").toLongOrNull()
 
-    override fun upsert(event: CalEvent) {
+    override suspend fun upsert(event: CalEvent) = withContext(Dispatchers.IO) {
         // No fallback: an event whose calendar is unknown is not written anywhere. Picking the
         // first writable calendar would put her event in an account she did not choose. The reason
         // is recorded rather than swallowed, because a silent return here is an event that exists
@@ -305,7 +322,7 @@ class ProviderEventStore(
         }
     }
 
-    override fun delete(id: String) {
+    override suspend fun delete(id: String) = withContext(Dispatchers.IO) {
         // An event created in this app has our own id, not the provider's: without the mapping the
         // delete reached nothing and the event came back on the next read.
         val providerId = ProviderMapping.Ids.resolve(id) { settings.setting(it) } ?: return
@@ -317,19 +334,19 @@ class ProviderEventStore(
 
     // A count is a count: this used to read every instance row and the reminders of each one, on
     // the thread that asked, only to take the size of the list.
-    override fun count(): Int = runCatching {
+    override suspend fun count(): Int = withContext(Dispatchers.IO) { runCatching {
         resolver.query(CalendarContract.Events.CONTENT_URI, arrayOf(CalendarContract.Events._ID), null, null, null)
             ?.use { it.count } ?: 0
-    }.getOrDefault(0)
+    }.getOrDefault(0) }
 
-    override fun canWrite(): Boolean = writableCalendars().isNotEmpty()
+    override fun canWrite(): Boolean = writableKnown
 
     /**
      * The numbers behind a missing calendar. Each count is measured at a different stage of the
      * same query, so a row that the provider has but we drop is visible as a drop between two
      * numbers rather than a matter of opinion.
      */
-    override fun diagnostics(): ProviderDiagnostics? {
+    override suspend fun diagnostics(): ProviderDiagnostics? = withContext(Dispatchers.IO) {
         val readGranted = context.checkSelfPermission(android.Manifest.permission.READ_CALENDAR) ==
             android.content.pm.PackageManager.PERMISSION_GRANTED
         val writeGranted = context.checkSelfPermission(android.Manifest.permission.WRITE_CALENDAR) ==
@@ -422,7 +439,7 @@ class ProviderEventStore(
                 }
             }
         }
-        return ProviderDiagnostics(
+        ProviderDiagnostics(
             readGranted = readGranted,
             writeGranted = writeGranted,
             calendarsRaw = raw,
@@ -453,18 +470,18 @@ class ProviderEventStore(
 
     // The provider owns seeding, recurrence exceptions and visibility; the app's local flags have
     // no meaning here, so they are inert rather than fake.
-    override fun isSeeded(): Boolean = true
-    override fun markSeeded() {}
-    override fun upsertCalendar(calendar: CalendarAccount, position: Int) {}
-    override fun deleteCalendar(id: String) {}
+    override suspend fun isSeeded(): Boolean = true
+    override suspend fun markSeeded() {}
+    override suspend fun upsertCalendar(calendar: CalendarAccount, position: Int) {}
+    override suspend fun deleteCalendar(id: String) {}
 
     /** These events are the phone's, not ours: a local-data deletion must not touch them. */
     override fun ownsItsEvents(): Boolean = false
-    override fun isCalendarsSeeded(): Boolean = true
-    override fun markCalendarsSeeded() {}
-    override fun loadExceptions(): List<com.temzit.calender.calendar.RecurrenceException> = emptyList()
-    override fun upsertException(exception: com.temzit.calender.calendar.RecurrenceException) {}
-    override fun deleteException(id: String) {}
+    override suspend fun isCalendarsSeeded(): Boolean = true
+    override suspend fun markCalendarsSeeded() {}
+    override suspend fun loadExceptions(): List<com.temzit.calender.calendar.RecurrenceException> = emptyList()
+    override suspend fun upsertException(exception: com.temzit.calender.calendar.RecurrenceException) {}
+    override suspend fun deleteException(id: String) {}
 
     override fun setting(key: String): String? = settings.setting(key)
     override fun putSetting(key: String, value: String) = settings.putSetting(key, value)
