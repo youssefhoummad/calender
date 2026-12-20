@@ -81,7 +81,7 @@ fun SearchScreen(state: TaqwimState, layout: SearchLayout) {
                         focusRequester = focusRequester,
                         trailing = {
                             if (state.query.isNotEmpty()) {
-                                CalIconView(CalIcon.Close, tint = colors.textSecondary, size = 16.dp)
+                                CalIconView(CalIcon.Close, contentDescription = null, tint = colors.textSecondary, size = 16.dp)
                             }
                         },
                     )
@@ -111,11 +111,11 @@ fun SearchScreen(state: TaqwimState, layout: SearchLayout) {
                         pill = true,
                         compact = true,
                         leading = {
-                            CalIconView(CalIcon.Search, tint = colors.accent, size = 18.dp)
+                            CalIconView(CalIcon.Search, contentDescription = null, tint = colors.accent, size = 18.dp)
                         },
                         trailing = {
                             if (state.query.isNotEmpty()) {
-                                CalIconView(CalIcon.Close, tint = colors.textSecondary, size = 16.dp)
+                                CalIconView(CalIcon.Close, contentDescription = null, tint = colors.textSecondary, size = 16.dp)
                             }
                         },
                     )
@@ -153,11 +153,11 @@ fun SearchScreen(state: TaqwimState, layout: SearchLayout) {
                         pill = true,
                         compact = true,
                         leading = {
-                            CalIconView(CalIcon.Search, tint = colors.accent, size = 18.dp)
+                            CalIconView(CalIcon.Search, contentDescription = null, tint = colors.accent, size = 18.dp)
                         },
                         trailing = {
                             if (state.query.isNotEmpty()) {
-                                CalIconView(CalIcon.Close, tint = colors.textSecondary, size = 16.dp)
+                                CalIconView(CalIcon.Close, contentDescription = null, tint = colors.textSecondary, size = 16.dp)
                             }
                         },
                     )

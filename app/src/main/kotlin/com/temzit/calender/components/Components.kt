@@ -59,6 +59,8 @@ import java.time.LocalDate
 fun CalIconButton(
     icon: CalIcon,
     onClick: () -> Unit,
+    /** What a screen reader says. An icon button has no text, so this is its only name. */
+    label: String,
     modifier: Modifier = Modifier,
     tint: Color = CalTheme.colors.textPrimary,
     background: Color = Color.Transparent,
@@ -77,7 +79,7 @@ fun CalIconButton(
             modifier = Modifier.size(size).background(background, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            CalIconView(icon = icon, tint = tint, size = iconSize)
+            CalIconView(icon = icon, contentDescription = label, tint = tint, size = iconSize)
         }
     }
 }
@@ -149,7 +151,7 @@ fun CalTopBar(
     ) {
         if (onBack != null) {
             // In RTL this button sits at the right edge, which is where a back control belongs.
-            CalIconButton(icon = CalIcon.Back, onClick = onBack)
+            CalIconButton(icon = CalIcon.Back, onClick = onBack, label = "رجوع")
             Spacer(Modifier.width(Dims.xs))
         }
         Text(
@@ -209,7 +211,7 @@ fun CalButton(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (icon != null) {
-                CalIconView(icon = icon, tint = contentColor, size = 18.dp)
+                CalIconView(icon = icon, contentDescription = null, tint = contentColor, size = 18.dp)
                 Spacer(Modifier.width(Dims.s))
             }
             Text(text, style = CalTheme.type.button, color = contentColor, maxLines = 1)
@@ -448,7 +450,7 @@ fun CalRowItem(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            CalIconView(icon = icon, tint = colors.textSecondary, size = 18.dp)
+            CalIconView(icon = icon, contentDescription = null, tint = colors.textSecondary, size = 18.dp)
             Spacer(Modifier.width(Dims.m))
         }
         Text(label, style = CalTheme.type.bodySmall, color = colors.textSecondary)
@@ -465,7 +467,7 @@ fun CalRowItem(
         }
         if (onClick != null) {
             Spacer(Modifier.width(Dims.s))
-            CalIconView(icon = CalIcon.Forward, tint = colors.textSecondary, size = 16.dp)
+            CalIconView(icon = CalIcon.Forward, contentDescription = null, tint = colors.textSecondary, size = 16.dp)
         }
     }
 }
@@ -612,7 +614,7 @@ private fun BottomItem(
         modifier = modifier.clickable(onClick = onClick).padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        CalIconView(icon = icon, tint = if (selected) colors.accent else colors.textSecondary, size = 22.dp)
+        CalIconView(icon = icon, contentDescription = null, tint = if (selected) colors.accent else colors.textSecondary, size = 22.dp)
         Spacer(Modifier.height(3.dp))
         Text(
             text = label,

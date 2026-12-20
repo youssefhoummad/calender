@@ -402,8 +402,8 @@ private fun WeekTimeGrid(state: TaqwimState, rtl: Boolean, now: LocalTime, hourH
                     Spacer(Modifier.width(Dims.s))
                 }
                 // RTL: the previous week is to the right, so the back arrow sits first.
-                CalIconButton(CalIcon.Back, onClick = { state.shiftWeek(-1) }, tint = colors.textSecondary, size = 36.dp, iconSize = 18.dp)
-                CalIconButton(CalIcon.Forward, onClick = { state.shiftWeek(1) }, tint = colors.textSecondary, size = 36.dp, iconSize = 18.dp)
+                CalIconButton(CalIcon.Back, onClick = { state.shiftWeek(-1) }, label = "الأسبوع السابق", tint = colors.textSecondary, size = 36.dp, iconSize = 18.dp)
+                CalIconButton(CalIcon.Forward, onClick = { state.shiftWeek(1) }, label = "الأسبوع التالي", tint = colors.textSecondary, size = 36.dp, iconSize = 18.dp)
             }
             CalTimeGrid(
                 days = days,
@@ -450,8 +450,8 @@ private fun DayTimeGrid(state: TaqwimState, rtl: Boolean, now: LocalTime, hourHe
         Column(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CalDualDate(state.selectedDate, Modifier.weight(1f))
-                CalIconButton(CalIcon.Back, onClick = { state.shiftDay(-1) }, tint = colors.textSecondary, size = 36.dp, iconSize = 18.dp)
-                CalIconButton(CalIcon.Forward, onClick = { state.shiftDay(1) }, tint = colors.textSecondary, size = 36.dp, iconSize = 18.dp)
+                CalIconButton(CalIcon.Back, onClick = { state.shiftDay(-1) }, label = "اليوم السابق", tint = colors.textSecondary, size = 36.dp, iconSize = 18.dp)
+                CalIconButton(CalIcon.Forward, onClick = { state.shiftDay(1) }, label = "اليوم التالي", tint = colors.textSecondary, size = 36.dp, iconSize = 18.dp)
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -575,14 +575,15 @@ private fun MonthHeader(
             }
         }
         // RTL: the previous-month arrow points right, the next-month arrow points left.
-        CalIconButton(CalIcon.Back, onClick = onPrev, tint = colors.textSecondary, size = 36.dp, iconSize = 18.dp)
-        CalIconButton(CalIcon.Forward, onClick = onNext, tint = colors.textSecondary, size = 36.dp, iconSize = 18.dp)
+        CalIconButton(CalIcon.Back, onClick = onPrev, label = "الشهر السابق", tint = colors.textSecondary, size = 36.dp, iconSize = 18.dp)
+        CalIconButton(CalIcon.Forward, onClick = onNext, label = "الشهر التالي", tint = colors.textSecondary, size = 36.dp, iconSize = 18.dp)
         // The show/hide control sits with the grid it controls, and is absent where the grid is
         // the whole pane.
         if (showToggle) {
             CalIconButton(
                 icon = if (calendarVisible) CalIcon.ChevronUp else CalIcon.ChevronDown,
                 onClick = onToggleCalendar,
+                label = if (calendarVisible) "إخفاء التقويم" else "إظهار التقويم",
                 tint = colors.textSecondary,
                 size = 36.dp,
                 iconSize = 18.dp,
@@ -603,7 +604,7 @@ private fun AddEventButton(onClick: () -> Unit) {
             modifier = Modifier.size(32.dp).background(colors.accent, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            CalIconView(CalIcon.Plus, tint = colors.onAccent, size = 18.dp, stroke = 2.dp)
+            CalIconView(CalIcon.Plus, contentDescription = "حدث جديد", tint = colors.onAccent, size = 18.dp, stroke = 2.dp)
         }
     }
 }

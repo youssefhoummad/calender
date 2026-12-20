@@ -188,7 +188,7 @@ fun CreateEventScreen(
                                 Spacer(Modifier.height(2.dp))
                                 CalDualDate(draft.date, primaryStyle = CalTheme.type.titleM)
                             }
-                            CalIconView(CalIcon.Forward, tint = colors.textSecondary, size = 16.dp)
+                            CalIconView(CalIcon.Forward, contentDescription = null, tint = colors.textSecondary, size = 16.dp)
                         }
                         if (draft.isAllDay) {
                             CalDivider()
@@ -201,7 +201,7 @@ fun CreateEventScreen(
                                     Spacer(Modifier.height(2.dp))
                                     CalDualDate(draft.allDayEndDate ?: draft.date, primaryStyle = CalTheme.type.titleM)
                                 }
-                                CalIconView(CalIcon.Forward, tint = colors.textSecondary, size = 16.dp)
+                                CalIconView(CalIcon.Forward, contentDescription = null, tint = colors.textSecondary, size = 16.dp)
                             }
                         } else {
                             CalDivider()
@@ -236,7 +236,7 @@ fun CreateEventScreen(
                     Spacer(Modifier.height(Dims.m))
                     CalCard(Modifier.fillMaxWidth(), color = colors.accentSoft) {
                         Row(Modifier.padding(Dims.m), verticalAlignment = Alignment.CenterVertically) {
-                            CalIconView(CalIcon.Clock, tint = colors.accent, size = 18.dp)
+                            CalIconView(CalIcon.Clock, contentDescription = null, tint = colors.accent, size = 18.dp)
                             Spacer(Modifier.width(Dims.s))
                             Text(dstNotice, style = CalTheme.type.bodySmall, color = colors.textPrimary)
                         }
@@ -312,6 +312,7 @@ fun CreateEventScreen(
                     Spacer(Modifier.width(Dims.xs))
                     CalIconView(
                         if (showAdvanced) CalIcon.ChevronUp else CalIcon.ChevronDown,
+                        contentDescription = null,
                         tint = colors.accent,
                         size = 16.dp,
                     )

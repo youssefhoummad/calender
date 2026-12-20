@@ -28,6 +28,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -157,6 +159,14 @@ fun CalDayCell(
     val dotColors = events.map { Color(it.colorArgb) }.distinct().take(3)
     val hijri = if (com.temzit.calender.theme.LocalShowHijri.current) ArabicFormat.hijri(date) else null
     val firstOfRamadan = hijri != null && hijri.month == 9 && hijri.day == 1
+    // What a screen reader says for the cell: the date, how many events it holds, and the two
+    // states that change what the tap does. Without this the cell announced a bare number.
+    val described = buildString {
+        append(ArabicFormat.gregorianFull(date))
+        if (events.isNotEmpty()) append("، ").append(ArabicFormat.eventsCount(events.size))
+        if (isToday) append("، اليوم")
+        if (selected) append("، محدد")
+    }
 
     Column(
         modifier = modifier
@@ -168,6 +178,7 @@ fun CalDayCell(
             .padding(horizontal = 1.dp)
             .background(background, RoundedCornerShape(12.dp))
             .combinedClickable(onClick = onSelect, onLongClick = onLongPress)
+            .semantics { contentDescription = described }
             .padding(top = 3.dp, bottom = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -331,7 +342,7 @@ fun CalEventCard(
                     if (event.location.isNotEmpty()) {
                         Spacer(Modifier.height(3.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            CalIconView(CalIcon.Location, tint = colors.textSecondary, size = 13.dp, stroke = 1.6.dp)
+                            CalIconView(CalIcon.Location, contentDescription = null, tint = colors.textSecondary, size = 13.dp, stroke = 1.6.dp)
                             Spacer(Modifier.width(4.dp))
                             Text(
                                 text = event.location,
@@ -351,7 +362,7 @@ fun CalEventCard(
                         }
                         if (event.reminderMinutes.isNotEmpty()) {
                             Spacer(Modifier.width(Dims.s))
-                            CalIconView(CalIcon.Bell, tint = colors.textSecondary, size = 12.dp, stroke = 1.6.dp)
+                            CalIconView(CalIcon.Bell, contentDescription = null, tint = colors.textSecondary, size = 12.dp, stroke = 1.6.dp)
                             Spacer(Modifier.width(3.dp))
                             Text(
                                 text = Reminders.label(event.reminderMinutes.min()),
@@ -361,7 +372,7 @@ fun CalEventCard(
                         }
                         if (event.recurrenceRule != null) {
                             Spacer(Modifier.width(Dims.s))
-                            CalIconView(CalIcon.Repeat, tint = colors.textSecondary, size = 12.dp, stroke = 1.6.dp)
+                            CalIconView(CalIcon.Repeat, contentDescription = null, tint = colors.textSecondary, size = 12.dp, stroke = 1.6.dp)
                         }
                     }
                 }

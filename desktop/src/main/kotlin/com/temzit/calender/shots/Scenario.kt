@@ -200,6 +200,7 @@ suspend fun runScenario() {
     runThemeChecks()
     runAlarmSyncChecks()
     runSourceDigitChecks()
+    runAccessibilityChecks()
     runLayoutChecks()
     runAlertToneChecks()
     runCalendarIntentChecks()
@@ -557,6 +558,63 @@ private suspend fun runSourceDigitChecks() {
         "NU14", "لا رقم مشرقي في أي ملف مصدر",
         offenders.isEmpty(),
         if (offenders.isEmpty()) "فُحصت ملفات app/src و desktop/src: لا وجود للبلوك 0660-0669" else offenders.joinToString(" · "),
+    )
+}
+
+/**
+ * AX — accessibility, checked at the source.
+ *
+ * The icon set is drawn, not typed, so an icon is never a text node: an icon-only control with no
+ * description is a control a screen reader cannot name, and there were zero of them in the tree.
+ * Both the icon view and the icon button now demand an answer from every call site (there is no
+ * default), and this check reads the sources so a call site added later cannot quietly skip it.
+ */
+private suspend fun runAccessibilityChecks() {
+    val base = listOf(java.io.File("."), java.io.File(".."), java.io.File("../.."))
+        .firstOrNull { java.io.File(it, "app/src").isDirectory }
+    if (base == null) {
+        check("AX1", "كل أيقونة تحمل وصفاً أو تُعلن نفسها زخرفة", false, "لم أجد جذر المشروع")
+        return
+    }
+    /** Every argument list of [call] in the file, as text, with balanced parentheses. */
+    fun calls(text: String, call: String): List<String> {
+        val out = mutableListOf<String>()
+        var i = text.indexOf(call)
+        while (i >= 0) {
+            // The declaration itself is not a call site.
+            val declaration = i >= 4 && text.substring(i - 4, i) == "fun "
+            var depth = 0
+            var j = i + call.length - 1
+            val start = j
+            while (j < text.length) {
+                when (text[j]) {
+                    '(' -> depth++
+                    ')' -> { depth--; if (depth == 0) break }
+                }
+                j++
+            }
+            if (!declaration) out += text.substring(start, minOf(j + 1, text.length))
+            i = text.indexOf(call, j)
+        }
+        return out
+    }
+    val iconCalls = mutableListOf<String>()
+    val buttonCalls = mutableListOf<String>()
+    listOf(java.io.File(base, "app/src")).forEach { root ->
+        root.walkTopDown().filter { it.isFile && it.extension == "kt" }.forEach { file ->
+            val text = file.readText()
+            calls(text, "CalIconView(").forEach { iconCalls += file.name + " " + it }
+            calls(text, "CalIconButton(").forEach { buttonCalls += file.name + " " + it }
+        }
+    }
+    val undescribed = iconCalls.filterNot { it.contains("contentDescription =") }
+    val unnamed = buttonCalls.filterNot { it.contains("label =") }
+    check(
+        "AX1", "كل أيقونة تحمل وصفاً أو تُعلن نفسها زخرفة",
+        iconCalls.isNotEmpty() && undescribed.isEmpty() && unnamed.isEmpty(),
+        "أيقونات ${iconCalls.size} · بلا وصف ${undescribed.size} · أزرار أيقونة ${buttonCalls.size} · بلا اسم ${unnamed.size}" +
+            (if (undescribed.isEmpty() && unnamed.isEmpty()) "" else " · " +
+                (undescribed + unnamed).take(3).joinToString(" · ") { it.take(80) }),
     )
 }
 

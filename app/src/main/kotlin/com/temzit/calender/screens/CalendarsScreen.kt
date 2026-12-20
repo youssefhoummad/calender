@@ -85,7 +85,7 @@ fun CalendarsScreen(state: TaqwimState, onBack: () -> Unit) {
                         modifier = Modifier.size(32.dp).background(colors.accent, CircleShape),
                         contentAlignment = Alignment.Center,
                     ) {
-                        CalIconView(CalIcon.Plus, tint = colors.onAccent, size = 18.dp, stroke = 2.dp)
+                        CalIconView(CalIcon.Plus, contentDescription = "تقويم جديد", tint = colors.onAccent, size = 18.dp, stroke = 2.dp)
                     }
                 }
             },
@@ -207,7 +207,7 @@ private fun CalendarRow(calendar: CalendarAccount, eventCount: Int, onClick: () 
             color = colors.textSecondary,
         )
         Spacer(Modifier.width(Dims.s))
-        CalIconView(CalIcon.Forward, tint = colors.textSecondary, size = 16.dp)
+        CalIconView(CalIcon.Forward, contentDescription = null, tint = colors.textSecondary, size = 16.dp)
     }
 }
 

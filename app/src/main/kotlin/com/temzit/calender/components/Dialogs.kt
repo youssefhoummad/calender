@@ -58,7 +58,7 @@ fun CalDatePickerDialog(
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(title, style = CalTheme.type.titleL, color = colors.textPrimary)
                     Spacer(Modifier.weight(1f))
-                    CalIconButton(CalIcon.Close, onClick = onDismiss, tint = colors.textSecondary, size = 32.dp, iconSize = 16.dp)
+                    CalIconButton(CalIcon.Close, onClick = onDismiss, label = "إغلاق", tint = colors.textSecondary, size = 32.dp, iconSize = 16.dp)
                 }
                 Spacer(Modifier.height(Dims.s))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -66,8 +66,8 @@ fun CalDatePickerDialog(
                         Text(ArabicFormat.gregorianMonth(month), style = CalTheme.type.titleM, color = colors.textPrimary)
                         Text(ArabicFormat.hijriMonthRange(month), style = CalTheme.type.caption, color = colors.textSecondary)
                     }
-                    CalIconButton(CalIcon.Back, onClick = { month = month.minusMonths(1) }, tint = colors.textSecondary, size = 36.dp, iconSize = 18.dp)
-                    CalIconButton(CalIcon.Forward, onClick = { month = month.plusMonths(1) }, tint = colors.textSecondary, size = 36.dp, iconSize = 18.dp)
+                    CalIconButton(CalIcon.Back, onClick = { month = month.minusMonths(1) }, label = "الشهر السابق", tint = colors.textSecondary, size = 36.dp, iconSize = 18.dp)
+                    CalIconButton(CalIcon.Forward, onClick = { month = month.plusMonths(1) }, label = "الشهر التالي", tint = colors.textSecondary, size = 36.dp, iconSize = 18.dp)
                 }
                 Spacer(Modifier.height(Dims.s))
                 CalMonthGrid(
@@ -112,7 +112,7 @@ fun CalTimePickerDialog(
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(title, style = CalTheme.type.titleL, color = colors.textPrimary)
                     Spacer(Modifier.weight(1f))
-                    CalIconButton(CalIcon.Close, onClick = onDismiss, tint = colors.textSecondary, size = 32.dp, iconSize = 16.dp)
+                    CalIconButton(CalIcon.Close, onClick = onDismiss, label = "إغلاق", tint = colors.textSecondary, size = 32.dp, iconSize = 16.dp)
                 }
                 Spacer(Modifier.height(Dims.m))
                 Text(
@@ -218,7 +218,7 @@ fun CalActionSheet(
                             val tint = if (destructive) colors.accent else colors.textPrimary
                             val icon = pair.second
                             if (icon != null) {
-                                CalIconView(icon, tint = tint, size = 18.dp)
+                                CalIconView(icon, contentDescription = null, tint = tint, size = 18.dp)
                                 Spacer(Modifier.width(Dims.m))
                             }
                             Text(pair.first, style = CalTheme.type.titleM, color = tint)

@@ -16,6 +16,8 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -55,13 +57,23 @@ enum class CalIcon(val directional: Boolean) {
 @Composable
 fun CalIconView(
     icon: CalIcon,
+    /**
+     * What a screen reader says for this icon, or null when the icon is decoration.
+     *
+     * There is no default on purpose: an icon that carries meaning is the whole control when it
+     * sits alone in a button, and a silent one there is a control nobody using a screen reader
+     * can name. Every call site has to answer, so a new control cannot quietly arrive unlabelled.
+     */
+    contentDescription: String?,
     modifier: Modifier = Modifier,
     tint: Color = CalTheme.colors.textPrimary,
     size: Dp = 20.dp,
     stroke: Dp = 1.7.dp,
 ) {
     val direction = LocalLayoutDirection.current
-    Canvas(modifier.size(size)) {
+    val described = if (contentDescription == null) modifier
+    else modifier.semantics { this.contentDescription = contentDescription }
+    Canvas(described.size(size)) {
         val u = this.size.minDimension / 24f
         val mirror = icon.directional && direction == LayoutDirection.Rtl
         withTransform({ if (mirror) scale(-1f, 1f, center) }) {

@@ -26,9 +26,9 @@ the harness is `:desktop` (JVM, Compose Desktop).
     $GRADLE :desktop:installDist
     ./desktop/build/install/desktop/bin/desktop scenario /tmp/checks/report.txt
 
-About 60 seconds, 253 checks, one line each: `PASS | ID | title | detail` or `FAIL | …`. Exit code
+About 60 seconds, 254 checks, one line each: `PASS | ID | title | detail` or `FAIL | …`. Exit code
 is 0 either way, so read the log, do not trust the exit code. A build is not ready to send unless
-the log ends with 253 passes and no FAIL.
+the log ends with 254 passes and no FAIL.
 
 Faster loop while editing: `$GRADLE :desktop:run --args="scenario /tmp/checks/report.txt"` works
 but costs about 115s because it pays Gradle startup; prefer `installDist` then the binary.

@@ -687,7 +687,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                                 .padding(horizontal = Dims.m, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            CalIconView(CalIcon.Trash, tint = colors.accent, size = 18.dp)
+                            CalIconView(CalIcon.Trash, contentDescription = null, tint = colors.accent, size = 18.dp)
                             Spacer(Modifier.width(Dims.m))
                             Text(
                                 com.temzit.calender.data.Privacy.DELETE_ACTION,
@@ -707,7 +707,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                             .padding(horizontal = Dims.l, vertical = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        CalIconView(CalIcon.Calendar, tint = colors.textSecondary, size = 18.dp)
+                        CalIconView(CalIcon.Calendar, contentDescription = null, tint = colors.textSecondary, size = 18.dp)
                         Spacer(Modifier.width(Dims.m))
                         Text("إدارة التقاويم", style = CalTheme.type.titleM, color = colors.textPrimary)
                         Spacer(Modifier.weight(1f))
@@ -717,7 +717,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                             color = colors.textSecondary,
                         )
                         Spacer(Modifier.width(Dims.s))
-                        CalIconView(CalIcon.Forward, tint = colors.textSecondary, size = 16.dp)
+                        CalIconView(CalIcon.Forward, contentDescription = null, tint = colors.textSecondary, size = 16.dp)
                     }
                 }
             }
@@ -738,7 +738,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                                 Text(calendar.name, style = CalTheme.type.titleM, color = colors.textPrimary)
                                 Spacer(Modifier.weight(1f))
                                 if (calendar.id !in state.hiddenCalendars) {
-                                    CalIconView(CalIcon.Check, tint = colors.accent, size = 18.dp)
+                                    CalIconView(CalIcon.Check, contentDescription = "محدد", tint = colors.accent, size = 18.dp)
                                 }
                             }
                             if (calendar != state.calendars.last()) CalDivider()

@@ -73,7 +73,7 @@ fun EventDetailsScreen(
             onBack = onBack,
             actions = {
                 Box {
-                    CalIconButton(CalIcon.More, onClick = { menuOpen = true })
+                    CalIconButton(CalIcon.More, onClick = { menuOpen = true }, label = "خيارات الحدث")
                     CalMenu(
                         expanded = menuOpen,
                         onDismiss = { menuOpen = false },
@@ -262,7 +262,7 @@ private fun StampLine(label: String, value: String) {
 
 @Composable
 private fun CalIconViewSmall(icon: CalIcon, tint: Color) {
-    com.temzit.calender.components.CalIconView(icon = icon, tint = tint, size = 16.dp, stroke = 1.6.dp)
+    com.temzit.calender.components.CalIconView(icon = icon, contentDescription = null, tint = tint, size = 16.dp, stroke = 1.6.dp)
 }
 
 private fun stamp(event: CalEvent, instant: java.time.Instant): String {
