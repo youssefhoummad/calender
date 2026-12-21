@@ -521,3 +521,39 @@ against is pinned. Any check that plans against `Instant.now()` needs the same t
 
 **W** — W1 حدثان متداخلان في عمودين, W10 التنقل بين الأسابيع والأيام, W11 شريط طوال اليوم يمتد على الأعمدة الفارغة, W12 شريطان متجاوران لا يبتلع أحدهما الآخر, W2 ثلاثة أحداث في نفس الساعة = ثلاثة أعمدة, W3 حدثان غير متداخلين يأخذان العمود كاملاً, W4 سلسلة متداخلة: لا حدثان متداخلان في نفس العمود, W5 حدث طوال اليوم لا يدخل شبكة الساعات, W6 حدث في آخر اليوم يُرسم على ساعته, W7 خط الوقت الحالي ليوم اليوم فقط, W8 سبعة أعمدة على الهاتف المرجعي وثلاثة على الضيق, W9 الضغط على ساعة فارغة يفتح النموذج على تلك الساعة
 
+
+## The ICS import (0.6.0)
+
+What he reported on 21 Dec 2026: importing an .ics did nothing - no message, no events. Two
+separate causes, both fixed in 0.6.0:
+
+* **No calendar existed**, so the import card had no chip to pick and its button stayed disabled:
+  the whole path was silent. The flow is now his own: pick the file, and a sheet asks which
+  calendar it goes into - every calendar he has, or «تقويم جديد», whose name field starts as the
+  file's `X-WR-CALNAME` when the file carries one. Only then is anything written.
+  `beginIcsImport` → `icsImportChooser` → `importInto(id)` or `createCalendarForImport(name, color)`
+  → `importIcs(text, id)`. Cancel is `cancelIcsImport`, and it writes nothing.
+* **No intent filter for calendar files.** An .ics opened from a file manager, a browser or a chat
+  app had no activity to reach, so Android started nothing. `AndroidManifest.xml` now registers
+  VIEW for `text/calendar` and `application/ics`, VIEW for `content://` and `file://` with an
+  `application/octet-stream` type or no type at all and a `.*\.ics` path, and SEND for the same
+  types. `CalendarIntent.isCalendarFile` decides the same way in code, and
+  `CalendarRequest.ImportFile` carries the uri; `MainActivity.readCalendarFile` reads it off the
+  UI thread, capped like a backup, and hands the text to the same `beginIcsImport`.
+
+After an import the calendar opens on the first imported day (`selectedDate`, `visibleMonth`,
+`selectCalendar` section) and the snackbar says how many events were added. A destination calendar
+that was hidden is unhidden, because an import nobody can see is the same failure as a silent one.
+
+Checks: IM1–IM3 and IF1–IF12. The fixture is `desktop/src/main/resources/fixtures/all-day-arabic-2027.ics`
+- all-day VEVENTs with X-WR-* properties, a multi-day range and Arabic summaries, which is the
+shape the real file had. His own file is not in the tree.
+
+`AL3` counted its fixture day from the fixed `TODAY`, so once the real date passed it, the plan held
+nothing to cap and the check failed for a reason that had nothing to do with alarms; it counts from
+`LocalDate.now(zone)` now.
+
+**The release keystore for 0.6.0 is not on this box.** `~/keystores/calender-release.properties`
+and the .jks it names were lost with the rebuilt box; the vault holds only the password and the
+alias. 0.5.0 was signed with cert SHA-256 `62e3609263be3742c1494640d9dd630cb92ac418a013ff93a9dcccfba34b86c3`
+(CN=calender, O=temzit, C=MA), so a build signed with any other key will not install over it.

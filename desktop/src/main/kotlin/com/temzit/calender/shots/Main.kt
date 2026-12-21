@@ -376,7 +376,8 @@ fun renderShots(outDir: String) {
         val s = freshState(false)
         s.section = Section.SETTINGS
         s.icsImportFile = "BEGIN:VCALENDAR"
-        s.icsImportDestination = "work"
+        s.icsImportCount = 7
+        s.icsImportChooser = true
         s to Route.Home
     }
 

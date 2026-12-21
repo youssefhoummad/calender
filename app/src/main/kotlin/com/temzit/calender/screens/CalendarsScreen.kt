@@ -218,14 +218,16 @@ private fun CalendarRow(calendar: CalendarAccount, eventCount: Int, onClick: () 
  * The delete answer is a message rather than a silent no-op, so the screen can say why.
  */
 @Composable
-private fun CalendarEditorDialog(
+fun CalendarEditorDialog(
     initial: CalendarAccount?,
     onDismiss: () -> Unit,
     onSave: (String, Long) -> Boolean,
     onDelete: (() -> Boolean)?,
+    /** The name a new calendar starts with: the import fills it from the file's own name. */
+    suggestedName: String = "",
 ) {
     val colors = CalTheme.colors
-    var name by remember { mutableStateOf(initial?.name ?: "") }
+    var name by remember { mutableStateOf(initial?.name ?: suggestedName) }
     var colorArgb by remember { mutableStateOf(initial?.colorArgb ?: CalendarPalette.first().first) }
     var error by remember { mutableStateOf<String?>(null) }
 

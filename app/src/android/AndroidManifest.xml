@@ -62,6 +62,43 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="vnd.android.cursor.item/event" />
             </intent-filter>
+
+            <!-- A calendar file: what a file manager, a browser or a chat app hands over when the
+                 owner taps an .ics. Each of them declares it differently, so all of the shapes a
+                 real sender uses are registered here: a calendar type on its own, and a plain file
+                 whose name ends in .ics (content:// from the download provider, file:// from a
+                 folder). Without these filters the app was not offered at all and opening a file
+                 did nothing. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/calendar" />
+                <data android:mimeType="application/ics" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="application/octet-stream" android:pathPattern=".*\\.ics" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:pathPattern=".*\\.ics" />
+            </intent-filter>
+
+            <!-- A file shared into the app from a chat or a file manager. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/calendar" />
+                <data android:mimeType="application/ics" />
+            </intent-filter>
         </activity>
 
         <receiver

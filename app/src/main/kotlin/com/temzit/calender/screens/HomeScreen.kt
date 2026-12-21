@@ -756,4 +756,32 @@ state.eventSheet?.let { event ->
         bottomInset = bottomInset,
     )
 }
+
+// A calendar file that was just picked or handed over: which calendar does it go into? The list
+// she has, or a new one she names - the name starts as the file's own name when it carries one.
+if (state.icsImportChooser) {
+    CalActionSheet(
+        title = str(StrKeys.other_84),
+        subtitle = str(StrKeys.other_87, ArabicFormat.eventsCount(state.icsImportCount)),
+        actions = state.calendars.map { calendar ->
+            Pair<String, CalIcon?>(str(StrKeys.other_85, calendar.displayName), null)
+        } + Pair<String, CalIcon?>(str(StrKeys.other_88), CalIcon.Plus),
+        onAction = { index ->
+            val calendar = state.calendars.getOrNull(index)
+            if (calendar != null) state.importInto(calendar.id) else state.askForNewImportCalendar()
+        },
+        onDismiss = { state.cancelIcsImport() },
+        bottomInset = bottomInset,
+    )
+}
+
+if (state.icsNewCalendarOpen) {
+    CalendarEditorDialog(
+        initial = null,
+        onDismiss = { state.cancelIcsImport() },
+        onSave = { name, colorArgb -> state.createCalendarForImport(name, colorArgb) },
+        onDelete = null,
+        suggestedName = state.icsSuggestedCalendarName(),
+    )
+}
 }

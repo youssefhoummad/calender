@@ -405,4 +405,11 @@
     <string name="calname_work">عمل</string>
     <string name="calname_home">المنزل</string>
     <string name="date_full">%1$s، %2$s %3$s %4$s</string>
+
+    <!-- The ICS import: the sheet that asks which calendar, and what it says. -->
+    <string name="other_84">استيراد ملف تقويم</string>
+    <string name="other_85">إضافة إلى «%1$s»</string>
+    <string name="other_86">تعذّرت قراءة الملف.</string>
+    <string name="other_87">الملف يحمل %1$s.</string>
+    <string name="other_88">تقويم جديد</string>
 </resources>

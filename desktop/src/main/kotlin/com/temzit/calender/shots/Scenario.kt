@@ -217,6 +217,7 @@ suspend fun runScenario() {
     runEventActionChecks()
     runIcsChecks()
     runIcsImportChecks()
+    runIcsFileChecks()
     runCopyChecks()
     println()
     runInteractionChecks()
@@ -1224,11 +1225,14 @@ private suspend fun runIcsImportChecks() {
 
     val state = freshState(false)
     val before = state.events.size
-    val refused = state.importIcs(text, null)
+    // A file that names a calendar still lands only where the owner said: no destination, no import,
+    // and the app says why instead of leaving the button silent.
+    val named = state.importIcs(text, null)
     check(
-        "IM1", "بلا وجهة لا يُستورد شيء",
-        refused == 0 && state.events.size == before,
-        "أُضيف $refused · ${state.events.size} حدثاً بعد $before",
+        "IM1", "بلا اختيار تقويم لا يُستورد شيء ويُقال السبب",
+        named == 0 && state.events.size == before &&
+            state.snackbar?.message == com.temzit.calender.strings.str(com.temzit.calender.strings.StrKeys.state_09),
+        "أُضيف $named · ${state.events.size} حدثاً بعد $before · «${state.snackbar?.message}»",
     )
     val added = state.importIcs(text, "family")
     val intoFamily = state.events.count { it.calendarId == "family" }
@@ -1245,6 +1249,196 @@ private suspend fun runIcsImportChecks() {
         "«${com.temzit.calender.data.Ics.calendarName(text) ?: "بلا اسم"}»",
     )
 }
+
+/**
+ * The import proved on the file the owner actually sent: school holidays in Morocco 2027, sent from
+ * his phone on 21 Dec 2026 as text/calendar. It is all-day only, carries X-WR-* properties and
+ * Arabic summaries, and is the file that did nothing in the app. Kept in the repo as a fixture so
+ * the path is checked against a real sender rather than against our own encoder's output.
+ */
+private fun fixture(name: String): String =
+    (Thread.currentThread().contextClassLoader ?: ClassLoader.getSystemClassLoader())
+        .getResourceAsStream("fixtures/$name")
+        ?.use { it.readBytes().toString(Charsets.UTF_8) }
+        ?: error("missing fixture $name")
+
+private fun runIcsFileChecks() {
+    val text = fixture("all-day-arabic-2027.ics")
+    val events = com.temzit.calender.data.Ics.decode(text, SampleData.zone)
+    check(
+        "IF1", "ملف العطل المدرسي يُقرأ كاملاً: سبعة أحداث كلها أيام كاملة",
+        events.size == 7 && events.all { it.timing is Timing.AllDay } &&
+            events.firstOrNull()?.title == "عطلة قصيرة" &&
+            events.firstOrNull()?.date == LocalDate.of(2027, 2, 1),
+        "${events.size} حدثاً · ${events.joinToString("، ") { it.date.toString() }}",
+    )
+    val range = events.firstOrNull { it.date == LocalDate.of(2027, 3, 10) }
+    val rangeEnd = (range?.timing as? Timing.AllDay)?.endDateExclusive
+    check(
+        "IF2", "العطلة الممتدة تحتفظ بنهايتها غير المشمولة",
+        range != null && rangeEnd == LocalDate.of(2027, 3, 14) &&
+            range.title == "عطلة مطوّلة",
+        "${range?.title ?: "بلا"} · ${range?.date} → $rangeEnd",
+    )
+
+    // The defect he reported: no calendar exists, so the card had nothing to pick and the button
+    // stayed dead. The import now asks for a calendar - or for a new one named after the file - and
+    // only then writes.
+    val store = com.temzit.calender.data.InMemoryEventStore()
+    val bare = TaqwimState(emptyList(), TODAY, SampleData.zone, emptyList(), store)
+    val refusedBare = bare.importIcs(text, null)
+    check(
+        "IF3", "بلا تقويم وبلا اختيار: لا يُكتب شيء ويُقال السبب",
+        refusedBare == 0 && bare.events.isEmpty() &&
+            bare.snackbar?.message == com.temzit.calender.strings.str(com.temzit.calender.strings.StrKeys.state_09),
+        "أُضيف $refusedBare · «${bare.snackbar?.message}»",
+    )
+    bare.beginIcsImport(text)
+    check(
+        "IF4", "بعد اختيار الملف يُسأل عن التقويم، واسم التقويم الجديد من اسم الملف",
+        bare.icsImportChooser && bare.icsImportFile != null && bare.icsImportCount == 7 &&
+            bare.icsSuggestedCalendarName() == "عطلة المدرسة 2027",
+        "${bare.icsImportCount} أحداث · «${bare.icsSuggestedCalendarName()}»",
+    )
+    val madeCalendar = bare.createCalendarForImport(bare.icsSuggestedCalendarName(), 0xFFFF3B30)
+    val created = bare.calendars
+    check(
+        "IF5", "تقويم جديد باسم الملف يُنشأ وتُستورد فيه سبعة أحداث",
+        madeCalendar && created.size == 1 && created.first().name == "عطلة المدرسة 2027" &&
+            bare.events.size == 7 && bare.events.all { it.calendarId == created.first().id } &&
+            !bare.icsImportChooser && bare.icsImportFile == null,
+        "التقاويم ${created.map { it.name }} · ${bare.events.size} حدثاً",
+    )
+    check(
+        "IF6", "بعد الاستيراد يُقال كم أُضيف ويُفتح التقويم على أول يوم من الملف",
+        bare.selectedDate == LocalDate.of(2027, 2, 1) && bare.visibleMonth == YearMonth.of(2027, 2) &&
+            bare.section == com.temzit.calender.model.Section.CALENDAR &&
+            bare.snackbar?.message?.contains("7") == true,
+        "${bare.selectedDate} · ${bare.visibleMonth} · ${bare.snackbar?.message}",
+    )
+    check(
+        "IF7", "التقويم الذي أُنشئ للاستيراد يُحفظ في المخزن",
+        runBlockingLoad(store).orEmpty().any { it.name == "عطلة المدرسة 2027" },
+        "${runBlockingLoad(store).orEmpty().map { it.name }}",
+    )
+
+    val hidden = TaqwimState(
+        emptyList(),
+        TODAY,
+        SampleData.zone,
+        listOf(CalendarAccount("family", "عائلة", 0xFFFF9500)),
+        com.temzit.calender.data.InMemoryEventStore(),
+    )
+    hidden.hiddenCalendars = setOf("family")
+    hidden.beginIcsImport(text)
+    hidden.importInto("family")
+    check(
+        "IF8", "الاختيار في الورقة يستورد في التقويم المختار، والمخفي يُظهر فلا يبقى ما أُضيف غير مرئي",
+        hidden.events.size == 7 && hidden.events.all { it.calendarId == "family" && hidden.isVisible(it) } &&
+            "family" !in hidden.hiddenCalendars && !hidden.icsImportChooser,
+        "${hidden.events.size} حدثاً · المخفي الآن ${hidden.hiddenCalendars}",
+    )
+
+    val many = TaqwimState(
+        emptyList(),
+        TODAY,
+        SampleData.zone,
+        SampleData.calendars,
+        com.temzit.calender.data.InMemoryEventStore(),
+    )
+    many.beginIcsImport(text)
+    val offered = many.icsImportChooser && many.calendars.size == 4
+    many.cancelIcsImport()
+    check(
+        "IF9", "الورقة تعرض تقاويمه القائمة، والإلغاء لا يكتب شيئاً",
+        offered && many.events.isEmpty() && many.icsImportFile == null && !many.icsImportChooser,
+        "${many.calendars.size} تقويماً · ${many.events.size} حدثاً",
+    )
+
+    // Every shape a real sender uses for the same file.
+    val viewCal = CalendarIntent.parse(
+        "android.intent.action.VIEW",
+        "content://com.android.providers.downloads.documents/document/1234",
+        "text/calendar", null, emptyMap(),
+    )
+    val viewIcs = CalendarIntent.parse(
+        "android.intent.action.VIEW",
+        "content://media/external/file/77",
+        "application/ics", null, emptyMap(),
+    )
+    val viewOctet = CalendarIntent.parse(
+        "android.intent.action.VIEW",
+        "content://com.android.providers.downloads.documents/document/99",
+        "application/octet-stream", null, emptyMap(),
+    )
+    val viewOctetNamed = CalendarIntent.parse(
+        "android.intent.action.VIEW",
+        "content://com.android.externalstorage.documents/document/primary%3ADownload%2Fholidays.ics",
+        "application/octet-stream", null, emptyMap(),
+    )
+    val viewFile = CalendarIntent.parse(
+        "android.intent.action.VIEW",
+        "file:///storage/emulated/0/Download/holidays.ics",
+        null, null, emptyMap(),
+    )
+    val send = CalendarIntent.parse(
+        "android.intent.action.SEND",
+        null,
+        "text/calendar",
+        "content://com.whatsapp.provider.media/item/5",
+        emptyMap(),
+    )
+    check(
+        "IF10", "فتح ملف .ics من مدير ملفات أو تطبيق محادثة يصل إلى الاستيراد بكل الأنواع التي تُرسل",
+        viewCal is CalendarRequest.ImportFile && viewIcs is CalendarRequest.ImportFile &&
+            viewOctetNamed is CalendarRequest.ImportFile && viewFile is CalendarRequest.ImportFile &&
+            send is CalendarRequest.ImportFile,
+        "نوع تقويم ${viewCal is CalendarRequest.ImportFile} · ics ${viewIcs is CalendarRequest.ImportFile} · " +
+            "octet بالاسم ${viewOctetNamed is CalendarRequest.ImportFile} · ملف ${viewFile is CalendarRequest.ImportFile} · " +
+            "مشاركة ${send is CalendarRequest.ImportFile} · octet بلا اسم ${viewOctet is CalendarRequest.ImportFile}",
+    )
+    val atMoment = CalendarIntent.parse(
+        "android.intent.action.VIEW",
+        "content://com.android.calendar/time/1700000000000",
+        "time/epoch", null, emptyMap(),
+    )
+    val insert = CalendarIntent.parse(
+        "android.intent.action.INSERT",
+        null, "vnd.android.cursor.item/event", null,
+        mapOf(CalendarIntent.EXTRA_TITLE to "لقاء"),
+    )
+    check(
+        "IF11", "فتح التقويم على لحظة أو إنشاء حدث لا يُخلطان بملف",
+        atMoment is CalendarRequest.OpenAt && insert is CalendarRequest.NewEvent &&
+            (insert as CalendarRequest.NewEvent).title == "لقاء",
+        "${atMoment::class.simpleName} · ${insert::class.simpleName}",
+    )
+
+    // The variations a real file brings: a byte-order mark, CRLF, a floating time with no TZID, a
+    // block with no DTEND, and a folded line.
+    val variants = "\uFEFFBEGIN:VCALENDAR\r\nVERSION:2.0\r\n" +
+        "BEGIN:VEVENT\r\nUID:a\r\nDTSTART:20270301T090000\r\nSUMMARY:لقاء\r\nEND:VEVENT\r\n" +
+        "BEGIN:VEVENT\r\nUID:b\r\nDTSTART;VALUE=DATE:20270305\r\nSUMMARY:يوم كامل\r\nEND:VEVENT\r\n" +
+        "BEGIN:VEVENT\r\nUID:c\r\nDTSTART:20270310T080000\r\nSUMMARY:عنوان طويل جداً " +
+        "\r\n يمتد على سطرين\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    val decoded = com.temzit.calender.data.Ics.decode(variants, SampleData.zone)
+    val floating = decoded.firstOrNull { it.title == "لقاء" }
+    val noEnd = decoded.firstOrNull { it.title == "يوم كامل" }
+    val foldedTitle = decoded.firstOrNull { it.title.startsWith("عنوان طويل") }
+    check(
+        "IF12", "BOM و CRLF ووقت عائم وبلا DTEND والسطر المطوي تُقرأ",
+        decoded.size == 3 && floating?.timing is Timing.Timed &&
+            (floating?.timing as? Timing.Timed)?.start ==
+            LocalDateTime.of(2027, 3, 1, 9, 0).atZone(SampleData.zone).toInstant() &&
+            (noEnd?.timing as? Timing.AllDay)?.endDateExclusive == LocalDate.of(2027, 3, 6) &&
+            foldedTitle != null,
+        "${decoded.size} أحداث · ${decoded.map { it.title }}",
+    )
+}
+
+/** Reads the store back the way a relaunch would, for the check above. */
+private fun runBlockingLoad(store: com.temzit.calender.data.InMemoryEventStore): List<CalendarAccount>? =
+    runCatching { kotlinx.coroutines.runBlocking { store.loadCalendars() } }.getOrNull()
 
 private suspend fun runBackChecks() {
     val state = freshState()
@@ -3152,11 +3346,14 @@ private suspend fun runAlertToneChecks() {
         "من الهاتف ${androidInstances.count { it.id.startsWith("provider-99") }} · من المحلي ${localInstances.count { it.title == "اجتماع أسبوعي" }}",
     )
     // B3: the app's own ceiling, and what it says about the reminders that do not fit.
+    // The day is counted from the real clock, not from TODAY: a fixed fixture date falls into the
+    // past as soon as the calendar moves on, and the plan then holds nothing to cap.
+    val planDay = LocalDate.now(SampleData.zone).plusDays(3)
     val manyEvents = (1..200).map { i ->
         com.temzit.calender.calendar.RecurrenceExpander.moveTo(
-            SampleData.events(TODAY).first().copy(id = "cap-$i", title = "حدث $i", reminderMinutes = listOf(0, 5, 10)),
-            TODAY.plusDays(3),
-        ) ?: SampleData.events(TODAY).first().copy(id = "cap-$i", reminderMinutes = listOf(0, 5, 10))
+            SampleData.events(planDay).first().copy(id = "cap-$i", title = "حدث $i", reminderMinutes = listOf(0, 5, 10)),
+            planDay,
+        ) ?: SampleData.events(planDay).first().copy(id = "cap-$i", reminderMinutes = listOf(0, 5, 10))
     }
     val (cappedPlan, cappedDropped) = com.temzit.calender.alerts.AlertRules.plan(manyEvents, Instant.now(), 100, SampleData.zone)
     val (fullPlan, noDrop) = com.temzit.calender.alerts.AlertRules.plan(manyEvents, Instant.now(), 10_000, SampleData.zone)

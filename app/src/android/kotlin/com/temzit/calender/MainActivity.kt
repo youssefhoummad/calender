@@ -84,13 +84,31 @@ class MainActivity : ComponentActivity() {
             // dialog, and the revision counter makes the settings row re-read the state after the
             // user answers it.
             // An intent that started the app, or that arrived while it was open, opens the editor
-            // prefilled or moves the calendar to the requested moment.
+            // prefilled, moves the calendar to the requested moment, or imports the calendar file
+            // another app handed over.
             androidx.compose.runtime.LaunchedEffect(incoming.value) {
                 val request = incoming.value ?: return@LaunchedEffect
                 incoming.value = null
                 when (request) {
                     is com.temzit.calender.calendar.CalendarRequest.NewEvent -> state.openCreateFromIntent(request)
                     is com.temzit.calender.calendar.CalendarRequest.OpenAt -> state.openAtInstant(request.instant)
+                    is com.temzit.calender.calendar.CalendarRequest.ImportFile -> {
+                        // The store is read before the import decides anything about calendars; a
+                        // calendar made before that first read is a calendar the read does not see.
+                        var waited = 0
+                        while (!state.hydrated && waited < 400) {
+                            kotlinx.coroutines.delay(25)
+                            waited++
+                        }
+                        val text = readCalendarFile(request.uri)
+                        if (text == null) {
+                            state.snackbar = TaqwimState.Snackbar(
+                                com.temzit.calender.strings.str(com.temzit.calender.strings.StrKeys.other_86),
+                            )
+                        } else {
+                            state.importFromFile(text)
+                        }
+                    }
                     com.temzit.calender.calendar.CalendarRequest.None -> Unit
                 }
             }
@@ -357,8 +375,42 @@ class MainActivity : ComponentActivity() {
                 intent.extras?.get(key)
             }
         }.getOrDefault(emptyMap())
+        // A share carries its file in EXTRA_STREAM rather than in the uri, and a wrong type there
+        // must not end the launch either.
+        val stream = runCatching {
+            @Suppress("DEPRECATION")
+            (intent.extras?.get(android.content.Intent.EXTRA_STREAM) as? android.net.Uri)?.toString()
+        }.getOrNull()
         return runCatching {
-            com.temzit.calender.calendar.CalendarIntent.parse(intent.action, intent.dataString, extras)
+            com.temzit.calender.calendar.CalendarIntent.parse(
+                intent.action,
+                intent.dataString,
+                intent.type,
+                stream,
+                extras,
+            )
         }.getOrDefault(com.temzit.calender.calendar.CalendarRequest.None)
     }
+
+    /**
+     * The calendar file an intent points at, read off the UI thread and capped the way a backup is:
+     * a uri another app chose may point at anything, and a video read into memory would end the app
+     * instead of saying no.
+     */
+    private suspend fun readCalendarFile(uri: String): String? =
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching {
+                contentResolver.openInputStream(android.net.Uri.parse(uri))?.use { input ->
+                    val buffer = java.io.ByteArrayOutputStream()
+                    val chunk = ByteArray(64 * 1024)
+                    while (true) {
+                        val read = input.read(chunk)
+                        if (read <= 0) break
+                        buffer.write(chunk, 0, read)
+                        if (buffer.size() > com.temzit.calender.data.Backup.MAX_TEXT_LENGTH) return@use null
+                    }
+                    buffer.toByteArray().toString(Charsets.UTF_8)
+                }
+            }.getOrNull()
+        }
 }

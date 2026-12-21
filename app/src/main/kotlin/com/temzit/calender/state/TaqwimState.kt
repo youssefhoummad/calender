@@ -303,8 +303,15 @@ class TaqwimState(
 
     /** The iCalendar file waiting for a destination, and the calendar she picked for it. */
     var icsImportFile: String? by mutableStateOf(null)
-    var icsImportDestination: String? by mutableStateOf(null)
-    var icsImportNote: String? by mutableStateOf(null)
+
+    /** How many events the picked file holds, so the sheet can say it before the import runs. */
+    var icsImportCount by mutableStateOf(0)
+
+    /** The file is read and the app is asking which calendar it goes into. */
+    var icsImportChooser by mutableStateOf(false)
+
+    /** The owner chose «تقويم جديد»: a name is asked for before the import runs. */
+    var icsNewCalendarOpen by mutableStateOf(false)
 
     /** Whether the additional options are open in the form. New events start collapsed. */
     var formAdvanced: Boolean by mutableStateOf(false)
@@ -404,6 +411,13 @@ class TaqwimState(
     // Navigation and transient surfaces live here too, so that one function decides what a
     // system back press does, and that function can be driven in a check.
     var route by mutableStateOf<Route>(Route.Home)
+
+    /**
+     * Whether the store has been opened and read once. The import card and the import that arrives
+     * from another app both read it before they decide anything about calendars.
+     */
+    var hydrated by mutableStateOf(false)
+        private set
     var createReturn by mutableStateOf<Route>(Route.Home)
     var daySheet by mutableStateOf<LocalDate?>(null)
     var eventSheet by mutableStateOf<CalEvent?>(null)
@@ -446,6 +460,12 @@ class TaqwimState(
 
         /** The calendar a fresh install starts with, and the one a wipe leaves behind. */
         const val DEFAULT_CALENDAR_ID = "work"
+
+        /** The longest a calendar name made from a file's own name may be. */
+        const val MAX_CALENDAR_NAME_LENGTH = 120
+
+        /** The colour an import-created calendar gets: the app's own accent, as a first calendar has. */
+        const val IMPORT_CALENDAR_COLOR = 0xFFFF3B30
     }
 
     data class Snackbar(val message: String, val actionLabel: String? = null, val undo: Boolean = false)
@@ -733,6 +753,9 @@ class TaqwimState(
     suspend fun hydrate() {
         store?.open()
         reloadNow()
+        // An import that arrives from another app waits for this: a calendar made before the store
+        // has answered is a calendar the first read does not know about.
+        hydrated = true
     }
 
     private suspend fun reloadNow() {
@@ -1198,11 +1221,13 @@ class TaqwimState(
     /**
      * Adds the events a file holds. An import never replaces what is already here: every imported
      * event is a new row, and a file this build cannot read adds nothing and says so.
+     *
+     * The calendar is always one the owner picked: [beginIcsImport] asks for it first, and a
+     * destination that is not a calendar this app knows is refused rather than guessed at.
      */
     fun importIcs(text: String, destinationCalendarId: String?): Int {
-        // No destination, no import. The Android store can hold a work or shared calendar, and an
-        // import that picks one for her is the mistake this afternoon was spent removing.
-        if (destinationCalendarId.isNullOrBlank()) {
+        val destination = destinationCalendarId?.takeIf { id -> calendars.any { it.id == id } }
+        if (destination == null) {
             snackbar = Snackbar(str(StrKeys.state_09))
             return 0
         }
@@ -1211,10 +1236,14 @@ class TaqwimState(
             snackbar = Snackbar(str(StrKeys.state_08))
             return 0
         }
+        val color = calendar(destination)?.colorArgb ?: IMPORT_CALENDAR_COLOR
         val target = store
         val copies = parsed.mapIndexed { index, event ->
-            event.copy(id = "ics-${nextId++}-$index", calendarId = destinationCalendarId)
+            event.copy(id = "ics-${nextId++}-$index", calendarId = destination, colorArgb = color)
         }
+        // A calendar she had hidden would take the new events with it, and an import she cannot
+        // see is the same failure as an import that did nothing.
+        if (destination in hiddenCalendars) hiddenCalendars = hiddenCalendars - destination
         events = events + copies
         if (target != null) {
             storage.launch {
@@ -1222,9 +1251,78 @@ class TaqwimState(
                 events = target.loadEvents()
             }
         }
+        // The first imported day, so the calendar opens on what the file brought instead of
+        // staying where it was.
+        val first = copies.minByOrNull { it.date } ?: copies.first()
+        selectedDate = first.date
+        visibleMonth = YearMonth.from(first.date)
+        selectSection(Section.CALENDAR)
         snackbar = Snackbar(str(StrKeys.state_07, com.temzit.calender.calendar.ArabicFormat.eventsCount(parsed.size)))
         return parsed.size
     }
+
+    /**
+     * A file she picked inside the app, or that another app handed over: read it, say what it holds,
+     * and ask which calendar it goes into - the existing ones, or a new one she names. An import
+     * that decides that for her is the mistake this replaces.
+     */
+    fun beginIcsImport(text: String) {
+        if (com.temzit.calender.data.Ics.decode(text, deviceZone).isEmpty()) {
+            snackbar = Snackbar(str(StrKeys.state_08))
+            return
+        }
+        icsImportFile = text
+        icsImportCount = com.temzit.calender.data.Ics.decode(text, deviceZone).size
+        icsNewCalendarOpen = false
+        icsImportChooser = true
+    }
+
+    /** The calendar she picked in the import sheet: the file's events land in it. */
+    fun importInto(calendarId: String) {
+        val file = icsImportFile ?: return
+        icsImportChooser = false
+        icsImportFile = null
+        importIcs(file, calendarId)
+    }
+
+    /** «تقويم جديد» in the import sheet: a named calendar, and the file's events go into it. */
+    fun createCalendarForImport(name: String, colorArgb: Long): Boolean {
+        val file = icsImportFile ?: return false
+        val calendar = createCalendar(name, colorArgb) ?: return false
+        icsNewCalendarOpen = false
+        icsImportChooser = false
+        icsImportFile = null
+        importIcs(file, calendar.id)
+        return true
+    }
+
+    /** The import was dismissed: nothing is read and nothing is written. */
+    fun cancelIcsImport() {
+        icsImportChooser = false
+        icsNewCalendarOpen = false
+        icsImportFile = null
+    }
+
+    /** «تقويم جديد» in the import sheet: the name dialog takes over from the sheet. */
+    fun askForNewImportCalendar() {
+        icsImportChooser = false
+        icsNewCalendarOpen = true
+    }
+
+    /**
+     * The name a new calendar starts with when the import asks for one: the file's own name when
+     * it carries one, so the calendar reads as the thing the file is about.
+     */
+    fun icsSuggestedCalendarName(): String =
+        icsImportFile?.let { com.temzit.calender.data.Ics.calendarName(it) }
+            ?.take(MAX_CALENDAR_NAME_LENGTH)
+            .orEmpty()
+
+    /**
+     * A calendar file another app handed over: the same import, entered from outside the app, and
+     * the same question about which calendar it goes into.
+     */
+    fun importFromFile(text: String) = beginIcsImport(text)
 
     fun duplicate(eventId: String): CalEvent? {
         val source = events.firstOrNull { it.id == eventId } ?: return null

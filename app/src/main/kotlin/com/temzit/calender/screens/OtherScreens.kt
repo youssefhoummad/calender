@@ -497,56 +497,13 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                                 text = str(StrKeys.other_29),
                                 onClick = {
                                     bridge.chooseText { text ->
-                                        if (text != null) {
-                                            state.icsImportFile = text
-                                            val name = com.temzit.calender.data.Ics.calendarName(text)
-                                            val match = state.calendars.firstOrNull { calendar ->
-                                                name != null && (calendar.name == name || calendar.displayName == name)
-                                            }
-                                            state.icsImportDestination = match?.id
-                                            state.icsImportNote = match?.let {
-                                                str(StrKeys.other_28, it.displayName)
-                                            }
-                                        }
+                                        // A file she picked: read it, then ask which calendar it
+                                        // goes into before anything is written.
+                                        if (text != null) state.beginIcsImport(text)
                                     }
                                 },
                                 modifier = Modifier.fillMaxWidth(),
                             )
-                            if (state.icsImportFile != null) {
-                                Spacer(Modifier.height(Dims.s))
-                                Text(
-                                    state.icsImportNote ?: str(StrKeys.other_27),
-                                    style = CalTheme.type.caption,
-                                    color = colors.textSecondary,
-                                )
-                                Spacer(Modifier.height(Dims.xs))
-                                CalChipRow {
-                                    state.calendars.forEach { calendar ->
-                                        CalChip(
-                                            text = calendar.displayName,
-                                            selected = state.icsImportDestination == calendar.id,
-                                            onClick = {
-                                                state.icsImportDestination = calendar.id
-                                                state.icsImportNote = null
-                                            },
-                                            dotColor = Color(calendar.colorArgb),
-                                        )
-                                    }
-                                }
-                                Spacer(Modifier.height(Dims.s))
-                                CalButton(
-                                    text = str(StrKeys.other_22),
-                                    onClick = {
-                                        val file = state.icsImportFile
-                                        if (file != null) {
-                                            state.importIcs(file, state.icsImportDestination)
-                                            state.icsImportFile = null
-                                        }
-                                    },
-                                    enabled = state.icsImportDestination != null,
-                                    modifier = Modifier.fillMaxWidth(),
-                                )
-                            }
                         }
                     }
                 }
