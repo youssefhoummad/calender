@@ -218,6 +218,8 @@ suspend fun runScenario() {
     runIcsChecks()
     runIcsImportChecks()
     runIcsFileChecks()
+    runEventColourChecks()
+    runDuplicateCalendarNameChecks()
     runCopyChecks()
     println()
     runInteractionChecks()
@@ -1439,6 +1441,93 @@ private fun runIcsFileChecks() {
 /** Reads the store back the way a relaunch would, for the check above. */
 private fun runBlockingLoad(store: com.temzit.calender.data.InMemoryEventStore): List<CalendarAccount>? =
     runCatching { kotlinx.coroutines.runBlocking { store.loadCalendars() } }.getOrNull()
+
+/**
+ * The colour an event is drawn in. His report: the month grid's dots were red while the event sheet
+ * showed the calendar's blue. The row's own colour is what was drawn everywhere else, and a row
+ * that was written before its calendar existed keeps an older colour for ever, so the calendar -
+ * the colour's owner - decides.
+ */
+private fun runEventColourChecks() {
+    val blue = CalendarAccount("study", "دراسة", 0xFF0A84FF)
+    val stale = SampleData.events(TODAY).first().copy(calendarId = "study", colorArgb = 0xFFFF3B30)
+    check(
+        "CG1", "لون الحدث لون تقويمه، لا لون صف قديم",
+        stale.colorIn(listOf(blue)) == 0xFF0A84FF && stale.colorArgb == 0xFFFF3B30,
+        "التقويم ${blue.colorArgb.toString(16)} · الحدث ${stale.colorArgb.toString(16)} · المرسوم ${stale.colorIn(listOf(blue)).toString(16)}",
+    )
+    check(
+        "CG2", "تقويم غير موجود: يبقى لون الحدث نفسه",
+        stale.copy(calendarId = "gone").colorIn(listOf(blue)) == 0xFFFF3B30,
+        "${stale.copy(calendarId = "gone").colorIn(listOf(blue)).toString(16)}",
+    )
+    val state = freshState(false)
+    val work = state.events.first { it.calendarId == "work" }
+    val recoloured = state.calendars.first { it.id == "work" }.colorArgb
+    check(
+        "CG3", "كل شاشة تقرأ اللون نفسه: لون التقويم من الحالة",
+        work.colorIn(state.calendars) == recoloured,
+        "التقويم ${recoloured.toString(16)} · الحدث ${work.colorArgb.toString(16)}",
+    )
+}
+
+/**
+ * Two calendars may not share a name.
+ *
+ * His report: a calendar «العطل» with events in it, then a second calendar «العطل»; the app took the
+ * events of the old one and put them in the new. Nothing was ever re-pointed - an event names its
+ * calendar by id and every lookup here is by id - but the import that fills a calendar named after
+ * a file adds its events to the calendar it is given, so a second calendar with the first one's
+ * name made the copies look like a move. The name is refused now, in both places that can create
+ * or rename a calendar, and these checks hold both rules.
+ */
+private fun runDuplicateCalendarNameChecks() {
+    val state = freshState(false)
+    val before = state.calendars.size
+    val twin = state.createCalendar("العمل", 0xFF34C759)
+    check(
+        "CN1", "لا يُنشأ تقويم ثانٍ بنفس الاسم، ولا يزيد عدد التقاويم",
+        twin == null && state.calendars.size == before,
+        "أُنشئ ${twin?.id ?: "لا"} · ${state.calendars.size} من $before",
+    )
+    check(
+        "CN2", "الاسم نفسه بمسافات زائدة أو بحالة مختلفة يبقى مأخوذاً",
+        state.calendarNameTaken("  العمل  ") && state.calendarNameTaken("العمل"),
+        "«  العمل  » مأخوذ ${state.calendarNameTaken("  العمل  ")}",
+    )
+    val created = state.createCalendar("سفر", 0xFFAF52DE)
+    val renamed = created != null && state.renameCalendar(created.id, "شخصي")
+    val keptOwnName = created != null && state.renameCalendar(created.id, "سفر")
+    check(
+        "CN3", "إعادة التسمية إلى اسم موجود تُرفض، وإلى اسمها نفسه تُقبل",
+        created != null && !renamed && keptOwnName,
+        "إلى «شخصي» ${if (renamed) "قُبل" else "رُفض"} · إلى اسمها ${if (keptOwnName) "قُبل" else "رُفض"}",
+    )
+    // The link is the id, so a calendar that shares nothing but a name cannot take an event.
+    val event = state.events.first { it.calendarId == "work" }
+    val originalId = event.calendarId
+    state.renameCalendar("work", "العمل 2027")
+    val afterRename = state.events.first { it.id == event.id }.calendarId
+    check(
+        "CN4", "ربط الحدث بتقويمه بالمعرّف لا بالاسم: إعادة التسمية لا تنقل شيئاً",
+        afterRename == originalId && state.calendar(originalId)?.name == "العمل 2027",
+        "التقويم $originalId · الاسم الآن «${state.calendar(originalId)?.name}» · الحدث ${state.events.first { it.id == event.id }.calendarId}",
+    )
+    // The import fills a new calendar from the file's own name; that name is refused when taken, so
+    // the sheet sends the file into the calendar that already has it instead of making a twin.
+    val file = com.temzit.calender.data.Ics.encode(
+        SampleData.events(TODAY).take(2), "شخصي",
+    )
+    val importer = freshState(false)
+    importer.beginIcsImport(file)
+    val refused = importer.createCalendarForImport("شخصي", 0xFFFF9500)
+    check(
+        "CN5", "استيراد باسم تقويم موجود لا يُنشئ توأماً؛ التقويم القائم هو الوجهة",
+        !refused && importer.calendars.count { it.name == "شخصي" } == 1 &&
+            importer.icsImportChooser && importer.events.none { it.id.startsWith("ics-") },
+        "أُنشئ ${if (refused) "نعم" else "لا"} · «شخصي» ${importer.calendars.count { it.name == "شخصي" }}",
+    )
+}
 
 private suspend fun runBackChecks() {
     val state = freshState()

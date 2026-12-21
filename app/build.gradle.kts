@@ -10,7 +10,7 @@ plugins {
 
 // One source of truth for the version: versionName here, and a generated Kotlin constant that
 // both the app and the desktop check harness read, so the About card cannot drift from the build.
-val taqwimVersionName = "0.5.0"
+val taqwimVersionName = "0.6.1"
 val taqwimGeneratedDir = rootProject.layout.buildDirectory.dir("generated/taqwim")
 
 val generateBuildInfo by tasks.registering {
@@ -156,7 +156,7 @@ android {
         applicationId = "com.temzit.calender"
         minSdk = 26
         targetSdk = 35
-        versionCode = 53
+        versionCode = 55
         versionName = taqwimVersionName
     }
 

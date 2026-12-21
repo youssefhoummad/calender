@@ -140,6 +140,7 @@ fun CalTimeGrid(
                     band.forEach { placement ->
                         AllDayChip(
                             event = placement.event,
+                            calendar = calendarOf(placement.event.calendarId),
                             onClick = { onEventClick(placement.event) },
                             modifier = Modifier
                                 .offset(x = columnWidth * placement.startIndex, y = ALL_DAY_ROW * placement.row)
@@ -238,9 +239,14 @@ private fun DayHeaderCell(
 }
 
 @Composable
-private fun AllDayChip(event: CalEvent, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun AllDayChip(
+    event: CalEvent,
+    calendar: CalendarAccount?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = CalTheme.colors
-    val tint = Color(event.colorArgb.toInt())
+    val tint = Color((calendar?.colorArgb ?: event.colorArgb).toInt())
     Row(
         modifier = modifier
             .height(ALL_DAY_ROW - 2.dp)
@@ -399,7 +405,7 @@ private fun TimeBlock(
     modifier: Modifier = Modifier,
 ) {
     val colors = CalTheme.colors
-    val tint = Color(event.colorArgb.toInt())
+    val tint = Color((calendar?.colorArgb ?: event.colorArgb).toInt())
     // Text only where it can be read. In a seven-column week an overlap lane can be 14dp wide,
     // and a clipped glyph is worse than a clean colour bar.
     val showTitle = height >= 20.dp && width >= 64.dp

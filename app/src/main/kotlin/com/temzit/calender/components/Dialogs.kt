@@ -46,6 +46,7 @@ fun CalDatePickerDialog(
     today: LocalDate,
     weekStart: DayOfWeek,
     eventsByDay: Map<LocalDate, List<CalEvent>>,
+    calendars: List<com.temzit.calender.model.CalendarAccount> = emptyList(),
     title: String = str(StrKeys.dialogs_18),
     onDismiss: () -> Unit,
     onConfirm: (LocalDate) -> Unit,
@@ -78,6 +79,7 @@ fun CalDatePickerDialog(
                     today = today,
                     weekStart = weekStart,
                     eventsByDay = eventsByDay,
+                    calendars = calendars,
                     onSelectDate = { picked = it },
                     onLongPressDate = { picked = it },
                 )

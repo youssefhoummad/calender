@@ -153,6 +153,9 @@ fun CalendarsScreen(state: TaqwimState, onBack: () -> Unit) {
                 creating = false
                 editing = null
             },
+            validateName = { candidate ->
+                if (state.calendarNameTaken(candidate, exceptId = target?.id)) str(StrKeys.calendars_20) else null
+            },
             onSave = { name, colorArgb ->
                 val ok = if (target == null) {
                     state.createCalendar(name, colorArgb) != null
@@ -225,6 +228,11 @@ fun CalendarEditorDialog(
     onDelete: (() -> Boolean)?,
     /** The name a new calendar starts with: the import fills it from the file's own name. */
     suggestedName: String = "",
+    /**
+     * Why a name cannot be saved, or null when it can. The caller knows what a name means in its
+     * own screen - a calendar may not share a name with another - and the dialog only says it.
+     */
+    validateName: (String) -> String? = { null },
 ) {
     val colors = CalTheme.colors
     var name by remember { mutableStateOf(initial?.name ?: suggestedName) }
@@ -284,8 +292,13 @@ fun CalendarEditorDialog(
                     CalButton(
                         text = str(StrKeys.calendars_03),
                         onClick = {
-                            val ok = onSave(name, colorArgb)
-                            if (!ok) error = str(StrKeys.calendars_02)
+                            val refusal = validateName(name)
+                            if (refusal != null) {
+                                error = refusal
+                            } else {
+                                val ok = onSave(name, colorArgb)
+                                if (!ok) error = str(StrKeys.calendars_02)
+                            }
                         },
                         enabled = name.isNotBlank(),
                         modifier = Modifier.weight(1f),

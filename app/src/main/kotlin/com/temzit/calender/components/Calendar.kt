@@ -59,6 +59,8 @@ fun CalMonthGrid(
     today: LocalDate,
     weekStart: DayOfWeek,
     eventsByDay: Map<LocalDate, List<CalEvent>>,
+    /** The calendars, so a day's dots carry their calendars' colours, not a stale per-row one. */
+    calendars: List<com.temzit.calender.model.CalendarAccount> = emptyList(),
     onSelectDate: (LocalDate) -> Unit,
     onLongPressDate: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
@@ -112,6 +114,7 @@ fun CalMonthGrid(
                         selected = date == selectedDate,
                         isToday = date == today,
                         events = eventsByDay[date].orEmpty(),
+                        calendars = calendars,
                         onSelect = { onSelectDate(date) },
                         onLongPress = { onLongPressDate(date) },
                         modifier = Modifier.weight(1f),
@@ -137,6 +140,7 @@ fun CalDayCell(
     selected: Boolean,
     isToday: Boolean,
     events: List<CalEvent>,
+    calendars: List<com.temzit.calender.model.CalendarAccount> = emptyList(),
     onSelect: () -> Unit,
     onLongPress: () -> Unit,
     modifier: Modifier = Modifier,
@@ -158,7 +162,7 @@ fun CalDayCell(
         inMonth -> colors.textSecondary
         else -> colors.textSecondary.copy(alpha = 0.55f)
     }
-    val dotColors = events.map { Color(it.colorArgb) }.distinct().take(3)
+    val dotColors = events.map { Color(it.colorIn(calendars)) }.distinct().take(3)
     val hijri = if (com.temzit.calender.theme.LocalShowHijri.current) ArabicFormat.hijri(date) else null
     val firstOfRamadan = hijri != null && hijri.month == 9 && hijri.day == 1
     // What a screen reader says for the cell: the date, how many events it holds, and the two
@@ -289,7 +293,10 @@ fun CalEventCard(
                 Modifier
                     .width(3.dp)
                     .fillMaxHeight()
-                    .background(Color(event.colorArgb), RoundedCornerShape(topStart = 2.dp, bottomStart = 2.dp)),
+                    .background(
+                        Color(calendar?.colorArgb ?: event.colorArgb),
+                        RoundedCornerShape(topStart = 2.dp, bottomStart = 2.dp),
+                    ),
             )
             Row(Modifier.padding(horizontal = Dims.m, vertical = Dims.m).height(IntrinsicSize.Min)) {
                 Column(Modifier.width(54.dp)) {

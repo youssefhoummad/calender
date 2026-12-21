@@ -98,7 +98,10 @@ fun EventDetailsScreen(
         ) {
             CalCard(Modifier.fillMaxWidth()) {
                 Column {
-                    Box(Modifier.fillMaxWidth().height(4.dp).background(Color(event.colorArgb)))
+                    Box(
+                        Modifier.fillMaxWidth().height(4.dp)
+                            .background(Color(state.calendar(event.calendarId)?.colorArgb ?: event.colorArgb)),
+                    )
                     Column(Modifier.padding(Dims.l).fillMaxWidth()) {
                         CalDualDate(event.date, withYear = true)
                         Spacer(Modifier.height(Dims.s))

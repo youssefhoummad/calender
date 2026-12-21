@@ -664,6 +664,7 @@ private fun MonthGridPager(
                 // The outgoing month is read while the slide finishes, so it is expanded once per
                 // month change rather than once per frame of the animation.
                 eventsByDay = if (month == state.visibleMonth) byDay else state.eventsInMonth(month).groupBy { it.date },
+                calendars = state.calendars,
                 onSelectDate = onSelect,
                 onLongPressDate = onLongPress,
             )
@@ -782,6 +783,9 @@ if (state.icsNewCalendarOpen) {
         onSave = { name, colorArgb -> state.createCalendarForImport(name, colorArgb) },
         onDelete = null,
         suggestedName = state.icsSuggestedCalendarName(),
+        validateName = { candidate ->
+            if (state.calendarNameTaken(candidate)) str(StrKeys.calendars_20) else null
+        },
     )
 }
 }

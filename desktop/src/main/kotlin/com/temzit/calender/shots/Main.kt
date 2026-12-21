@@ -381,6 +381,32 @@ fun renderShots(outDir: String) {
         s to Route.Home
     }
 
+    // The colour question: an event whose row still carries an older colour than its calendar. The
+    // dot in the grid, the card's bar and the details strip must all read the calendar.
+    shot("71-grid-calendar-colour", false) {
+        val calendars = SampleData.calendars
+        val blue = calendars.first { it.colorArgb == 0xFF0A84FF }
+        val moved = com.temzit.calender.calendar.RecurrenceExpander.moveTo(
+            SampleData.events(TODAY).first().copy(
+                id = "ev-stale-colour",
+                title = "اجتماع الفريق",
+                calendarId = blue.id,
+                colorArgb = 0xFFFF3B30,
+                reminderMinutes = emptyList(),
+            ),
+            // Not today: today's cell is filled with the accent, and a dot on it says nothing.
+            TODAY.plusDays(2),
+        ) ?: SampleData.events(TODAY).first()
+        val stale = moved
+        TaqwimState(
+            initialEvents = SampleData.events(TODAY) + stale,
+            today = TODAY,
+            deviceZone = SampleData.zone,
+            initialCalendars = calendars,
+            clock = { LocalTime.of(9, 35) },
+        ) to Route.Home
+    }
+
     // Long-press actions on an event: open, edit, duplicate, share, delete.
     shot("58-actions-light", false) {
         val s = freshState(false)

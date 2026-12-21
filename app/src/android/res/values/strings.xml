@@ -196,6 +196,7 @@
     <string name="calendars_17">أخضر</string>
     <string name="calendars_18">أزرق</string>
     <string name="calendars_19">أحمر</string>
+    <string name="calendars_20">يوجد تقويم بهذا الاسم. اختر اسماً آخر، أو أضف الأحداث إلى التقويم الموجود.</string>
     <string name="hijri_01">معاينة</string>
     <string name="hijri_02">تقديم أو تأخير كل تاريخ هجري بيوم أو يومين، إن اختلف عمّا هو متبع عندك.</string>
     <string name="hijri_03">الإزاحة</string>

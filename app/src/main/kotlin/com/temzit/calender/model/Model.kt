@@ -70,6 +70,19 @@ data class CalEvent(
 ) {
     val isAllDay: Boolean get() = timing is Timing.AllDay
 
+    /**
+     * The colour this event is drawn in: its calendar's colour, and its own only when the calendar
+     * it names is gone.
+     *
+     * The calendar is the colour's owner - the editor takes the colour from the calendar it writes
+     * into, and recolouring a calendar recolours its events - so a row that still carries an older
+     * colour is a row from before that rule held, not a second opinion. Reading the calendar first
+     * is what makes the day dot, the card's bar, the time block and the details strip agree with
+     * the sheet, which always showed the calendar's colour.
+     */
+    fun colorIn(calendars: List<CalendarAccount>): Long =
+        calendars.firstOrNull { it.id == calendarId }?.colorArgb ?: colorArgb
+
     /** The date this event is filed under: the date in the event's own zone. */
     val date: LocalDate
         get() = when (timing) {

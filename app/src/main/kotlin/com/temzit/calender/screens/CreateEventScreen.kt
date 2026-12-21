@@ -385,6 +385,7 @@ fun CreateEventScreen(
                 today = state.today,
                 weekStart = state.weekStart,
                 eventsByDay = state.eventsInMonth(java.time.YearMonth.from(draft.date)).groupBy { it.date },
+                calendars = state.calendars,
                 onDismiss = { state.datePickerOpen = false },
                 onConfirm = {
                     update(draft.copy(date = it))

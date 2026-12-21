@@ -1005,12 +1005,30 @@ class TaqwimState(
     // ---- calendars -----------------------------------------------------------
 
     /**
+     * Whether a calendar already carries this name.
+     *
+     * Two calendars with one name are two different things wearing one label: the list cannot be
+     * read, and the import that fills a new calendar from a file's own name looks like it moved
+     * the events of the calendar that already had that name. So a name is taken once. Compared
+     * trimmed, with runs of spaces collapsed and case folded, because «العمل» and «العمل  » are
+     * the same word to the person typing them.
+     */
+    fun calendarNameTaken(name: String, exceptId: String? = null): Boolean {
+        val wanted = normaliseCalendarName(name)
+        if (wanted.isEmpty()) return false
+        return calendars.any { it.id != exceptId && normaliseCalendarName(it.name) == wanted }
+    }
+
+    private fun normaliseCalendarName(name: String): String =
+        name.trim().replace(Regex("\\s+"), " ").lowercase()
+
+    /**
      * A new calendar. Colour comes from the picker; the position keeps her order.
-     * Returns null when the name is blank.
+     * Returns null when the name is blank or already in use.
      */
     fun createCalendar(name: String, colorArgb: Long): CalendarAccount? {
         val clean = name.trim()
-        if (clean.isEmpty()) return null
+        if (clean.isEmpty() || calendarNameTaken(clean)) return null
         val calendar = CalendarAccount("cal-${nextCalendarId++}", clean, colorArgb)
         calendars = calendars + calendar
         val target = store
@@ -1021,7 +1039,7 @@ class TaqwimState(
     fun renameCalendar(id: String, name: String): Boolean {
         val clean = name.trim()
         val index = calendars.indexOfFirst { it.id == id }
-        if (clean.isEmpty() || index < 0) return false
+        if (clean.isEmpty() || index < 0 || calendarNameTaken(clean, exceptId = id)) return false
         val updated = calendars[index].copy(name = clean)
         calendars = calendars.toMutableList().also { it[index] = updated }
         val target = store
