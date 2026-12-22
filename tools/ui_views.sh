@@ -99,16 +99,14 @@ FIXTURE=desktop/src/main/resources/fixtures/all-day-arabic-2027.ics
 adb shell "mkdir -p /sdcard/Download"
 adb push "$FIXTURE" "/sdcard/Download/holidays.ics" || fail "copy the fixture to Download"
 # Closed first, so this is the file manager's path - the app is not running and the file is what
-# starts it. The file is handed over as a content:// uri with a read grant, which is what a file
-# manager sends; a raw file:// path is refused by scoped storage and proves nothing.
+# starts it. The file is handed over as a content:// uri from the system's own storage provider
+# with a read grant, which is what a file manager sends; a raw file:// path is refused by scoped
+# storage and proves nothing.
+DOC="content://com.android.externalstorage.documents/document/primary%3ADownload%2Fholidays.ics"
 adb shell am force-stop "$PKG"
-URI=$(adb shell content insert --uri content://media/external/file \
-  --bind _data:s:/sdcard/Download/holidays.ics \
-  --bind mime_type:s:text/calendar \
-  --bind display_name:s:holidays.ics | tr -d '\r' | sed -n 's/.*content:\/\/media\/external\/file\/\([0-9]*\).*/content:\/\/media\/external\/file\/\1/p')
-echo "media uri: ${URI:-none}" | tee "$OUT/6-intent.txt"
+echo "document uri: $DOC" | tee "$OUT/6-intent.txt"
 adb shell am start --grant-read-uri-permission -a android.intent.action.VIEW \
-  -d "$URI" -t text/calendar -n "$ACT" | tee -a "$OUT/6-intent.txt"
+  -d "$DOC" -t text/calendar -n "$ACT" | tee -a "$OUT/6-intent.txt"
 sleep 6
 shot 5-import-sheet
 # The log is kept beside the pictures: if the sheet is missing, it says why.
