@@ -96,6 +96,13 @@ sleep 1
 adb shell input swipe 360 1200 360 300 300
 sleep 1
 shot 7-settings-bottom
+# Further down, the store card: the two rows he asked to stay apart - the JSON backup and the
+# .ics export - as they actually appear on the phone, not as a preview draws them.
+adb shell input swipe 360 1200 360 300 300
+sleep 1
+adb shell input swipe 360 1200 360 300 300
+sleep 1
+shot 8-settings-store
 
 # The import: the same file the app's own checks use, handed over the way a file manager hands one
 # over - a VIEW intent with a calendar type. It goes into the app's own external files directory,
@@ -124,6 +131,15 @@ adb shell am start -W -a android.intent.action.VIEW \
   -d "$DOC" -t text/calendar -n "$ACT" 2>&1 | tee -a "$OUT/6-intent.txt"
 sleep 6
 shot 5-import-sheet
+# The sheet is the question, not the answer: the import is only proven by what lands. Take the
+# new-calendar choice, save it, and photograph the month the app opens on - the snackbar says how
+# many events went in and the grid shows them on their days.
+tap_label "تقويم جديد"
+shot 9-import-new-calendar
+tap_label "حفظ"
+shot 10-import-done
+sleep 4
+shot 11-import-month
 # The log is kept beside the pictures: if the sheet is missing, it says why - the crash buffer and
 # the activity manager first, then the tail.
 adb logcat -d -s AndroidRuntime:E ActivityManager:I | tail -60 > "$OUT/6-crash.txt" 2>/dev/null || true

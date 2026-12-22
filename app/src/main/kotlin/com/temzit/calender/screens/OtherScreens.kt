@@ -625,14 +625,9 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                             modifier = Modifier.weight(1f),
                         )
                     }
-                    if (backup == null) {
-                        Spacer(Modifier.height(Dims.xs))
-                        Text(
-                            str(StrKeys.other_21),
-                            style = CalTheme.type.caption,
-                            color = colors.textSecondary,
-                        )
-                    }
+                    // No caption for a missing picker: on the phone the bridge is always there,
+                    // and a line saying the picker is unavailable would describe a version the
+                    // owner is not holding.
                 }
             }
 
