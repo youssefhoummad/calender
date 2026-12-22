@@ -313,6 +313,26 @@ class TaqwimState(
     /** The owner chose «تقويم جديد»: a name is asked for before the import runs. */
     var icsNewCalendarOpen by mutableStateOf(false)
 
+    /** The ICS export is asking which calendar goes into the file, or all of them. */
+    var icsExportChooser by mutableStateOf(false)
+
+    /** «تصدير ICS»: the choice comes before the file, so one file never mixes calendars unseen. */
+    fun beginIcsExport() {
+        icsExportChooser = true
+    }
+
+    fun cancelIcsExport() {
+        icsExportChooser = false
+    }
+
+    /** The events one exported file carries: a calendar's own, or every event when it is null. */
+    fun eventsForExport(calendarId: String?): List<CalEvent> =
+        if (calendarId == null) events else events.filter { it.calendarId == calendarId }
+
+    /** The name written inside the file: the calendar's, or «كل التقاويم» for a mixed one. */
+    fun exportCalendarName(calendarId: String?): String =
+        calendars.firstOrNull { it.id == calendarId }?.displayName ?: str(StrKeys.other_96)
+
     /** Whether the additional options are open in the form. New events start collapsed. */
     var formAdvanced: Boolean by mutableStateOf(false)
 

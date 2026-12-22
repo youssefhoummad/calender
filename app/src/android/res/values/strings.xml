@@ -413,4 +413,15 @@
     <string name="other_86">تعذّرت قراءة الملف.</string>
     <string name="other_87">الملف يحمل %1$s.</string>
     <string name="other_88">تقويم جديد</string>
+    <string name="other_89">الأسابيع والوقت</string>
+    <string name="other_90">التنبيه</string>
+    <string name="other_91">مخزن التقويم</string>
+    <string name="other_92">الأذونات</string>
+    <string name="other_93">حول</string>
+    <string name="other_94">النسخة الاحتياطية (JSON)</string>
+    <string name="other_95">استيراد وتصدير ICS</string>
+    <string name="other_96">كل التقاويم</string>
+    <string name="other_97">اختر التقويم الذي تريد تصديره، أو كل التقاويم في ملف واحد.</string>
+    <string name="other_98">تصدير «%1$s»</string>
+    <string name="other_99">تصدير ICS</string>
 </resources>

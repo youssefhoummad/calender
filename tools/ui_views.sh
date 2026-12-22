@@ -82,6 +82,15 @@ tap_label "أسبوع"; shot 2-week
 tap_label "يوم";   shot 3-day
 tap_label "قائمة"; shot 4-list
 
+# The settings page: nine cards, and its bottom, so nothing is cut off below the fold.
+tap_label "الإعدادات"
+shot 6-settings-top
+adb shell input swipe 360 1200 360 300 300
+sleep 1
+adb shell input swipe 360 1200 360 300 300
+sleep 1
+shot 7-settings-bottom
+
 # The import: the same file the app's own checks use, handed over the way a file manager hands one
 # over - a VIEW intent with a calendar type. It goes into the app's own external files directory,
 # which the app can read without any storage permission. (run-as is not available: the build under

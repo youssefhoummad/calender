@@ -431,6 +431,15 @@ fun renderShots(outDir: String) {
     // with: one day's chip must read the same way at both widths.
     shot("76-week-normal", false) { freshState(false).apply { viewMode = com.temzit.calender.model.ViewMode.WEEK } to Route.Home }
 
+    // The settings page as nine cards: the whole page in one tall frame, and the phone frame to
+    // show that it still scrolls and nothing is cut at the bottom.
+    shot("90-settings-cards", false, heightDp = 2600) {
+        freshState(false).apply { selectSection(com.temzit.calender.model.Section.SETTINGS) } to Route.Home
+    }
+    shot("91-settings-phone", false) {
+        freshState(false).apply { selectSection(com.temzit.calender.model.Section.SETTINGS) } to Route.Home
+    }
+
     // The view switch, one frame per mode, from the same data and from a state whose store
     // already holds a choice - which is his phone, and which is the state the old getter
     // answered from. With the store consulted first all four of these rendered the month, which

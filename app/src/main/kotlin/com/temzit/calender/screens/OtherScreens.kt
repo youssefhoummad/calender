@@ -166,171 +166,114 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
             item {
                 CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Column(Modifier.padding(Dims.l)) {
-                        Text(str(StrKeys.other_72), style = CalTheme.type.label, color = colors.textSecondary)
-                        Spacer(Modifier.height(Dims.s))
-                        CalSegmented(
-                            options = listOf(str(StrKeys.other_71), str(StrKeys.other_70)),
-                            selectedIndex = if (state.storeKind == "android") 1 else 0,
-                            onSelect = { state.storeKind = if (it == 1) "android" else "local" },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        if (state.storeKind == "android" &&
-                            (state.storeDiagnostics?.readGranted == false || state.storeDiagnostics?.writeGranted == false)
-                        ) {
-                            Spacer(Modifier.height(Dims.xs))
-                            CalButton(
-                                text = str(StrKeys.other_69),
-                                onClick = { onRequestCalendarPermission?.invoke() },
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                        }
-                        if (state.storeKind == "android" && state.storeDiagnostics?.writeGranted == false) {
-                            Spacer(Modifier.height(Dims.xs))
-                            Text(
-                                str(StrKeys.other_68),
-                                style = CalTheme.type.caption,
-                                color = colors.accent,
-                            )
-                        }
-                        Spacer(Modifier.height(Dims.xs))
-                        Text(
-                            if (state.storeKind == "android") {
-                                str(StrKeys.other_67)
-                            } else {
-                                str(StrKeys.other_66)
-                            },
-                            style = CalTheme.type.caption,
-                            color = colors.textSecondary,
-                        )
-                    }
-                }
-            }
-            item {
-                androidx.compose.runtime.LaunchedEffect(state.storeKind, state.otherStore) {
-                    state.refreshOtherCalendars()
-                }
-                val targetCalendars = state.otherCalendars
-                if (targetCalendars.isNotEmpty()) {
-                    CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
-                        Column(Modifier.padding(Dims.l)) {
-                            Text(str(StrKeys.other_65), style = CalTheme.type.label, color = colors.textSecondary)
-                            Spacer(Modifier.height(Dims.xs))
-                            Text(
-                                str(StrKeys.other_64),
-                                style = CalTheme.type.caption,
-                                color = colors.textSecondary,
-                            )
-                            Spacer(Modifier.height(Dims.s))
-                            var destination by remember(state.storeKind) { mutableStateOf<String?>(null) }
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(Dims.s),
-                                verticalArrangement = Arrangement.spacedBy(Dims.s),
-                            ) {
-                                targetCalendars.forEach { calendar ->
-                                    CalChip(
-                                        text = calendar.displayName,
-                                        selected = destination == calendar.id,
-                                        onClick = { destination = calendar.id },
-                                        dotColor = Color(calendar.colorArgb),
-                                    )
-                                }
-                            }
-                            Spacer(Modifier.height(Dims.s))
-                            CalButton(
-                                text = str(StrKeys.other_63),
-                                onClick = { state.copyEventsToOther(destination) },
-                                enabled = destination != null,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                            state.copyNotice?.let { notice ->
-                                Spacer(Modifier.height(Dims.xs))
-                                Text(notice, style = CalTheme.type.caption, color = colors.textSecondary)
-                            }
-                        }
-                    }
-                }
-            }
-            if (state.storeKind == "android") {
-                item {
-                    val diagnostics = remember(state.storeKind) { state.storeDiagnostics }
-                    if (diagnostics != null) {
-                        CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
-                            Column(Modifier.padding(Dims.l)) {
-                                Text(str(StrKeys.other_62), style = CalTheme.type.label, color = colors.textSecondary)
-                                Spacer(Modifier.height(Dims.xs))
-                                Text(diagnostics.countsLine(), style = CalTheme.type.caption, color = colors.textSecondary)
-                                diagnostics.filterLines().forEach { line ->
-                                    Text(line, style = CalTheme.type.caption, color = colors.textSecondary)
-                                }
-                                Text(diagnostics.permissionLine(), style = CalTheme.type.caption, color = colors.textSecondary)
-                                Text(diagnostics.providerLine(), style = CalTheme.type.caption, color = colors.textSecondary)
-                                Text(diagnostics.instancesLine(), style = CalTheme.type.caption, color = colors.textSecondary)
-                                state.lastWriteReport?.let { report ->
-                                    Text(str(StrKeys.other_61, report), style = CalTheme.type.caption, color = colors.textSecondary)
-                                }
-                                Spacer(Modifier.height(Dims.xs))
-                                diagnostics.rowLines().forEach { line ->
-                                    Text(line, style = CalTheme.type.caption, color = colors.textSecondary)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            item {
-                CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
-                    Column(Modifier.padding(Dims.l)) {
                         Text(str(StrKeys.other_60), style = CalTheme.type.label, color = colors.textSecondary)
                         Spacer(Modifier.height(Dims.s))
-                        val modes = listOf("light", "dark", "auto")
-                        CalSegmented(
-                            options = listOf(str(StrKeys.other_59), str(StrKeys.other_58), str(StrKeys.other_57)),
-                            selectedIndex = modes.indexOf(state.themeMode).coerceAtLeast(0),
-                            onSelect = { state.themeMode = modes[it] },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+            Column(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth()) {
+                    Text(str(StrKeys.other_60), style = CalTheme.type.label, color = colors.textSecondary)
+                    Spacer(Modifier.height(Dims.s))
+                    val modes = listOf("light", "dark", "auto")
+                    CalSegmented(
+                        options = listOf(str(StrKeys.other_59), str(StrKeys.other_58), str(StrKeys.other_57)),
+                        selectedIndex = modes.indexOf(state.themeMode).coerceAtLeast(0),
+                        onSelect = { state.themeMode = modes[it] },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+                        CalDivider()
+            Column(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth()) {
+                    Text(str(StrKeys.other_56), style = CalTheme.type.label, color = colors.textSecondary)
+                    Spacer(Modifier.height(Dims.s))
+                    // Dot-only swatches: six colours visible at once, no scrolling. The dot
+                    // is the preset's own accent for the mode on screen, so a colour that
+                    // reads badly in dark shows as it is.
+                    com.temzit.calender.components.AccentSwatches(
+                        selected = state.accentKey,
+                        dark = colors.isDark,
+                        onSelect = { state.accentKey = it },
+                    )
+                    Spacer(Modifier.height(Dims.s))
+                    Text(
+                        com.temzit.calender.theme.Accents.fromKey(state.accentKey).label,
+                        style = CalTheme.type.bodySmall,
+                        color = colors.textPrimary,
+                    )
+                    Spacer(Modifier.height(Dims.xs))
+                    Text(
+                        str(StrKeys.other_55),
+                        style = CalTheme.type.caption,
+                        color = colors.textSecondary,
+                    )
+                }
+            }
                     }
                 }
             }
             item {
                 CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Column(Modifier.padding(Dims.l)) {
-                        Text(str(StrKeys.other_56), style = CalTheme.type.label, color = colors.textSecondary)
+                        Text(str(StrKeys.other_89), style = CalTheme.type.label, color = colors.textSecondary)
                         Spacer(Modifier.height(Dims.s))
-                        // Dot-only swatches: six colours visible at once, no scrolling. The dot
-                        // is the preset's own accent for the mode on screen, so a colour that
-                        // reads badly in dark shows as it is.
-                        com.temzit.calender.components.AccentSwatches(
-                            selected = state.accentKey,
-                            dark = colors.isDark,
-                            onSelect = { state.accentKey = it },
-                        )
-                        Spacer(Modifier.height(Dims.s))
-                        Text(
-                            com.temzit.calender.theme.Accents.fromKey(state.accentKey).label,
-                            style = CalTheme.type.bodySmall,
-                            color = colors.textPrimary,
-                        )
-                        Spacer(Modifier.height(Dims.xs))
-                        Text(
-                            str(StrKeys.other_55),
-                            style = CalTheme.type.caption,
-                            color = colors.textSecondary,
-                        )
-                    }
+            Column(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth()) {
+                    Text(str(StrKeys.other_54), style = CalTheme.type.label, color = colors.textSecondary)
+                    Spacer(Modifier.height(Dims.s))
+                    CalSegmented(
+                        options = weekStarts.map { ArabicFormat.weekdayName(it) },
+                        selectedIndex = weekStarts.indexOf(state.weekStart).coerceAtLeast(0),
+                        onSelect = { state.weekStart = weekStarts[it] },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
             }
-            item {
-                CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
-                    Column(Modifier.padding(Dims.l)) {
-                        Text(str(StrKeys.other_54), style = CalTheme.type.label, color = colors.textSecondary)
-                        Spacer(Modifier.height(Dims.s))
-                        CalSegmented(
-                            options = weekStarts.map { ArabicFormat.weekdayName(it) },
-                            selectedIndex = weekStarts.indexOf(state.weekStart).coerceAtLeast(0),
-                            onSelect = { state.weekStart = weekStarts[it] },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+                        CalDivider()
+            Column(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth()) {
+                    Text(str(StrKeys.other_42), style = CalTheme.type.label, color = colors.textSecondary)
+                    Spacer(Modifier.height(Dims.s))
+                    CalSegmented(
+                        options = listOf(str(StrKeys.other_41), str(StrKeys.other_40)),
+                        selectedIndex = if (state.showWeekNumbers) 0 else 1,
+                        onSelect = { state.showWeekNumbers = it == 0 },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(Dims.xs))
+                    Text(
+                        str(StrKeys.other_39),
+                        style = CalTheme.type.caption,
+                        color = colors.textSecondary,
+                    )
+                }
+            }
+                        CalDivider()
+            Column(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth()) {
+                    Text(str(StrKeys.other_47), style = CalTheme.type.label, color = colors.textSecondary)
+                    Spacer(Modifier.height(Dims.s))
+                    CalSegmented(
+                        options = listOf(str(StrKeys.other_46), str(StrKeys.other_45)),
+                        selectedIndex = if (state.use24Hour) 0 else 1,
+                        onSelect = { state.use24Hour = it == 0 },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+                        CalDivider()
+            val durations = listOf(30, 45, 60, 90)
+            Column(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth()) {
+                    Text(str(StrKeys.other_44), style = CalTheme.type.label, color = colors.textSecondary)
+                    Spacer(Modifier.height(Dims.s))
+                    CalSegmented(
+                        options = durations.map { ArabicFormat.minutesCount(it) },
+                        selectedIndex = durations.indexOf(state.defaultDuration).coerceAtLeast(0),
+                        onSelect = { state.defaultDuration = durations[it] },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
                     }
                 }
             }
@@ -339,283 +282,400 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     Column(Modifier.padding(Dims.l)) {
                         Text(str(StrKeys.other_53), style = CalTheme.type.label, color = colors.textSecondary)
                         Spacer(Modifier.height(Dims.s))
-                        CalSegmented(
-                            options = listOf(str(StrKeys.other_52), str(StrKeys.other_51)),
-                            selectedIndex = if (state.showHijri) 0 else 1,
-                            onSelect = { state.showHijri = it == 0 },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        Spacer(Modifier.height(Dims.s))
-                        // The method and the adjustment live on their own screen, with a preview:
-                        // a conversion choice is abstract until it is a date she recognises.
-                        CalButton(
-                            text = str(StrKeys.other_50),
-                            onClick = { state.route = com.temzit.calender.model.Route.Hijri },
-                            style = CalButtonStyle.Secondary,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
+            Column(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth()) {
+                    Text(str(StrKeys.other_53), style = CalTheme.type.label, color = colors.textSecondary)
+                    Spacer(Modifier.height(Dims.s))
+                    CalSegmented(
+                        options = listOf(str(StrKeys.other_52), str(StrKeys.other_51)),
+                        selectedIndex = if (state.showHijri) 0 else 1,
+                        onSelect = { state.showHijri = it == 0 },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(Dims.s))
+                    // The method and the adjustment live on their own screen, with a preview:
+                    // a conversion choice is abstract until it is a date she recognises.
+                    CalButton(
+                        text = str(StrKeys.other_50),
+                        onClick = { state.route = com.temzit.calender.model.Route.Hijri },
+                        style = CalButtonStyle.Secondary,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
             }
-            item {
-                val offsets = listOf(-2, -1, 0, 1, 2)
-                CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
-                    Column(Modifier.padding(Dims.l)) {
-                        Text(str(StrKeys.other_49), style = CalTheme.type.label, color = colors.textSecondary)
-                        Spacer(Modifier.height(Dims.s))
-                        CalSegmented(
-                            options = offsets.map {
-                                val label = when {
-                                    it == 0 -> ArabicFormat.n(0)
-                                    it > 0 -> "+" + ArabicFormat.n(it)
-                                    else -> "−" + ArabicFormat.n(-it)
-                                }
-                                // A sign in front of an Arabic-Indic number is a neutral character
-                                // and would land on the wrong side in an RTL run: isolate the label.
-                                "\u202A" + label + "\u202C"
-                            },
-                            selectedIndex = offsets.indexOf(state.hijriOffset).coerceAtLeast(0),
-                            onSelect = { state.hijriOffset = offsets[it] },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        Spacer(Modifier.height(Dims.xs))
-                        Text(
-                            str(StrKeys.other_48),
-                            style = CalTheme.type.caption,
-                            color = colors.textSecondary,
-                        )
-                    }
+                        CalDivider()
+            val offsets = listOf(-2, -1, 0, 1, 2)
+            Column(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth()) {
+                    Text(str(StrKeys.other_49), style = CalTheme.type.label, color = colors.textSecondary)
+                    Spacer(Modifier.height(Dims.s))
+                    CalSegmented(
+                        options = offsets.map {
+                            val label = when {
+                                it == 0 -> ArabicFormat.n(0)
+                                it > 0 -> "+" + ArabicFormat.n(it)
+                                else -> "−" + ArabicFormat.n(-it)
+                            }
+                            // A sign in front of an Arabic-Indic number is a neutral character
+                            // and would land on the wrong side in an RTL run: isolate the label.
+                            "\u202A" + label + "\u202C"
+                        },
+                        selectedIndex = offsets.indexOf(state.hijriOffset).coerceAtLeast(0),
+                        onSelect = { state.hijriOffset = offsets[it] },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(Dims.xs))
+                    Text(
+                        str(StrKeys.other_48),
+                        style = CalTheme.type.caption,
+                        color = colors.textSecondary,
+                    )
                 }
             }
-            item {
-                CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
-                    Column(Modifier.padding(Dims.l)) {
-                        Text(str(StrKeys.other_47), style = CalTheme.type.label, color = colors.textSecondary)
-                        Spacer(Modifier.height(Dims.s))
-                        CalSegmented(
-                            options = listOf(str(StrKeys.other_46), str(StrKeys.other_45)),
-                            selectedIndex = if (state.use24Hour) 0 else 1,
-                            onSelect = { state.use24Hour = it == 0 },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                }
-            }
-            item {
-                val durations = listOf(30, 45, 60, 90)
-                CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
-                    Column(Modifier.padding(Dims.l)) {
-                        Text(str(StrKeys.other_44), style = CalTheme.type.label, color = colors.textSecondary)
-                        Spacer(Modifier.height(Dims.s))
-                        CalSegmented(
-                            options = durations.map { ArabicFormat.minutesCount(it) },
-                            selectedIndex = durations.indexOf(state.defaultDuration).coerceAtLeast(0),
-                            onSelect = { state.defaultDuration = durations[it] },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                }
-            }
-            item {
-                val reminders = listOf(-1, 10, 30, 60, 1440)
-                val labels = reminders.map { ArabicFormat.reminderLabel(it) }
-                CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
-                    Column(Modifier.padding(Dims.l)) {
-                        Text(str(StrKeys.other_43), style = CalTheme.type.label, color = colors.textSecondary)
-                        Spacer(Modifier.height(Dims.s))
-                        CalSegmented(
-                            options = labels,
-                            selectedIndex = reminders.indexOf(state.defaultReminder).let { if (it < 0) 0 else it },
-                            onSelect = { state.defaultReminder = reminders[it] },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
                     }
                 }
             }
             item {
                 CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Column(Modifier.padding(Dims.l)) {
-                        Text(str(StrKeys.other_42), style = CalTheme.type.label, color = colors.textSecondary)
+                        Text(str(StrKeys.other_90), style = CalTheme.type.label, color = colors.textSecondary)
                         Spacer(Modifier.height(Dims.s))
-                        CalSegmented(
-                            options = listOf(str(StrKeys.other_41), str(StrKeys.other_40)),
-                            selectedIndex = if (state.showWeekNumbers) 0 else 1,
-                            onSelect = { state.showWeekNumbers = it == 0 },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        Spacer(Modifier.height(Dims.xs))
-                        Text(
-                            str(StrKeys.other_39),
-                            style = CalTheme.type.caption,
-                            color = colors.textSecondary,
-                        )
-                    }
+            val reminders = listOf(-1, 10, 30, 60, 1440)
+            val labels = reminders.map { ArabicFormat.reminderLabel(it) }
+            Column(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth()) {
+                    Text(str(StrKeys.other_43), style = CalTheme.type.label, color = colors.textSecondary)
+                    Spacer(Modifier.height(Dims.s))
+                    CalSegmented(
+                        options = labels,
+                        selectedIndex = reminders.indexOf(state.defaultReminder).let { if (it < 0) 0 else it },
+                        onSelect = { state.defaultReminder = reminders[it] },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
             }
-            item {
-                CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
-                    Column(Modifier.padding(Dims.l)) {
-                        Text(str(StrKeys.other_38), style = CalTheme.type.label, color = colors.textSecondary)
-                        Spacer(Modifier.height(Dims.s))
-                        SettingRow(str(StrKeys.other_30), BuildInfo.VERSION)
-                        SettingRow(str(StrKeys.other_37), str(StrKeys.other_36))
-                        SettingRow(str(StrKeys.other_35), str(StrKeys.other_34))
-                    }
-                }
-            }
-            item {
-                val bridge = LocalBackup.current
-                if (bridge != null) {
-                    CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
-                        Column(Modifier.padding(Dims.l)) {
-                            Text(str(StrKeys.other_33), style = CalTheme.type.label, color = colors.textSecondary)
-                            Spacer(Modifier.height(Dims.xs))
-                            Text(
-                                str(StrKeys.other_32),
-                                style = CalTheme.type.caption,
-                                color = colors.textSecondary,
-                            )
-                            Spacer(Modifier.height(Dims.s))
-                            CalButton(
-                                text = str(StrKeys.other_31),
+                        CalDivider()
+            Column(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth()) {
+                    Text(str(StrKeys.other_20), style = CalTheme.type.label, color = colors.textSecondary)
+                    Spacer(Modifier.height(Dims.s))
+                    CalChipRow {
+                        AlertSound.entries.forEach { tone ->
+                            CalChip(
+                                text = tone.label,
+                                selected = state.alertSound == tone,
                                 onClick = {
-                                    bridge.exportText(
-                                        "taqwim-${state.today}.ics",
-                                        com.temzit.calender.data.Ics.encode(
-                                            state.events,
-                                            str(StrKeys.other_30),
-                                            exceptions = state.exceptions,
-                                            calendars = state.calendars,
-                                        ),
-                                    )
+                                    // Selects it, moves the reminders to its channel, and
+                                    // plays it once so she hears the choice before leaving.
+                                    ToneSelection.tap(state, tone, alarmsBridge, tonePreview)
                                 },
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                            Spacer(Modifier.height(Dims.s))
-
-                            CalButton(
-                                text = str(StrKeys.other_29),
-                                onClick = {
-                                    bridge.chooseText { text ->
-                                        // A file she picked: read it, then ask which calendar it
-                                        // goes into before anything is written.
-                                        if (text != null) state.beginIcsImport(text)
-                                    }
-                                },
-                                modifier = Modifier.fillMaxWidth(),
                             )
                         }
                     }
+                    Spacer(Modifier.height(Dims.s))
+                    Text(
+                        str(StrKeys.other_19),
+                        style = CalTheme.type.caption,
+                        color = colors.textSecondary,
+                    )
+                }
+            }
+                        CalDivider()
+            Column(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth()) {
+                    Text(str(StrKeys.other_18), style = CalTheme.type.label, color = colors.textSecondary)
+                    Spacer(Modifier.height(Dims.s))
+                    // The same on/off control every other setting on this screen uses, rather
+                    // than a platform switch that would be the only one of its kind here.
+                    CalSegmented(
+                        options = listOf(str(StrKeys.other_17), str(StrKeys.other_16)),
+                        selectedIndex = if (state.repeatAlerts) 0 else 1,
+                        onSelect = { index ->
+                            state.repeatAlerts = index == 0
+                            // Off also cancels a chain that is already running.
+                            alarmsBridge?.applyRepeat()
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(Dims.s))
+                    Text(
+                        if (state.repeatAlerts) AlertChain.onSummary() else AlertChain.offSummary(),
+                        style = CalTheme.type.bodySmall,
+                        color = colors.textPrimary,
+                    )
+                    Spacer(Modifier.height(Dims.xs))
+                    Text(
+                        if (state.repeatAlerts) AlertChain.body() else AlertChain.offBody(),
+                        style = CalTheme.type.caption,
+                        color = colors.textSecondary,
+                    )
+                }
+            }
+                    }
                 }
             }
             item {
-                // Backup is a file the owner picks the place for, so it can leave the phone.
-                // Import replaces everything, so the card says so before the picker opens and the
-                // restore is confirmed with counts afterwards.
-                val backup = LocalBackup.current
                 CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Column(Modifier.padding(Dims.l)) {
-                        Text(str(StrKeys.other_26), style = CalTheme.type.label, color = colors.textSecondary)
+                        Text(str(StrKeys.other_13), style = CalTheme.type.label, color = colors.textSecondary)
                         Spacer(Modifier.height(Dims.s))
-                        Text(
-                            str(StrKeys.other_25),
-                            style = CalTheme.type.bodySmall,
-                            color = colors.textSecondary,
+            Column(Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { state.route = Route.Calendars }
+                        .padding(horizontal = Dims.l, vertical = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    CalIconView(CalIcon.Calendar, contentDescription = null, tint = colors.textSecondary, size = 18.dp)
+                    Spacer(Modifier.width(Dims.m))
+                    Text(str(StrKeys.other_14), style = CalTheme.type.titleM, color = colors.textPrimary)
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        text = ArabicFormat.calendarsCount(state.calendars.size),
+                        style = CalTheme.type.caption,
+                        color = colors.textSecondary,
+                    )
+                    Spacer(Modifier.width(Dims.s))
+                    CalIconView(CalIcon.Forward, contentDescription = null, tint = colors.textSecondary, size = 16.dp)
+                }
+            }
+                        CalDivider()
+            Column(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth()) {
+                    Text(str(StrKeys.other_13), style = CalTheme.type.label, color = colors.textSecondary, modifier = Modifier.padding(vertical = Dims.s))
+                    state.calendars.forEach { calendar ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { state.toggleCalendar(calendar.id) }
+                                .padding(vertical = Dims.m),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(Modifier.size(10.dp).background(Color(calendar.colorArgb), CircleShape))
+                            Spacer(Modifier.width(Dims.m))
+                            Text(calendar.name, style = CalTheme.type.titleM, color = colors.textPrimary)
+                            Spacer(Modifier.weight(1f))
+                            if (calendar.id !in state.hiddenCalendars) {
+                                CalIconView(CalIcon.Check, contentDescription = str(StrKeys.other_12), tint = colors.accent, size = 18.dp)
+                            }
+                        }
+                        if (calendar != state.calendars.last()) CalDivider()
+                    }
+                }
+            }
+                    }
+                }
+            }
+            item {
+                CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
+                    Column(Modifier.padding(Dims.l)) {
+                        Text(str(StrKeys.other_91), style = CalTheme.type.label, color = colors.textSecondary)
+                        Spacer(Modifier.height(Dims.s))
+            Column(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth()) {
+                    Text(str(StrKeys.other_72), style = CalTheme.type.label, color = colors.textSecondary)
+                    Spacer(Modifier.height(Dims.s))
+                    CalSegmented(
+                        options = listOf(str(StrKeys.other_71), str(StrKeys.other_70)),
+                        selectedIndex = if (state.storeKind == "android") 1 else 0,
+                        onSelect = { state.storeKind = if (it == 1) "android" else "local" },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    if (state.storeKind == "android" &&
+                        (state.storeDiagnostics?.readGranted == false || state.storeDiagnostics?.writeGranted == false)
+                    ) {
+                        Spacer(Modifier.height(Dims.xs))
+                        CalButton(
+                            text = str(StrKeys.other_69),
+                            onClick = { onRequestCalendarPermission?.invoke() },
+                            modifier = Modifier.fillMaxWidth(),
                         )
+                    }
+                    if (state.storeKind == "android" && state.storeDiagnostics?.writeGranted == false) {
                         Spacer(Modifier.height(Dims.xs))
                         Text(
-                            str(StrKeys.other_24),
+                            str(StrKeys.other_68),
                             style = CalTheme.type.caption,
                             color = colors.accent,
                         )
-                        Spacer(Modifier.height(Dims.m))
-                        Row(horizontalArrangement = Arrangement.spacedBy(Dims.s)) {
-                            // Export is the safe action, so it is the primary one.
-                            CalButton(
-                                text = str(StrKeys.other_23),
-                                onClick = { backup?.export() },
-                                enabled = backup != null,
-                                modifier = Modifier.weight(1f),
-                            )
-                            CalButton(
-                                text = str(StrKeys.other_22),
-                                onClick = { backup?.chooseImport { picked -> state.pendingRestore = picked } },
-                                style = CalButtonStyle.Secondary,
-                                enabled = backup != null,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                        if (backup == null) {
-                            Spacer(Modifier.height(Dims.xs))
-                            Text(
-                                str(StrKeys.other_21),
-                                style = CalTheme.type.caption,
-                                color = colors.textSecondary,
-                            )
-                        }
+                    }
+                    Spacer(Modifier.height(Dims.xs))
+                    Text(
+                        if (state.storeKind == "android") {
+                            str(StrKeys.other_67)
+                        } else {
+                            str(StrKeys.other_66)
+                        },
+                        style = CalTheme.type.caption,
+                        color = colors.textSecondary,
+                    )
+                }
+            }
+                        CalDivider()
+            // Backup is a file the owner picks the place for, so it can leave the phone.
+            // Import replaces everything, so the card says so before the picker opens and the
+            // restore is confirmed with counts afterwards.
+            val backup = LocalBackup.current
+            Column(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth()) {
+                    Text(str(StrKeys.other_94), style = CalTheme.type.label, color = colors.textSecondary)
+                    Spacer(Modifier.height(Dims.s))
+                    Text(
+                        str(StrKeys.other_25),
+                        style = CalTheme.type.bodySmall,
+                        color = colors.textSecondary,
+                    )
+                    Spacer(Modifier.height(Dims.xs))
+                    Text(
+                        str(StrKeys.other_24),
+                        style = CalTheme.type.caption,
+                        color = colors.accent,
+                    )
+                    Spacer(Modifier.height(Dims.m))
+                    Row(horizontalArrangement = Arrangement.spacedBy(Dims.s)) {
+                        // Export is the safe action, so it is the primary one.
+                        CalButton(
+                            text = str(StrKeys.other_23),
+                            onClick = { backup?.export() },
+                            enabled = backup != null,
+                            modifier = Modifier.weight(1f),
+                        )
+                        CalButton(
+                            text = str(StrKeys.other_22),
+                            onClick = { backup?.chooseImport { picked -> state.pendingRestore = picked } },
+                            style = CalButtonStyle.Secondary,
+                            enabled = backup != null,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    if (backup == null) {
+                        Spacer(Modifier.height(Dims.xs))
+                        Text(
+                            str(StrKeys.other_21),
+                            style = CalTheme.type.caption,
+                            color = colors.textSecondary,
+                        )
                     }
                 }
+            }
 
-            }
-            item {
-                AlertStatusCard(alarms = LocalAlarms.current)
-            }
-            item {
-                CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
-                    Column(Modifier.padding(Dims.l)) {
-                        Text(str(StrKeys.other_20), style = CalTheme.type.label, color = colors.textSecondary)
+                        CalDivider()
+            val bridge = LocalBackup.current
+            if (bridge != null) {
+                Column(Modifier.fillMaxWidth()) {
+                    Column(Modifier.fillMaxWidth()) {
+                        Text(str(StrKeys.other_95), style = CalTheme.type.label, color = colors.textSecondary)
+                        Spacer(Modifier.height(Dims.xs))
+                        Text(
+                            str(StrKeys.other_32),
+                            style = CalTheme.type.caption,
+                            color = colors.textSecondary,
+                        )
                         Spacer(Modifier.height(Dims.s))
-                        CalChipRow {
-                            AlertSound.entries.forEach { tone ->
+                        CalButton(
+                            text = str(StrKeys.other_31),
+                            onClick = {
+                                // Which calendar goes into the file, or all of them: one file, one
+                                // calendar name inside it, so the choice is asked before anything
+                                // is written.
+                                state.beginIcsExport()
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Spacer(Modifier.height(Dims.s))
+
+                        CalButton(
+                            text = str(StrKeys.other_29),
+                            onClick = {
+                                bridge.chooseText { text ->
+                                    // A file she picked: read it, then ask which calendar it
+                                    // goes into before anything is written.
+                                    if (text != null) state.beginIcsImport(text)
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+            }
+                        CalDivider()
+            androidx.compose.runtime.LaunchedEffect(state.storeKind, state.otherStore) {
+                state.refreshOtherCalendars()
+            }
+            val targetCalendars = state.otherCalendars
+            if (targetCalendars.isNotEmpty()) {
+                Column(Modifier.fillMaxWidth()) {
+                    Column(Modifier.fillMaxWidth()) {
+                        Text(str(StrKeys.other_65), style = CalTheme.type.label, color = colors.textSecondary)
+                        Spacer(Modifier.height(Dims.xs))
+                        Text(
+                            str(StrKeys.other_64),
+                            style = CalTheme.type.caption,
+                            color = colors.textSecondary,
+                        )
+                        Spacer(Modifier.height(Dims.s))
+                        var destination by remember(state.storeKind) { mutableStateOf<String?>(null) }
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(Dims.s),
+                            verticalArrangement = Arrangement.spacedBy(Dims.s),
+                        ) {
+                            targetCalendars.forEach { calendar ->
                                 CalChip(
-                                    text = tone.label,
-                                    selected = state.alertSound == tone,
-                                    onClick = {
-                                        // Selects it, moves the reminders to its channel, and
-                                        // plays it once so she hears the choice before leaving.
-                                        ToneSelection.tap(state, tone, alarmsBridge, tonePreview)
-                                    },
+                                    text = calendar.displayName,
+                                    selected = destination == calendar.id,
+                                    onClick = { destination = calendar.id },
+                                    dotColor = Color(calendar.colorArgb),
                                 )
                             }
                         }
                         Spacer(Modifier.height(Dims.s))
-                        Text(
-                            str(StrKeys.other_19),
-                            style = CalTheme.type.caption,
-                            color = colors.textSecondary,
+                        CalButton(
+                            text = str(StrKeys.other_63),
+                            onClick = { state.copyEventsToOther(destination) },
+                            enabled = destination != null,
+                            modifier = Modifier.fillMaxWidth(),
                         )
+                        state.copyNotice?.let { notice ->
+                            Spacer(Modifier.height(Dims.xs))
+                            Text(notice, style = CalTheme.type.caption, color = colors.textSecondary)
+                        }
+                    }
+                }
+            }
+                        CalDivider()
+                val diagnostics = remember(state.storeKind) { state.storeDiagnostics }
+                if (diagnostics != null) {
+                    Column(Modifier.fillMaxWidth()) {
+                        Column(Modifier.fillMaxWidth()) {
+                            Text(str(StrKeys.other_62), style = CalTheme.type.label, color = colors.textSecondary)
+                            Spacer(Modifier.height(Dims.xs))
+                            Text(diagnostics.countsLine(), style = CalTheme.type.caption, color = colors.textSecondary)
+                            diagnostics.filterLines().forEach { line ->
+                                Text(line, style = CalTheme.type.caption, color = colors.textSecondary)
+                            }
+                            Text(diagnostics.permissionLine(), style = CalTheme.type.caption, color = colors.textSecondary)
+                            Text(diagnostics.providerLine(), style = CalTheme.type.caption, color = colors.textSecondary)
+                            Text(diagnostics.instancesLine(), style = CalTheme.type.caption, color = colors.textSecondary)
+                            state.lastWriteReport?.let { report ->
+                                Text(str(StrKeys.other_61, report), style = CalTheme.type.caption, color = colors.textSecondary)
+                            }
+                            Spacer(Modifier.height(Dims.xs))
+                            diagnostics.rowLines().forEach { line ->
+                                Text(line, style = CalTheme.type.caption, color = colors.textSecondary)
+                            }
+                        }
+                    }
+                }
                     }
                 }
             }
             item {
                 CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Column(Modifier.padding(Dims.l)) {
-                        Text(str(StrKeys.other_18), style = CalTheme.type.label, color = colors.textSecondary)
+                        Text(str(StrKeys.other_92), style = CalTheme.type.label, color = colors.textSecondary)
                         Spacer(Modifier.height(Dims.s))
-                        // The same on/off control every other setting on this screen uses, rather
-                        // than a platform switch that would be the only one of its kind here.
-                        CalSegmented(
-                            options = listOf(str(StrKeys.other_17), str(StrKeys.other_16)),
-                            selectedIndex = if (state.repeatAlerts) 0 else 1,
-                            onSelect = { index ->
-                                state.repeatAlerts = index == 0
-                                // Off also cancels a chain that is already running.
-                                alarmsBridge?.applyRepeat()
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        Spacer(Modifier.height(Dims.s))
-                        Text(
-                            if (state.repeatAlerts) AlertChain.onSummary() else AlertChain.offSummary(),
-                            style = CalTheme.type.bodySmall,
-                            color = colors.textPrimary,
-                        )
-                        Spacer(Modifier.height(Dims.xs))
-                        Text(
-                            if (state.repeatAlerts) AlertChain.body() else AlertChain.offBody(),
-                            style = CalTheme.type.caption,
-                            color = colors.textSecondary,
-                        )
+            AlertStatusCard(alarms = LocalAlarms.current)
                     }
                 }
             }
@@ -624,97 +684,71 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     Column(Modifier.padding(Dims.l)) {
                         Text(str(StrKeys.other_15), style = CalTheme.type.label, color = colors.textSecondary)
                         Spacer(Modifier.height(Dims.s))
-                        com.temzit.calender.data.Privacy.statements.forEach { line ->
-                            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
-                                Text(
-                                    "•",
-                                    style = CalTheme.type.bodySmall,
-                                    color = colors.textSecondary,
-                                    modifier = Modifier.padding(end = Dims.s),
-                                )
-                                Text(line, style = CalTheme.type.bodySmall, color = colors.textPrimary)
-                            }
-                        }
-                        Spacer(Modifier.height(Dims.m))
-                        // Destructive, so it is drawn as one: the accent, a trash, and words that
-                        // say exactly what it removes before it removes anything.
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(Dims.cardRadius))
-                                .clickable { state.privacyConfirm = true }
-                                .padding(horizontal = Dims.m, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            CalIconView(CalIcon.Trash, contentDescription = null, tint = colors.accent, size = 18.dp)
-                            Spacer(Modifier.width(Dims.m))
+            Column(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth()) {
+                    Text(str(StrKeys.other_15), style = CalTheme.type.label, color = colors.textSecondary)
+                    Spacer(Modifier.height(Dims.s))
+                    com.temzit.calender.data.Privacy.statements.forEach { line ->
+                        Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
                             Text(
-                                com.temzit.calender.data.Privacy.DELETE_ACTION,
-                                style = CalTheme.type.titleM,
-                                color = colors.accent,
+                                "•",
+                                style = CalTheme.type.bodySmall,
+                                color = colors.textSecondary,
+                                modifier = Modifier.padding(end = Dims.s),
                             )
+                            Text(line, style = CalTheme.type.bodySmall, color = colors.textPrimary)
                         }
                     }
-                }
-            }
-            item {
-                CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
+                    Spacer(Modifier.height(Dims.m))
+                    // Destructive, so it is drawn as one: the accent, a trash, and words that
+                    // say exactly what it removes before it removes anything.
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { state.route = Route.Calendars }
-                            .padding(horizontal = Dims.l, vertical = 16.dp),
+                            .clip(RoundedCornerShape(Dims.cardRadius))
+                            .clickable { state.privacyConfirm = true }
+                            .padding(horizontal = Dims.m, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        CalIconView(CalIcon.Calendar, contentDescription = null, tint = colors.textSecondary, size = 18.dp)
+                        CalIconView(CalIcon.Trash, contentDescription = null, tint = colors.accent, size = 18.dp)
                         Spacer(Modifier.width(Dims.m))
-                        Text(str(StrKeys.other_14), style = CalTheme.type.titleM, color = colors.textPrimary)
-                        Spacer(Modifier.weight(1f))
                         Text(
-                            text = ArabicFormat.calendarsCount(state.calendars.size),
-                            style = CalTheme.type.caption,
-                            color = colors.textSecondary,
+                            com.temzit.calender.data.Privacy.DELETE_ACTION,
+                            style = CalTheme.type.titleM,
+                            color = colors.accent,
                         )
-                        Spacer(Modifier.width(Dims.s))
-                        CalIconView(CalIcon.Forward, contentDescription = null, tint = colors.textSecondary, size = 16.dp)
+                    }
+                }
+            }
                     }
                 }
             }
             item {
                 CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
-                    Column(Modifier.padding(horizontal = Dims.l, vertical = Dims.s)) {
-                        Text(str(StrKeys.other_13), style = CalTheme.type.label, color = colors.textSecondary, modifier = Modifier.padding(vertical = Dims.s))
-                        state.calendars.forEach { calendar ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { state.toggleCalendar(calendar.id) }
-                                    .padding(vertical = Dims.m),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Box(Modifier.size(10.dp).background(Color(calendar.colorArgb), CircleShape))
-                                Spacer(Modifier.width(Dims.m))
-                                Text(calendar.name, style = CalTheme.type.titleM, color = colors.textPrimary)
-                                Spacer(Modifier.weight(1f))
-                                if (calendar.id !in state.hiddenCalendars) {
-                                    CalIconView(CalIcon.Check, contentDescription = str(StrKeys.other_12), tint = colors.accent, size = 18.dp)
-                                }
-                            }
-                            if (calendar != state.calendars.last()) CalDivider()
-                        }
-                    }
+                    Column(Modifier.padding(Dims.l)) {
+                        Text(str(StrKeys.other_93), style = CalTheme.type.label, color = colors.textSecondary)
+                        Spacer(Modifier.height(Dims.s))
+            Column(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth()) {
+                    Text(str(StrKeys.other_38), style = CalTheme.type.label, color = colors.textSecondary)
+                    Spacer(Modifier.height(Dims.s))
+                    SettingRow(str(StrKeys.other_30), BuildInfo.VERSION)
+                    SettingRow(str(StrKeys.other_37), str(StrKeys.other_36))
+                    SettingRow(str(StrKeys.other_35), str(StrKeys.other_34))
                 }
             }
-            item {
-                CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
-                    Column(Modifier.padding(horizontal = Dims.l, vertical = Dims.s)) {
-                        SettingRow(str(StrKeys.other_11), EventTimeRules.zoneLabel(state.deviceZone, java.time.Instant.now()))
                         CalDivider()
-                        SettingRow(str(StrKeys.other_10), str(StrKeys.other_09))
-                        CalDivider()
-                        SettingRow(str(StrKeys.other_08), str(StrKeys.other_07))
-                        CalDivider()
-                        SettingRow(str(StrKeys.other_06), com.temzit.calender.BuildInfo.VERSION)
+            Column(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth()) {
+                    SettingRow(str(StrKeys.other_11), EventTimeRules.zoneLabel(state.deviceZone, java.time.Instant.now()))
+                    CalDivider()
+                    SettingRow(str(StrKeys.other_10), str(StrKeys.other_09))
+                    CalDivider()
+                    SettingRow(str(StrKeys.other_08), str(StrKeys.other_07))
+                    CalDivider()
+                    SettingRow(str(StrKeys.other_06), com.temzit.calender.BuildInfo.VERSION)
+                }
+            }
                     }
                 }
             }
@@ -746,6 +780,36 @@ fun SettingsSheets(
             },
             onDismiss = { state.privacyConfirm = false },
             destructiveIndex = 0,
+            bottomInset = bottomInset,
+        )
+    }
+    if (state.icsExportChooser) {
+        // Which calendar goes into the file, or all of them. One file carries one calendar name,
+        // so the file name and the name inside it follow the choice, and the events are only the
+        // chosen calendar's.
+        CalActionSheet(
+            title = str(StrKeys.other_99),
+            subtitle = str(StrKeys.other_97),
+            actions = state.calendars.map { calendar ->
+                Pair<String, CalIcon?>(str(StrKeys.other_98, calendar.displayName), null)
+            } + Pair<String, CalIcon?>(str(StrKeys.other_96), null),
+            onAction = { index ->
+                val calendar = state.calendars.getOrNull(index)
+                state.cancelIcsExport()
+                val events = state.eventsForExport(calendar?.id)
+                val calendarName = state.exportCalendarName(calendar?.id)
+                val safeName = calendarName.replace(Regex("[^\\p{L}\\p{N}]+"), "-").trim('-')
+                backup?.exportText(
+                    "taqwim-${state.today}-$safeName.ics",
+                    com.temzit.calender.data.Ics.encode(
+                        events,
+                        calendarName,
+                        exceptions = state.exceptions,
+                        calendars = state.calendars,
+                    ),
+                )
+            },
+            onDismiss = { state.cancelIcsExport() },
             bottomInset = bottomInset,
         )
     }
