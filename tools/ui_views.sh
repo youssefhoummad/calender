@@ -105,11 +105,13 @@ adb push "$FIXTURE" "/sdcard/Download/holidays.ics" || fail "copy the fixture to
 DOC="content://com.android.externalstorage.documents/document/primary%3ADownload%2Fholidays.ics"
 adb shell am force-stop "$PKG"
 echo "document uri: $DOC" | tee "$OUT/6-intent.txt"
-adb shell am start --grant-read-uri-permission -a android.intent.action.VIEW \
+adb shell am start -W --grant-read-uri-permission -a android.intent.action.VIEW \
   -d "$DOC" -t text/calendar -n "$ACT" | tee -a "$OUT/6-intent.txt"
 sleep 6
 shot 5-import-sheet
-# The log is kept beside the pictures: if the sheet is missing, it says why.
+# The log is kept beside the pictures: if the sheet is missing, it says why - the crash buffer and
+# the activity manager first, then the tail.
+adb logcat -d -s AndroidRuntime:E ActivityManager:I | tail -60 > "$OUT/6-crash.txt" 2>/dev/null || true
 adb logcat -d -t 400 > "$OUT/6-logcat.txt" 2>/dev/null || true
 
 echo "done: $(ls "$OUT" | tr '\n' ' ')"
