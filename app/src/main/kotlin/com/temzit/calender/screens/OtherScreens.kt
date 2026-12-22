@@ -170,8 +170,6 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                         Spacer(Modifier.height(Dims.s))
             Column(Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth()) {
-                    Text(str(StrKeys.other_60), style = CalTheme.type.label, color = colors.textSecondary)
-                    Spacer(Modifier.height(Dims.s))
                     val modes = listOf("light", "dark", "auto")
                     CalSegmented(
                         options = listOf(str(StrKeys.other_59), str(StrKeys.other_58), str(StrKeys.other_57)),
@@ -292,8 +290,6 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                         Spacer(Modifier.height(Dims.s))
             Column(Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth()) {
-                    Text(str(StrKeys.other_53), style = CalTheme.type.label, color = colors.textSecondary)
-                    Spacer(Modifier.height(Dims.s))
                     CalSegmented(
                         options = listOf(str(StrKeys.other_52), str(StrKeys.other_51)),
                         selectedIndex = if (state.showHijri) 0 else 1,
