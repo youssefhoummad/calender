@@ -103,6 +103,9 @@ sleep 1
 adb shell input swipe 360 1200 360 300 300
 sleep 1
 shot 8-settings-store
+adb shell input swipe 360 1200 360 300 300
+sleep 1
+shot 8b-settings-backup
 
 # The import: the same file the app's own checks use, handed over the way a file manager hands one
 # over - a VIEW intent with a calendar type. It goes into the app's own external files directory,
