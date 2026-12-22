@@ -105,7 +105,24 @@ sleep 1
 shot 8-settings-store
 adb shell input swipe 360 1200 360 300 300
 sleep 1
+adb shell input swipe 360 1200 360 300 300
+sleep 1
 shot 8b-settings-backup
+# The row's own words, read off the screen: the backup row and the .ics row are separate, and
+# no line about a picker being unavailable is anywhere on the page. The tree is the check; the
+# picture is only how the page happens to be framed when it is taken.
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+adb pull /sdcard/ui.xml /tmp/ui-store.xml >/dev/null 2>&1
+python3 - <<'PYX' | tee "$OUT/8-rows.txt"
+import re
+xml = open('/tmp/ui-store.xml', encoding='utf-8').read()
+texts = [t for t in re.findall(r'(?:text|content-desc)="([^"]+)"', xml)]
+for want in ['النسخة الاحتياطية (JSON)', 'تصدير', 'استيراد', 'استيراد وتصدير ICS']:
+    print(('FOUND   ' if want in texts else 'MISSING ') + want)
+print('CAPTION ' + ('PRESENT' if any('غير متاح' in t for t in texts) else 'ABSENT'))
+PYX
+for _ in 1 2 3; do adb shell input swipe 360 1200 360 300 300; sleep 1; done
+shot 8c-settings-end
 
 # The import: the same file the app's own checks use, handed over the way a file manager hands one
 # over - a VIEW intent with a calendar type. It goes into the app's own external files directory,
