@@ -83,14 +83,14 @@ tap_label "يوم";   shot 3-day
 tap_label "قائمة"; shot 4-list
 
 # The import: the same file the app's own checks use, handed over the way a file manager hands one
-# over - a VIEW intent with a calendar type. It lands in the app's own files dir, which the app can
-# read without any storage permission.
-adb push desktop/src/main/resources/fixtures/all-day-arabic-2027.ics /data/local/tmp/holidays.ics >/dev/null \
-  || fail "push fixture"
-adb shell "run-as $PKG sh -c 'mkdir -p files && cat > files/holidays.ics'" < desktop/src/main/resources/fixtures/all-day-arabic-2027.ics \
-  || fail "copy fixture into the app"
+# over - a VIEW intent with a calendar type. It goes into the app's own external files directory,
+# which the app can read without any storage permission. (run-as is not available: the build under
+# test is a release build, not a debuggable one.)
+FIXTURE=desktop/src/main/resources/fixtures/all-day-arabic-2027.ics
+adb shell "mkdir -p /sdcard/Android/data/$PKG/files" || fail "make the app's files dir"
+adb push "$FIXTURE" "/sdcard/Android/data/$PKG/files/holidays.ics" || fail "copy the fixture into the app"
 adb shell am start -a android.intent.action.VIEW \
-  -d "file:///data/user/0/$PKG/files/holidays.ics" -t text/calendar -n "$ACT" >/dev/null \
+  -d "file:///sdcard/Android/data/$PKG/files/holidays.ics" -t text/calendar -n "$ACT" >/dev/null \
   || fail "VIEW intent"
 sleep 5
 shot 5-import-sheet
