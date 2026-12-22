@@ -274,6 +274,14 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     )
                 }
             }
+                        CalDivider()
+            Column(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth()) {
+                    // The zone the events are read and written in. It is the phone's, reported here
+                    // with the other time settings rather than buried in the about card.
+                    SettingRow(str(StrKeys.other_11), EventTimeRules.zoneLabel(state.deviceZone, java.time.Instant.now()))
+                }
+            }
                     }
                 }
             }
@@ -740,8 +748,6 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                         CalDivider()
             Column(Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth()) {
-                    SettingRow(str(StrKeys.other_11), EventTimeRules.zoneLabel(state.deviceZone, java.time.Instant.now()))
-                    CalDivider()
                     SettingRow(str(StrKeys.other_10), str(StrKeys.other_09))
                     CalDivider()
                     SettingRow(str(StrKeys.other_08), str(StrKeys.other_07))
