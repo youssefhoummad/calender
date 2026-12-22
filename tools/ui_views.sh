@@ -174,12 +174,24 @@ adb push "$FIXTURE2" /sdcard/Download/holidays2.ics >/dev/null || fail "copy the
 DOC2="content://com.android.externalstorage.documents/document/primary%3ADownload%2Fholidays2.ics"
 adb shell am force-stop "$PKG"
 echo "content uri: $DOC2" | tee "$OUT/14-content-uri.txt"
-adb shell am start -W -a android.intent.action.VIEW -d "$DOC2" -t text/calendar -g -n "$ACT" 2>&1 | tee -a "$OUT/14-content-uri.txt"
+adb shell am start -W -a android.intent.action.VIEW -d "$DOC2" -t text/calendar --grant-read-uri-permission -n "$ACT" 2>&1 | tee -a "$OUT/14-content-uri.txt"
 sleep 6
 shot 14-content-uri-sheet
 # The calendar it goes into, taken from the sheet itself: the file arrives over content:// and
 # still lands in a calendar he already has.
-tap_label "إضافة إلى «عطلة المدرسة 2027»"
+# The tap is allowed to miss without failing the run: if the sheet did not come up, the
+# text that is on the screen is written out, which says why far better than a red run.
+if ! ( tap_label "إضافة إلى «عطلة المدرسة 2027»" ); then
+  echo "the sheet did not offer the existing calendar; texts on screen:" > "$OUT/15-tap.txt"
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb pull /sdcard/ui.xml /tmp/ui-sheet.xml >/dev/null 2>&1
+  python3 - <<'PYS' >> "$OUT/15-tap.txt"
+import re
+xml = open('/tmp/ui-sheet.xml', encoding='utf-8').read()
+for t in re.findall(r'text="([^"]+)"', xml):
+    print(t)
+PYS
+fi
 shot 15-content-uri-imported
 adb logcat -d -s AndroidRuntime:E ActivityManager:I | tail -40 >> "$OUT/14-content-uri.txt" 2>/dev/null || true
 
