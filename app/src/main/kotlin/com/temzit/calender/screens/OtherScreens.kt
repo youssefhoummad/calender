@@ -163,11 +163,15 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
     Column(Modifier.fillMaxSize()) {
         CalTopBar(title = str(StrKeys.other_73))
         LazyColumn(contentPadding = PaddingValues(bottom = Dims.xxl)) {
-            item {
-                CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
-                    Column(Modifier.padding(Dims.l)) {
-                        Text(str(StrKeys.other_60), style = CalTheme.type.label, color = colors.textSecondary)
-                        Spacer(Modifier.height(Dims.s))
+                Column(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
+                    Text(
+                        str(StrKeys.other_60),
+                        style = CalTheme.type.titleM,
+                        color = colors.textPrimary,
+                        modifier = Modifier.padding(start = Dims.s, bottom = Dims.xs),
+                    )
+                    CalCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(Dims.l)) {
             Column(Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth()) {
                     // «المظهر» is the card; «سمة التطبيق» is what the switch under it changes.
@@ -182,7 +186,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     )
                 }
             }
-                        CalDivider()
+                        CalDivider(Modifier.padding(top = Dims.s))
             Column(Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth()) {
                     Text(str(StrKeys.other_56), style = CalTheme.type.label, color = colors.textSecondary)
@@ -209,14 +213,18 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     )
                 }
             }
+                        }
                     }
                 }
-            }
-            item {
-                CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
-                    Column(Modifier.padding(Dims.l)) {
-                        Text(str(StrKeys.other_89), style = CalTheme.type.label, color = colors.textSecondary)
-                        Spacer(Modifier.height(Dims.s))
+                Column(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
+                    Text(
+                        str(StrKeys.other_89),
+                        style = CalTheme.type.titleM,
+                        color = colors.textPrimary,
+                        modifier = Modifier.padding(start = Dims.s, bottom = Dims.xs),
+                    )
+                    CalCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(Dims.l)) {
             Column(Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth()) {
                     Text(str(StrKeys.other_54), style = CalTheme.type.label, color = colors.textSecondary)
@@ -229,17 +237,25 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     )
                 }
             }
-                        CalDivider()
+                        CalDivider(Modifier.padding(top = Dims.s))
             Column(Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth()) {
-                    Text(str(StrKeys.other_42), style = CalTheme.type.label, color = colors.textSecondary)
-                    Spacer(Modifier.height(Dims.s))
-                    CalSegmented(
-                        options = listOf(str(StrKeys.other_41), str(StrKeys.other_40)),
-                        selectedIndex = if (state.showWeekNumbers) 0 else 1,
-                        onSelect = { state.showWeekNumbers = it == 0 },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            str(StrKeys.other_42),
+                            style = CalTheme.type.label,
+                            color = colors.textPrimary,
+                            modifier = Modifier.weight(1f),
+                        )
+                        CalSegmented(
+                            options = listOf(str(StrKeys.other_41), str(StrKeys.other_40)),
+                            selectedIndex = if (state.showWeekNumbers) 0 else 1,
+                            onSelect = { state.showWeekNumbers = it == 0 },
+                        )
+                    }
                     Spacer(Modifier.height(Dims.xs))
                     Text(
                         str(StrKeys.other_39),
@@ -248,20 +264,28 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     )
                 }
             }
-                        CalDivider()
+                        CalDivider(Modifier.padding(top = Dims.s))
             Column(Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth()) {
-                    Text(str(StrKeys.other_47), style = CalTheme.type.label, color = colors.textSecondary)
-                    Spacer(Modifier.height(Dims.s))
-                    CalSegmented(
-                        options = listOf(str(StrKeys.other_46), str(StrKeys.other_45)),
-                        selectedIndex = if (state.use24Hour) 0 else 1,
-                        onSelect = { state.use24Hour = it == 0 },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            str(StrKeys.other_47),
+                            style = CalTheme.type.label,
+                            color = colors.textPrimary,
+                            modifier = Modifier.weight(1f),
+                        )
+                        CalSegmented(
+                            options = listOf(str(StrKeys.other_46), str(StrKeys.other_45)),
+                            selectedIndex = if (state.use24Hour) 0 else 1,
+                            onSelect = { state.use24Hour = it == 0 },
+                        )
+                    }
                 }
             }
-                        CalDivider()
+                        CalDivider(Modifier.padding(top = Dims.s))
             val durations = listOf(30, 45, 60, 90)
             Column(Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth()) {
@@ -275,7 +299,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     )
                 }
             }
-                        CalDivider()
+                        CalDivider(Modifier.padding(top = Dims.s))
             Column(Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth()) {
                     // The zone the events are read and written in. It is the phone's, reported here
@@ -283,24 +307,36 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     SettingRow(str(StrKeys.other_11), EventTimeRules.zoneLabel(state.deviceZone, java.time.Instant.now()))
                 }
             }
+                        }
                     }
                 }
-            }
-            item {
-                CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
-                    Column(Modifier.padding(Dims.l)) {
-                        Text(str(StrKeys.other_53), style = CalTheme.type.label, color = colors.textSecondary)
-                        Spacer(Modifier.height(Dims.s))
+                Column(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
+                    Text(
+                        str(StrKeys.other_53),
+                        style = CalTheme.type.titleM,
+                        color = colors.textPrimary,
+                        modifier = Modifier.padding(start = Dims.s, bottom = Dims.xs),
+                    )
+                    CalCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(Dims.l)) {
             Column(Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth()) {
-                    Text(str(StrKeys.other_53), style = CalTheme.type.label, color = colors.textSecondary)
-                    Spacer(Modifier.height(Dims.s))
-                    CalSegmented(
-                        options = listOf(str(StrKeys.other_52), str(StrKeys.other_51)),
-                        selectedIndex = if (state.showHijri) 0 else 1,
-                        onSelect = { state.showHijri = it == 0 },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            str(StrKeys.other_53),
+                            style = CalTheme.type.label,
+                            color = colors.textPrimary,
+                            modifier = Modifier.weight(1f),
+                        )
+                        CalSegmented(
+                            options = listOf(str(StrKeys.other_52), str(StrKeys.other_51)),
+                            selectedIndex = if (state.showHijri) 0 else 1,
+                            onSelect = { state.showHijri = it == 0 },
+                        )
+                    }
                     Spacer(Modifier.height(Dims.s))
                     // The method and the adjustment live on their own screen, with a preview:
                     // a conversion choice is abstract until it is a date she recognises.
@@ -312,7 +348,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     )
                 }
             }
-                        CalDivider()
+                        CalDivider(Modifier.padding(top = Dims.s))
             val offsets = listOf(-2, -1, 0, 1, 2)
             Column(Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth()) {
@@ -341,14 +377,18 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     )
                 }
             }
+                        }
                     }
                 }
-            }
-            item {
-                CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
-                    Column(Modifier.padding(Dims.l)) {
-                        Text(str(StrKeys.other_90), style = CalTheme.type.label, color = colors.textSecondary)
-                        Spacer(Modifier.height(Dims.s))
+                Column(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
+                    Text(
+                        str(StrKeys.other_90),
+                        style = CalTheme.type.titleM,
+                        color = colors.textPrimary,
+                        modifier = Modifier.padding(start = Dims.s, bottom = Dims.xs),
+                    )
+                    CalCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(Dims.l)) {
             val reminders = listOf(-1, 10, 30, 60, 1440)
             val labels = reminders.map { ArabicFormat.reminderLabel(it) }
             Column(Modifier.fillMaxWidth()) {
@@ -363,7 +403,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     )
                 }
             }
-                        CalDivider()
+                        CalDivider(Modifier.padding(top = Dims.s))
             Column(Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth()) {
                     Text(str(StrKeys.other_20), style = CalTheme.type.label, color = colors.textSecondary)
@@ -389,23 +429,31 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     )
                 }
             }
-                        CalDivider()
+                        CalDivider(Modifier.padding(top = Dims.s))
             Column(Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth()) {
-                    Text(str(StrKeys.other_18), style = CalTheme.type.label, color = colors.textSecondary)
-                    Spacer(Modifier.height(Dims.s))
-                    // The same on/off control every other setting on this screen uses, rather
-                    // than a platform switch that would be the only one of its kind here.
-                    CalSegmented(
-                        options = listOf(str(StrKeys.other_17), str(StrKeys.other_16)),
-                        selectedIndex = if (state.repeatAlerts) 0 else 1,
-                        onSelect = { index ->
-                            state.repeatAlerts = index == 0
-                            // Off also cancels a chain that is already running.
-                            alarmsBridge?.applyRepeat()
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            str(StrKeys.other_18),
+                            style = CalTheme.type.label,
+                            color = colors.textPrimary,
+                            modifier = Modifier.weight(1f),
+                        )
+                        // The same on/off control every other setting on this screen uses, rather
+                        // than a platform switch that would be the only one of its kind here.
+                        CalSegmented(
+                            options = listOf(str(StrKeys.other_17), str(StrKeys.other_16)),
+                            selectedIndex = if (state.repeatAlerts) 0 else 1,
+                            onSelect = { index ->
+                                state.repeatAlerts = index == 0
+                                // Off also cancels a chain that is already running.
+                                alarmsBridge?.applyRepeat()
+                            },
+                        )
+                    }
                     Spacer(Modifier.height(Dims.s))
                     Text(
                         if (state.repeatAlerts) AlertChain.onSummary() else AlertChain.offSummary(),
@@ -420,14 +468,18 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     )
                 }
             }
+                        }
                     }
                 }
-            }
-            item {
-                CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
-                    Column(Modifier.padding(Dims.l)) {
-                        Text(str(StrKeys.other_13), style = CalTheme.type.label, color = colors.textSecondary)
-                        Spacer(Modifier.height(Dims.s))
+                Column(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
+                    Text(
+                        str(StrKeys.other_13),
+                        style = CalTheme.type.titleM,
+                        color = colors.textPrimary,
+                        modifier = Modifier.padding(start = Dims.s, bottom = Dims.xs),
+                    )
+                    CalCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(Dims.l)) {
             Column(Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier
@@ -449,7 +501,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     CalIconView(CalIcon.Forward, contentDescription = null, tint = colors.textSecondary, size = 16.dp)
                 }
             }
-                        CalDivider()
+                        CalDivider(Modifier.padding(top = Dims.s))
             Column(Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth()) {
                     Text(str(StrKeys.other_13), style = CalTheme.type.label, color = colors.textSecondary, modifier = Modifier.padding(vertical = Dims.s))
@@ -469,18 +521,22 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                                 CalIconView(CalIcon.Check, contentDescription = str(StrKeys.other_12), tint = colors.accent, size = 18.dp)
                             }
                         }
-                        if (calendar != state.calendars.last()) CalDivider()
+                        if (calendar != state.calendars.last()) CalDivider(Modifier.padding(top = Dims.s))
                     }
                 }
             }
+                        }
                     }
                 }
-            }
-            item {
-                CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
-                    Column(Modifier.padding(Dims.l)) {
-                        Text(str(StrKeys.other_91), style = CalTheme.type.label, color = colors.textSecondary)
-                        Spacer(Modifier.height(Dims.s))
+                Column(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
+                    Text(
+                        str(StrKeys.other_91),
+                        style = CalTheme.type.titleM,
+                        color = colors.textPrimary,
+                        modifier = Modifier.padding(start = Dims.s, bottom = Dims.xs),
+                    )
+                    CalCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(Dims.l)) {
             Column(Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth()) {
                     Text(str(StrKeys.other_72), style = CalTheme.type.label, color = colors.textSecondary)
@@ -521,7 +577,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     )
                 }
             }
-                        CalDivider()
+                        CalDivider(Modifier.padding(top = Dims.s))
             // Backup is a file the owner picks the place for, so it can leave the phone.
             // Import replaces everything, so the card says so before the picker opens and the
             // restore is confirmed with counts afterwards.
@@ -569,7 +625,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                 }
             }
 
-                        CalDivider()
+                        CalDivider(Modifier.padding(top = Dims.s))
             val bridge = LocalBackup.current
             if (bridge != null) {
                 Column(Modifier.fillMaxWidth()) {
@@ -608,7 +664,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     }
                 }
             }
-                        CalDivider()
+                        CalDivider(Modifier.padding(top = Dims.s))
             androidx.compose.runtime.LaunchedEffect(state.storeKind, state.otherStore) {
                 state.refreshOtherCalendars()
             }
@@ -652,7 +708,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     }
                 }
             }
-                        CalDivider()
+                        CalDivider(Modifier.padding(top = Dims.s))
                 val diagnostics = remember(state.storeKind) { state.storeDiagnostics }
                 if (diagnostics != null) {
                     Column(Modifier.fillMaxWidth()) {
@@ -676,23 +732,31 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                         }
                     }
                 }
+                        }
                     }
                 }
-            }
-            item {
-                CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
-                    Column(Modifier.padding(Dims.l)) {
-                        Text(str(StrKeys.other_92), style = CalTheme.type.label, color = colors.textSecondary)
-                        Spacer(Modifier.height(Dims.s))
+                Column(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
+                    Text(
+                        str(StrKeys.other_92),
+                        style = CalTheme.type.titleM,
+                        color = colors.textPrimary,
+                        modifier = Modifier.padding(start = Dims.s, bottom = Dims.xs),
+                    )
+                    CalCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(Dims.l)) {
             AlertStatusCard(alarms = LocalAlarms.current)
+                        }
                     }
                 }
-            }
-            item {
-                CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
-                    Column(Modifier.padding(Dims.l)) {
-                        Text(str(StrKeys.other_15), style = CalTheme.type.label, color = colors.textSecondary)
-                        Spacer(Modifier.height(Dims.s))
+                Column(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
+                    Text(
+                        str(StrKeys.other_15),
+                        style = CalTheme.type.titleM,
+                        color = colors.textPrimary,
+                        modifier = Modifier.padding(start = Dims.s, bottom = Dims.xs),
+                    )
+                    CalCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(Dims.l)) {
             Column(Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth()) {
                     Text(str(StrKeys.other_15), style = CalTheme.type.label, color = colors.textSecondary)
@@ -729,14 +793,18 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     }
                 }
             }
+                        }
                     }
                 }
-            }
-            item {
-                CalCard(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
-                    Column(Modifier.padding(Dims.l)) {
-                        Text(str(StrKeys.other_93), style = CalTheme.type.label, color = colors.textSecondary)
-                        Spacer(Modifier.height(Dims.s))
+                Column(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
+                    Text(
+                        str(StrKeys.other_93),
+                        style = CalTheme.type.titleM,
+                        color = colors.textPrimary,
+                        modifier = Modifier.padding(start = Dims.s, bottom = Dims.xs),
+                    )
+                    CalCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(Dims.l)) {
             Column(Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth()) {
                     Text(str(StrKeys.other_38), style = CalTheme.type.label, color = colors.textSecondary)
@@ -746,19 +814,19 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     SettingRow(str(StrKeys.other_35), str(StrKeys.other_34))
                 }
             }
-                        CalDivider()
+                        CalDivider(Modifier.padding(top = Dims.s))
             Column(Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth()) {
                     SettingRow(str(StrKeys.other_10), str(StrKeys.other_09))
-                    CalDivider()
+                    CalDivider(Modifier.padding(top = Dims.s))
                     SettingRow(str(StrKeys.other_08), str(StrKeys.other_07))
-                    CalDivider()
+                    CalDivider(Modifier.padding(top = Dims.s))
                     SettingRow(str(StrKeys.other_06), com.temzit.calender.BuildInfo.VERSION)
                 }
             }
+                        }
                     }
                 }
-            }
         }
     }
 }
