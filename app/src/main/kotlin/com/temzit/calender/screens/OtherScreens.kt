@@ -636,9 +636,9 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                 }
             }
 
-                        CalDivider(Modifier.padding(vertical = Dims.s))
             val bridge = LocalBackup.current
             if (bridge != null) {
+                        CalDivider(Modifier.padding(vertical = Dims.s))
                 Column(Modifier.fillMaxWidth()) {
                     Column(Modifier.fillMaxWidth()) {
                         Text(str(StrKeys.other_95), style = CalTheme.type.label, color = colors.textSecondary)
@@ -675,12 +675,12 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     }
                 }
             }
-                        CalDivider(Modifier.padding(vertical = Dims.s))
             androidx.compose.runtime.LaunchedEffect(state.storeKind, state.otherStore) {
                 state.refreshOtherCalendars()
             }
             val targetCalendars = state.otherCalendars
             if (targetCalendars.isNotEmpty()) {
+                        CalDivider(Modifier.padding(vertical = Dims.s))
                 Column(Modifier.fillMaxWidth()) {
                     Column(Modifier.fillMaxWidth()) {
                         Text(str(StrKeys.other_65), style = CalTheme.type.label, color = colors.textSecondary)
@@ -719,9 +719,9 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     }
                 }
             }
-                        CalDivider(Modifier.padding(vertical = Dims.s))
                 val diagnostics = remember(state.storeKind) { state.storeDiagnostics }
                 if (diagnostics != null) {
+                        CalDivider(Modifier.padding(vertical = Dims.s))
                     Column(Modifier.fillMaxWidth()) {
                         Column(Modifier.fillMaxWidth()) {
                             Text(str(StrKeys.other_62), style = CalTheme.type.label, color = colors.textSecondary)
