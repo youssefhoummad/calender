@@ -51,9 +51,12 @@ shot() {
 # Taps the node whose label (or content description) is exactly $1, using the bounds the
 # accessibility tree reports for it.
 tap_label() {
-  local label=$1 bounds
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || fail "uiautomator dump"
-  adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 || fail "pull ui.xml"
+  local label=$1 bounds attempt
+  # The accessibility tree can be read before the screen has settled - one run found no segment at
+  # all two seconds after launch - so a missing label is retried before it is called missing.
+  for attempt in 1 2 3 4 5; do
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
   bounds=$(python3 - "$label" <<'PY'
 import re, sys
 want = sys.argv[1]
@@ -69,6 +72,9 @@ for tag in re.findall(r'<node[^>]*>', xml):
         break
 PY
 )
+  [ -n "$bounds" ] && break
+  sleep 2
+  done
   [ -n "$bounds" ] || fail "no segment labelled $label on screen"
   adb shell input tap $bounds
   sleep 2
