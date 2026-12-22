@@ -187,7 +187,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     )
                 }
             }
-                        CalDivider(Modifier.padding(top = Dims.s))
+                        CalDivider(Modifier.padding(vertical = Dims.s))
             Column(Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth()) {
                     Text(str(StrKeys.other_56), style = CalTheme.type.label, color = colors.textSecondary)
@@ -240,7 +240,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     )
                 }
             }
-                        CalDivider(Modifier.padding(top = Dims.s))
+                        CalDivider(Modifier.padding(vertical = Dims.s))
             Column(Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth()) {
                     Row(
@@ -267,7 +267,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     )
                 }
             }
-                        CalDivider(Modifier.padding(top = Dims.s))
+                        CalDivider(Modifier.padding(vertical = Dims.s))
             Column(Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth()) {
                     Row(
@@ -288,7 +288,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     }
                 }
             }
-                        CalDivider(Modifier.padding(top = Dims.s))
+                        CalDivider(Modifier.padding(vertical = Dims.s))
             val durations = listOf(30, 45, 60, 90)
             Column(Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth()) {
@@ -302,7 +302,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     )
                 }
             }
-                        CalDivider(Modifier.padding(top = Dims.s))
+                        CalDivider(Modifier.padding(vertical = Dims.s))
             Column(Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth()) {
                     // The zone the events are read and written in. It is the phone's, reported here
@@ -353,7 +353,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     )
                 }
             }
-                        CalDivider(Modifier.padding(top = Dims.s))
+                        CalDivider(Modifier.padding(vertical = Dims.s))
             val offsets = listOf(-2, -1, 0, 1, 2)
             Column(Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth()) {
@@ -410,7 +410,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     )
                 }
             }
-                        CalDivider(Modifier.padding(top = Dims.s))
+                        CalDivider(Modifier.padding(vertical = Dims.s))
             Column(Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth()) {
                     Text(str(StrKeys.other_20), style = CalTheme.type.label, color = colors.textSecondary)
@@ -436,7 +436,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     )
                 }
             }
-                        CalDivider(Modifier.padding(top = Dims.s))
+                        CalDivider(Modifier.padding(vertical = Dims.s))
             Column(Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth()) {
                     Row(
@@ -510,7 +510,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     CalIconView(CalIcon.Forward, contentDescription = null, tint = colors.textSecondary, size = 16.dp)
                 }
             }
-                        CalDivider(Modifier.padding(top = Dims.s))
+                        CalDivider(Modifier.padding(vertical = Dims.s))
             Column(Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth()) {
                     Text(str(StrKeys.other_13), style = CalTheme.type.label, color = colors.textSecondary, modifier = Modifier.padding(vertical = Dims.s))
@@ -530,7 +530,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                                 CalIconView(CalIcon.Check, contentDescription = str(StrKeys.other_12), tint = colors.accent, size = 18.dp)
                             }
                         }
-                        if (calendar != state.calendars.last()) CalDivider(Modifier.padding(top = Dims.s))
+                        if (calendar != state.calendars.last()) CalDivider(Modifier.padding(vertical = Dims.s))
                     }
                 }
             }
@@ -588,7 +588,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     )
                 }
             }
-                        CalDivider(Modifier.padding(top = Dims.s))
+                        CalDivider(Modifier.padding(vertical = Dims.s))
             // Backup is a file the owner picks the place for, so it can leave the phone.
             // Import replaces everything, so the card says so before the picker opens and the
             // restore is confirmed with counts afterwards.
@@ -636,7 +636,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                 }
             }
 
-                        CalDivider(Modifier.padding(top = Dims.s))
+                        CalDivider(Modifier.padding(vertical = Dims.s))
             val bridge = LocalBackup.current
             if (bridge != null) {
                 Column(Modifier.fillMaxWidth()) {
@@ -675,7 +675,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     }
                 }
             }
-                        CalDivider(Modifier.padding(top = Dims.s))
+                        CalDivider(Modifier.padding(vertical = Dims.s))
             androidx.compose.runtime.LaunchedEffect(state.storeKind, state.otherStore) {
                 state.refreshOtherCalendars()
             }
@@ -719,7 +719,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     }
                 }
             }
-                        CalDivider(Modifier.padding(top = Dims.s))
+                        CalDivider(Modifier.padding(vertical = Dims.s))
                 val diagnostics = remember(state.storeKind) { state.storeDiagnostics }
                 if (diagnostics != null) {
                     Column(Modifier.fillMaxWidth()) {
@@ -831,13 +831,13 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                     SettingRow(str(StrKeys.other_35), str(StrKeys.other_34))
                 }
             }
-                        CalDivider(Modifier.padding(top = Dims.s))
+                        CalDivider(Modifier.padding(vertical = Dims.s))
             Column(Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth()) {
                     SettingRow(str(StrKeys.other_10), str(StrKeys.other_09))
-                    CalDivider(Modifier.padding(top = Dims.s))
+                    CalDivider(Modifier.padding(vertical = Dims.s))
                     SettingRow(str(StrKeys.other_08), str(StrKeys.other_07))
-                    CalDivider(Modifier.padding(top = Dims.s))
+                    CalDivider(Modifier.padding(vertical = Dims.s))
                     SettingRow(str(StrKeys.other_06), com.temzit.calender.BuildInfo.VERSION)
                 }
             }
