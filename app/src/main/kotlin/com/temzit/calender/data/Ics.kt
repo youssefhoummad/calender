@@ -245,11 +245,15 @@ object Ics {
      */
     fun decode(text: String, zone: ZoneId): List<CalEvent> {
         if (text.length > Backup.MAX_TEXT_LENGTH) return emptyList()
-        val lines = text.replace("\r\n", "\n").replace("\r", "\n")
+        val lines = text.removePrefix("\uFEFF").replace("\r\n", "\n").replace("\r", "\n")
             .lines()
             .fold(mutableListOf<String>()) { acc, line ->
-                if (line.startsWith(" ") && acc.isNotEmpty()) acc[acc.lastIndex] = acc.last() + line.drop(1)
-                else acc += line
+                // A folded line continues the one before it. The format allows a space or a tab as
+                // the marker; a sender that used the tab lost the whole continuation, and with it
+                // whatever that line carried.
+                if ((line.startsWith(" ") || line.startsWith("\t")) && acc.isNotEmpty()) {
+                    acc[acc.lastIndex] = acc.last() + line.drop(1)
+                } else acc += line
                 acc
             }
         val events = mutableListOf<CalEvent>()

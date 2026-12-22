@@ -38,10 +38,20 @@ import java.time.ZoneId
 class MainActivity : ComponentActivity() {
 
     /**
-     * What another app asked for, held as state so it survives the activity already running:
-     * singleTop means a second INSERT arrives through onNewIntent rather than a new instance.
+     * What another app asked for, queued instead of held in a state the handler clears.
+     *
+     * The handler used to read a state and set it to null as its first act, which changed the key
+     * of the effect that was running it. Compose cancels an effect whose key changes, so the one
+     * branch that suspends - the calendar file, which waits for the store and then reads the uri -
+     * was cancelled before it parsed anything: no sheet, no message, nothing in the calendar. A
+     * queue has no key to change, so a request outlives its own handling, and a second file that
+     * arrives while the first is being read waits its turn instead of replacing it.
+     * singleTop means a second request arrives through onNewIntent rather than a new instance.
      */
-    private val incoming = androidx.compose.runtime.mutableStateOf<com.temzit.calender.calendar.CalendarRequest?>(null)
+    private val requests =
+        kotlinx.coroutines.channels.Channel<com.temzit.calender.calendar.CalendarRequest>(
+            kotlinx.coroutines.channels.Channel.BUFFERED,
+        )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,7 +61,7 @@ class MainActivity : ComponentActivity() {
             com.temzit.calender.strings.StrAndroidIds.all.mapValues { (_, id) -> getString(id) },
             com.temzit.calender.strings.StrAndroidIds.arrays.mapValues { (_, id) -> resources.getStringArray(id).toList() },
         )
-        incoming.value = readCalendarRequest(intent)
+        requests.trySend(readCalendarRequest(intent))
         enableEdgeToEdge()
         val zone: ZoneId = ZoneId.systemDefault()
         val today = LocalDate.now(zone)
@@ -86,10 +96,10 @@ class MainActivity : ComponentActivity() {
             // An intent that started the app, or that arrived while it was open, opens the editor
             // prefilled, moves the calendar to the requested moment, or imports the calendar file
             // another app handed over.
-            androidx.compose.runtime.LaunchedEffect(incoming.value) {
-                val request = incoming.value ?: return@LaunchedEffect
-                incoming.value = null
-                when (request) {
+            androidx.compose.runtime.LaunchedEffect(Unit) {
+                // One collector for the life of the composition: it is keyed on nothing that the
+                // handling itself writes, so nothing here can cancel the request it is handling.
+                for (request in requests) when (request) {
                     is com.temzit.calender.calendar.CalendarRequest.NewEvent -> state.openCreateFromIntent(request)
                     is com.temzit.calender.calendar.CalendarRequest.OpenAt -> state.openAtInstant(request.instant)
                     is com.temzit.calender.calendar.CalendarRequest.ImportFile -> {
@@ -350,7 +360,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        incoming.value = readCalendarRequest(intent)
+        requests.trySend(readCalendarRequest(intent))
     }
 
     /**

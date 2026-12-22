@@ -1436,6 +1436,16 @@ private fun runIcsFileChecks() {
             foldedTitle != null,
         "${decoded.size} أحداث · ${decoded.map { it.title }}",
     )
+
+    // Two more shapes the format allows and a sender does use: a folded line marked with a tab
+    // rather than a space, and a byte-order mark on a file that carries no VCALENDAR wrapper.
+    val tabbed = "\uFEFFBEGIN:VEVENT\r\nUID:t\r\nDTSTART:20270312T100000\r\nSUMMARY:سطر\r\n\tثانٍ\r\nEND:VEVENT\r\n"
+    val tabDecoded = com.temzit.calender.data.Ics.decode(tabbed, SampleData.zone)
+    check(
+        "IF13", "طيّة بعلامة جدولة وبوما على ملف بلا غلاف VCALENDAR يُقرآن",
+        tabDecoded.size == 1 && tabDecoded.first().title == "سطرثانٍ",
+        "${tabDecoded.size} أحداث · ${tabDecoded.map { it.title }}",
+    )
 }
 
 /** Reads the store back the way a relaunch would, for the check above. */
