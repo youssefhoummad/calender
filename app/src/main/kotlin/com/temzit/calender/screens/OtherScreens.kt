@@ -163,6 +163,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
     Column(Modifier.fillMaxSize()) {
         CalTopBar(title = str(StrKeys.other_73))
         LazyColumn(contentPadding = PaddingValues(bottom = Dims.xxl)) {
+            item {
                 Column(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Text(
                         str(StrKeys.other_60),
@@ -216,6 +217,8 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                         }
                     }
                 }
+            }
+            item {
                 Column(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Text(
                         str(StrKeys.other_89),
@@ -310,6 +313,8 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                         }
                     }
                 }
+            }
+            item {
                 Column(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Text(
                         str(StrKeys.other_53),
@@ -380,6 +385,8 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                         }
                     }
                 }
+            }
+            item {
                 Column(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Text(
                         str(StrKeys.other_90),
@@ -471,6 +478,8 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                         }
                     }
                 }
+            }
+            item {
                 Column(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Text(
                         str(StrKeys.other_13),
@@ -528,6 +537,8 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                         }
                     }
                 }
+            }
+            item {
                 Column(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Text(
                         str(StrKeys.other_91),
@@ -735,6 +746,8 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                         }
                     }
                 }
+            }
+            item {
                 Column(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Text(
                         str(StrKeys.other_92),
@@ -748,6 +761,8 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                         }
                     }
                 }
+            }
+            item {
                 Column(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Text(
                         str(StrKeys.other_15),
@@ -796,6 +811,8 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                         }
                     }
                 }
+            }
+            item {
                 Column(Modifier.fillMaxWidth().padding(horizontal = Dims.screenPadding, vertical = Dims.xs)) {
                     Text(
                         str(StrKeys.other_93),
@@ -827,6 +844,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                         }
                     }
                 }
+            }
         }
     }
 }
