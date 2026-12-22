@@ -9,8 +9,9 @@
 # Usage: tools/ui_views.sh <apk> [out-dir]
 set -uo pipefail
 
-APK=${1:?usage: ui_views.sh <apk> [out-dir]}
+APK=${1:?usage: ui_views.sh <apk> [out-dir] [old-apk]}
 OUT=${2:-shots}
+OLD=${3:-}
 PKG=com.temzit.calender
 ACT=$PKG/.MainActivity
 
@@ -19,7 +20,19 @@ adb wait-for-device
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
-adb install -r -g "$APK" || fail "install"
+# The upgrade, when an older build is given: install what he has, then install this one over it.
+# Same package, same certificate, higher versionCode - the phone's own rule decides, and the
+# versionCode it reports afterwards is the proof that the update landed rather than a reinstall.
+if [ -n "$OLD" ]; then
+  echo "== installing the build he has"
+  adb install "$OLD" || fail "install the old build"
+  adb shell dumpsys package "$PKG" | grep -E "versionCode=" | head -1
+  echo "== installing the new build over it"
+  adb install -r "$APK" || fail "upgrade over the old build"
+  adb shell dumpsys package "$PKG" | grep -E "versionCode=" | head -1
+else
+  adb install -r -g "$APK" || fail "install"
+fi
 # Animations off, so a screenshot taken two seconds after a tap is the settled screen.
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
