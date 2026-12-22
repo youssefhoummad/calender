@@ -1639,6 +1639,37 @@ private suspend fun runInteractionChecks() {
     val agendaCount = state.eventsInMonth(state.visibleMonth).size
     check("I3", "شريط العرض — تغيير طريقة العرض", agendaCount > 0, "طريقة العرض ${state.viewMode} · $agendaCount أحداث في الشهر")
 
+    // His report: tapping شهر / أسبوع / يوم / قائمة changes nothing on screen. The switch wrote the
+    // store and the in-memory choice, but the getter answered from the store first, and a store
+    // read is invisible to Compose: the tap changed a value the screen had never subscribed to.
+    // These two checks hold the invariant the fix restores - the value a frame is drawn from is
+    // the snapshot state, and reading it is an observed read - with the store already holding a
+    // choice, which is his phone.
+    val switchStore = com.temzit.calender.data.InMemoryEventStore()
+    switchStore.putSetting("viewMode", "MONTH")
+    switchStore.putSetting("weekStart", "MONDAY")
+    val switching = TaqwimState(emptyList(), TODAY, SampleData.zone, SampleData.calendars, switchStore)
+    switching.viewMode = com.temzit.calender.model.ViewMode.WEEK
+    var modeReads = 0
+    val readMode = androidx.compose.runtime.snapshots.Snapshot.observe({ modeReads++ }) { switching.viewMode }
+    check(
+        "VS1", "اختيار طريقة العرض يصل إلى الشاشة: القراءة تمرّ بحالة قابلة للملاحظة",
+        modeReads > 0 && readMode == com.temzit.calender.model.ViewMode.WEEK,
+        "$modeReads قراءة · العرض ${readMode.name}",
+    )
+    switching.weekStart = java.time.DayOfWeek.SUNDAY
+    switching.hiddenCalendars = setOf("family")
+    var choiceReads = 0
+    val choices = androidx.compose.runtime.snapshots.Snapshot.observe({ choiceReads++ }) {
+        switching.weekStart to switching.hiddenCalendars
+    }
+    check(
+        "VS2", "أول الأسبوع والتقاويم المخفية يمرّان بالحالة نفسها",
+        choiceReads >= 2 && choices.first == java.time.DayOfWeek.SUNDAY &&
+            choices.second == setOf("family"),
+        "$choiceReads قراءة · ${choices.first} · ${choices.second}",
+    )
+
     state.calendarVisible = false
     val hidden = !state.calendarVisible
     state.calendarVisible = true

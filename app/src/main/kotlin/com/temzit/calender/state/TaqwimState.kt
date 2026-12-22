@@ -106,28 +106,28 @@ class TaqwimState(
     /**
      * The first day of the week, and the calendars she hid from the grid: both are her choices and
      * both are kept, so a relaunch does not put Monday and every calendar back.
+     *
+     * The getter answers from the snapshot state and not from the store, and that is the whole
+     * point: a store read is invisible to Compose, so a getter that consulted the store first
+     * never subscribed the screen to the value the setter writes, and a tap changed a number
+     * nobody was watching. The store is the copy the next launch reads (applyStoredSettings puts
+     * it back into these states when the store opens), never the value a frame is drawn from.
      */
     var weekStart: DayOfWeek
-        // The stored value when the store has one, and the in-memory choice otherwise. The fallback
-        // used to be the shipped default, which meant a state without a store ignored its own
-        // setting: the harness could set the week to start on Sunday and still get Monday.
-        get() = store?.setting(KEY_WEEK_START)?.let { key -> DayOfWeek.entries.firstOrNull { it.name == key } }
-            ?: weekStartState
+        get() = weekStartState
         set(value) {
             store?.putSetting(KEY_WEEK_START, value.name)
             weekStartState = value
         }
     var viewMode: ViewMode
-        get() = store?.setting(KEY_VIEW_MODE)?.let { key -> ViewMode.entries.firstOrNull { it.name == key } }
-            ?: viewModeState
+        get() = viewModeState
         set(value) {
             store?.putSetting(KEY_VIEW_MODE, value.name)
             viewModeState = value
         }
     var calendarVisible by mutableStateOf(true)
     var hiddenCalendars: Set<String>
-        get() = store?.setting(KEY_HIDDEN_CALENDARS)?.split("|")?.filter { it.isNotBlank() }?.toSet()
-            ?: hiddenCalendarsState
+        get() = hiddenCalendarsState
         set(value) {
             store?.putSetting(KEY_HIDDEN_CALENDARS, value.joinToString("|"))
             hiddenCalendarsState = value

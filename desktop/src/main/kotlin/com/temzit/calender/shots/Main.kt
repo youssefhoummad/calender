@@ -431,6 +431,30 @@ fun renderShots(outDir: String) {
     // with: one day's chip must read the same way at both widths.
     shot("76-week-normal", false) { freshState(false).apply { viewMode = com.temzit.calender.model.ViewMode.WEEK } to Route.Home }
 
+    // The view switch, one frame per mode, from the same data and from a state whose store
+    // already holds a choice - which is his phone, and which is the state the old getter
+    // answered from. With the store consulted first all four of these rendered the month, which
+    // is exactly what he saw when he tapped the switch.
+    listOf(
+        "86-view-month" to com.temzit.calender.model.ViewMode.MONTH,
+        "87-view-week" to com.temzit.calender.model.ViewMode.WEEK,
+        "88-view-day" to com.temzit.calender.model.ViewMode.DAY,
+        "89-view-list" to com.temzit.calender.model.ViewMode.AGENDA,
+    ).forEach { (name, mode) ->
+        shot(name, false) {
+            val store = com.temzit.calender.data.InMemoryEventStore()
+            store.putSetting("viewMode", "MONTH")
+            TaqwimState(
+                initialEvents = SampleData.events(TODAY),
+                today = TODAY,
+                deviceZone = SampleData.zone,
+                initialCalendars = SampleData.calendars,
+                store = store,
+                clock = { LocalTime.of(9, 35) },
+            ).apply { viewMode = mode } to Route.Home
+        }
+    }
+
     // Wide screens. These two used to be the "before" pair, showing the phone layout stretched
     // and a phone on its side with its day list below the fold; they now render the designed
     // layout, and the numbers beside them add dark, the tablet on its side, the week and the
