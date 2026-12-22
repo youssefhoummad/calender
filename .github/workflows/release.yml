@@ -1,0 +1,88 @@
+name: release
+
+# Builds the release APK, signs it with the app's own key from the repository secrets, and then
+# installs that signed build on an emulator and photographs the screens. The signing job is also
+# how the secret is proven: it decodes KS_B64, prints the certificate the keystore actually holds,
+# and the emulator job installs the result as a fresh install - so "the secret is set" and "this
+# build installs" are both shown by a run, not asserted.
+#
+# Secrets: KS_B64 (base64 of calender-release.jks), KS_PASS (store password), KEY_PASS (key
+# password). Nothing here is printed except the certificate fingerprint, which is public.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: SDK parts
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKM" ] || SDKM=$(command -v sdkmanager)
+          yes | "$SDKM" --licenses >/dev/null 2>&1 || true
+          "$SDKM" "platforms;android-35" "build-tools;35.0.0" >/dev/null
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: The key this build will carry
+        env:
+          KS_B64: ${{ secrets.KS_B64 }}
+          KS_PASS: ${{ secrets.KS_PASS }}
+        run: |
+          printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/calender-release.jks"
+          keytool -list -v -keystore "$RUNNER_TEMP/calender-release.jks" -storepass "$KS_PASS" | grep -E "Alias name|Owner|SHA256|Valid from" || {
+            echo "the keystore secret does not open with the stored password" >&2; exit 1; }
+      - name: Build
+        run: gradle :app:assembleRelease --no-daemon --console=plain
+      - name: Sign
+        env:
+          KS_PASS: ${{ secrets.KS_PASS }}
+          KEY_PASS: ${{ secrets.KEY_PASS }}
+        run: |
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          "$BT/zipalign" -p -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/calender-release.jks" --ks-key-alias calender \
+            --ks-pass env:KS_PASS --key-pass env:KEY_PASS \
+            --out "$RUNNER_TEMP/calender-release.apk" "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" verify --print-certs "$RUNNER_TEMP/calender-release.apk" | head -3
+          "$BT/aapt2" dump badging "$RUNNER_TEMP/calender-release.apk" | head -1
+          sha256sum "$RUNNER_TEMP/calender-release.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: calender-release
+          path: ${{ runner.temp }}/calender-release.apk
+
+  emulator:
+    needs: sign
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: calender-release
+          path: out
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_5
+          disable-animations: true
+          script: bash tools/ui_views.sh out/calender-release.apk shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: view-shots
+          path: shots
