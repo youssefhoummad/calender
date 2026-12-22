@@ -160,6 +160,44 @@ tap_label "حفظ"
 shot 10-import-done
 sleep 4
 shot 11-import-month
+
+# The same events on the month grid: the list proves they were written, the grid proves they
+# sit on their days in the view he actually reads a month in.
+tap_label "شهر"
+shot 12-import-month-grid
+
+# The route a file manager or a download uses: a content:// uri from the system's documents
+# provider, with a read grant, not a path the app owns. The shell is root here, which is what
+# lets it grant the uri at all - as an ordinary shell it is refused by the provider.
+FIXTURE2=desktop/src/main/resources/fixtures/all-day-arabic-2027.ics
+adb push "$FIXTURE2" /sdcard/Download/holidays2.ics >/dev/null || fail "copy the second fixture"
+DOC2="content://com.android.externalstorage.documents/document/primary%3ADownload%2Fholidays2.ics"
+adb shell am force-stop "$PKG"
+echo "content uri: $DOC2" | tee "$OUT/14-content-uri.txt"
+adb shell am start -W -a android.intent.action.VIEW -d "$DOC2" -t text/calendar -g -n "$ACT" 2>&1 | tee -a "$OUT/14-content-uri.txt"
+sleep 6
+shot 14-content-uri-sheet
+# The calendar it goes into, taken from the sheet itself: the file arrives over content:// and
+# still lands in a calendar he already has.
+tap_label "إضافة إلى «عطلة المدرسة 2027»"
+shot 15-content-uri-imported
+adb logcat -d -s AndroidRuntime:E ActivityManager:I | tail -40 >> "$OUT/14-content-uri.txt" 2>/dev/null || true
+
+# And the calendar list, now that an import has created one: the row that read «لا تقاويم» on
+# the empty emulator has to name it, or the empty line was the app failing to list them.
+tap_label "الإعدادات"
+for _ in 1 2 3; do adb shell input swipe 360 1200 360 300 300; sleep 1; done
+shot 13-settings-calendars
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+adb pull /sdcard/ui.xml /tmp/ui-cals.xml >/dev/null 2>&1
+python3 - <<'PYC' | tee "$OUT/13-calendars.txt"
+import re
+xml = open('/tmp/ui-cals.xml', encoding='utf-8').read()
+texts = re.findall(r'text="([^"]+)"', xml)
+for t in texts:
+    if 'تقويم' in t or 'تقاويم' in t:
+        print(t)
+PYC
 # The log is kept beside the pictures: if the sheet is missing, it says why - the crash buffer and
 # the activity manager first, then the tail.
 adb logcat -d -s AndroidRuntime:E ActivityManager:I | tail -60 > "$OUT/6-crash.txt" 2>/dev/null || true
