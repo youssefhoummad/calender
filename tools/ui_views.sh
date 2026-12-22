@@ -89,10 +89,15 @@ tap_label "قائمة"; shot 4-list
 FIXTURE=desktop/src/main/resources/fixtures/all-day-arabic-2027.ics
 adb shell "mkdir -p /sdcard/Android/data/$PKG/files" || fail "make the app's files dir"
 adb push "$FIXTURE" "/sdcard/Android/data/$PKG/files/holidays.ics" || fail "copy the fixture into the app"
+# Closed first, so this is the file manager's path - the app is not running and the file is what
+# starts it - rather than a second intent to an app already on screen.
+adb shell am force-stop "$PKG"
 adb shell am start -a android.intent.action.VIEW \
-  -d "file:///sdcard/Android/data/$PKG/files/holidays.ics" -t text/calendar -n "$ACT" >/dev/null \
-  || fail "VIEW intent"
-sleep 5
+  -d "file:///sdcard/Android/data/$PKG/files/holidays.ics" -t text/calendar -n "$ACT" \
+  | tee "$OUT/6-intent.txt"
+sleep 6
 shot 5-import-sheet
+# The log is kept beside the pictures: if the sheet is missing, it says why.
+adb logcat -d -t 400 > "$OUT/6-logcat.txt" 2>/dev/null || true
 
 echo "done: $(ls "$OUT" | tr '\n' ' ')"
