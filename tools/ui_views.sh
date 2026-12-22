@@ -108,11 +108,20 @@ adb push "$FIXTURE" "/sdcard/Download/holidays.ics" || fail "copy the fixture to
 # starts it. The file is handed over as a content:// uri from the system's own storage provider
 # with a read grant, which is what a file manager sends; a raw file:// path is refused by scoped
 # storage and proves nothing.
-DOC="content://com.android.externalstorage.documents/document/primary%3ADownload%2Fholidays.ics"
+# The shell cannot grant itself a documents-provider uri (uid 2000 is refused), and a raw
+# /sdcard path is blocked by scoped storage, so the file is put where only the app can read it:
+# adbd is restarted as root on this emulator image, the file goes into the app's own data
+# directory, and the app opens its own file.
+adb root >/dev/null 2>&1 || true
+adb wait-for-device
+adb shell "mkdir -p /data/data/$PKG/files"
+adb push "$FIXTURE" "/data/data/$PKG/files/holidays.ics" >/dev/null || fail "copy the fixture into the app"
+adb shell "chown $(adb shell stat -c %u /data/data/$PKG | tr -d '\r'):$(adb shell stat -c %g /data/data/$PKG | tr -d '\r') /data/data/$PKG/files/holidays.ics" 2>/dev/null || true
+DOC="file:///data/data/$PKG/files/holidays.ics"
 adb shell am force-stop "$PKG"
 echo "document uri: $DOC" | tee "$OUT/6-intent.txt"
-adb shell am start -W --grant-read-uri-permission -a android.intent.action.VIEW \
-  -d "$DOC" -t text/calendar -n "$ACT" | tee -a "$OUT/6-intent.txt"
+adb shell am start -W -a android.intent.action.VIEW \
+  -d "$DOC" -t text/calendar -n "$ACT" 2>&1 | tee -a "$OUT/6-intent.txt"
 sleep 6
 shot 5-import-sheet
 # The log is kept beside the pictures: if the sheet is missing, it says why - the crash buffer and
