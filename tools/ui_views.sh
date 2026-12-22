@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# Runs on an emulator: installs the app, photographs the calendar in each of its four views, and
+# photographs the import sheet an .ics opened from outside produces.
+#
+# The point is that "the tap changes the view" is a picture of the running app, not an assertion
+# about the code: each shot is taken after a real tap on the segment's own label, whose position is
+# read from the accessibility tree rather than hard-coded, so the run survives a different profile.
+#
+# Usage: tools/ui_views.sh <apk> [out-dir]
+set -uo pipefail
+
+APK=${1:?usage: ui_views.sh <apk> [out-dir]}
+OUT=${2:-shots}
+PKG=com.temzit.calender
+ACT=$PKG/.MainActivity
+
+mkdir -p "$OUT"
+adb wait-for-device
+
+fail() { echo "FAIL: $*" >&2; exit 1; }
+
+adb install -r -g "$APK" || fail "install"
+# Animations off, so a screenshot taken two seconds after a tap is the settled screen.
+adb shell settings put global window_animation_scale 0
+adb shell settings put global transition_animation_scale 0
+adb shell settings put global animator_duration_scale 0
+# The two prompts that would otherwise sit over the calendar: notifications and the provider.
+adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS 2>/dev/null
+adb shell pm grant "$PKG" android.permission.READ_CALENDAR 2>/dev/null
+adb shell pm grant "$PKG" android.permission.WRITE_CALENDAR 2>/dev/null
+adb shell input keyevent 82 >/dev/null 2>&1
+
+shot() {
+  adb exec-out screencap -p > "$OUT/$1.png" || fail "screencap $1"
+  echo "wrote $OUT/$1.png"
+}
+
+# Taps the node whose label (or content description) is exactly $1, using the bounds the
+# accessibility tree reports for it.
+tap_label() {
+  local label=$1 bounds
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || fail "uiautomator dump"
+  adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 || fail "pull ui.xml"
+  bounds=$(python3 - "$label" <<'PY'
+import re, sys
+want = sys.argv[1]
+xml = open('/tmp/ui.xml', encoding='utf-8').read()
+for tag in re.findall(r'<node[^>]*>', xml):
+    bounds = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
+    if not bounds:
+        continue
+    texts = [m.group(1) for m in re.finditer(r'(?:text|content-desc)="([^"]*)"', tag)]
+    if want in texts:
+        x1, y1, x2, y2 = map(int, bounds.groups())
+        print(f'{(x1 + x2) // 2} {(y1 + y2) // 2}')
+        break
+PY
+)
+  [ -n "$bounds" ] || fail "no segment labelled $label on screen"
+  adb shell input tap $bounds
+  sleep 2
+}
+
+adb shell am start -W -n "$ACT" >/dev/null || fail "launch"
+sleep 6
+shot 1-month
+
+tap_label "أسبوع"; shot 2-week
+tap_label "يوم";   shot 3-day
+tap_label "قائمة"; shot 4-list
+
+# The import: the same file the app's own checks use, handed over the way a file manager hands one
+# over - a VIEW intent with a calendar type. It lands in the app's own files dir, which the app can
+# read without any storage permission.
+adb push desktop/src/main/resources/fixtures/all-day-arabic-2027.ics /data/local/tmp/holidays.ics >/dev/null \
+  || fail "push fixture"
+adb shell "run-as $PKG sh -c 'mkdir -p files && cat > files/holidays.ics'" < desktop/src/main/resources/fixtures/all-day-arabic-2027.ics \
+  || fail "copy fixture into the app"
+adb shell am start -a android.intent.action.VIEW \
+  -d "file:///data/user/0/$PKG/files/holidays.ics" -t text/calendar -n "$ACT" >/dev/null \
+  || fail "VIEW intent"
+sleep 5
+shot 5-import-sheet
+
+echo "done: $(ls "$OUT" | tr '\n' ' ')"
