@@ -1244,6 +1244,23 @@ private suspend fun runIcsImportChecks() {
             intoFamily >= added && state.events.none { it.id.startsWith("ics-") && it.calendarId == "work" },
         "أُضيف $added · في «family» $intoFamily",
     )
+    // A relaunch between two imports of the same file: the counter has to move past the ids the
+    // first import wrote, or the second one hands out an id that already exists and the list dies
+    // on a duplicate key. That crash is what a second import did on the phone.
+    val afterRelaunch = TaqwimState(
+        initialEvents = state.events,
+        today = TODAY,
+        deviceZone = SampleData.zone,
+        initialCalendars = SampleData.calendars,
+        clock = { LocalTime.of(9, 35) },
+    )
+    afterRelaunch.importIcs(text, "family")
+    val ids = afterRelaunch.events.map { it.id }
+    check(
+        "IM4", "استيراد الملف مرتين، وبينهما إعادة تشغيل، لا يكرّر معرّفاً",
+        ids.size == ids.toSet().size,
+        "المعرّفات: ${ids.size} · الفريدة: ${ids.toSet().size}",
+    )
     check(
         "IM3", "اسم تقويم الملف يُقرأ ليُختار المطابق",
         com.temzit.calender.data.Ics.calendarName(text) == "العمل" &&

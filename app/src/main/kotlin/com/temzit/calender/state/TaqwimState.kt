@@ -454,9 +454,22 @@ class TaqwimState(
     /** What was typed when the form was left without saving, kept for the next open. */
     private var pendingDraft: EventDraft? = null
 
+    /**
+     * The number an event id carries: «ev-12» and «ics-12-3» both say 12.
+     *
+     * An imported row is «ics-<counter>-<position in the file>». Reading only the «ev-» shape
+     * left the counter at 1 after a relaunch, so the next import handed out «ics-1-0» again -
+     * an id that already existed, and the list crashed on the duplicate key.
+     */
+    private fun eventIdNumber(id: String): Int? = when {
+        id.startsWith("ev-") -> id.removePrefix("ev-").toIntOrNull()
+        id.startsWith("ics-") -> id.removePrefix("ics-").substringBefore('-').toIntOrNull()
+        else -> null
+    }
+
     // Ids must stay unique across relaunches: a counter seeded from the row count would hand
     // out an id that already belongs to a surviving event as soon as one has been deleted.
-    private var nextId: Int = (initialEvents.mapNotNull { it.id.removePrefix("ev-").toIntOrNull() }.maxOrNull() ?: 0) + 1
+    private var nextId: Int = (initialEvents.mapNotNull { eventIdNumber(it.id) }.maxOrNull() ?: 0) + 1
     private var nextCalendarId: Int =
         (initialCalendars.mapNotNull { it.id.removePrefix("cal-").toIntOrNull() }.maxOrNull() ?: 0) + 1
     private var deleted: Deleted? = null
@@ -784,7 +797,7 @@ class TaqwimState(
         events = loaded
         // A restore brings ids from another build or another phone. The counter moves past them,
         // or the next event she creates would be written over an event the file just brought back.
-        nextId = (loaded.mapNotNull { it.id.removePrefix("ev-").toIntOrNull() }.maxOrNull() ?: 0) + 1
+        nextId = (loaded.mapNotNull { eventIdNumber(it.id) }.maxOrNull() ?: 0) + 1
         exceptions = source.loadExceptions()
         calendars = source.loadCalendars()
         if (searchCalendarId != null && calendars.none { it.id == searchCalendarId }) searchCalendarId = null
