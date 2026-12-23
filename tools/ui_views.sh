@@ -171,11 +171,17 @@ shot 12-import-month-grid
 # lets it grant the uri at all - as an ordinary shell it is refused by the provider.
 FIXTURE2=desktop/src/main/resources/fixtures/all-day-arabic-2027.ics
 adb push "$FIXTURE2" /sdcard/Download/holidays2.ics >/dev/null || fail "copy the second fixture"
+# Pushed as root, the file is root-owned, and the documents provider reads emulated storage as
+# its own user: a mode that only root can read is a file the app is handed and cannot open.
+adb shell chmod 644 /sdcard/Download/holidays2.ics
+adb shell ls -ln /sdcard/Download/holidays2.ics | tee -a "$OUT/14-content-uri.txt"
 DOC2="content://com.android.externalstorage.documents/document/primary%3ADownload%2Fholidays2.ics"
 adb shell am force-stop "$PKG"
 echo "content uri: $DOC2" | tee "$OUT/14-content-uri.txt"
 adb shell am start -W -a android.intent.action.VIEW -d "$DOC2" -t text/calendar --grant-read-uri-permission -n "$ACT" 2>&1 | tee -a "$OUT/14-content-uri.txt"
-sleep 6
+sleep 2
+shot 14a-content-uri-early
+sleep 4
 shot 14-content-uri-sheet
 # The calendar it goes into, taken from the sheet itself: the file arrives over content:// and
 # still lands in a calendar he already has.
@@ -210,6 +216,26 @@ for t in texts:
     if 'تقويم' in t or 'تقاويم' in t:
         print(t)
 PYC
+
+# The route a person takes, with the system doing the granting: the app's own «استيراد ICS»
+# opens the system file picker, and the file is chosen there. Whatever the shell could not
+# grant, the picker grants.
+adb shell input swipe 360 1200 360 300 300
+sleep 1
+( tap_label "استيراد ICS" ) || echo "the ICS row was not on screen for the picker step"
+sleep 3
+shot 16-picker
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+adb pull /sdcard/ui.xml /tmp/ui-picker.xml >/dev/null 2>&1
+python3 - <<'PYP' > "$OUT/16-picker.txt"
+import re
+xml = open('/tmp/ui-picker.xml', encoding='utf-8').read()
+for t in re.findall(r'text="([^"]+)"', xml):
+    print(t)
+PYP
+( tap_label "holidays2.ics" ) || ( tap_label "التنزيلات" && sleep 2 && ( tap_label "holidays2.ics" ) ) || echo "no holidays2.ics row in the picker"
+sleep 4
+shot 17-picker-sheet
 # The log is kept beside the pictures: if the sheet is missing, it says why - the crash buffer and
 # the activity manager first, then the tail.
 adb logcat -d -s AndroidRuntime:E ActivityManager:I | tail -60 > "$OUT/6-crash.txt" 2>/dev/null || true
