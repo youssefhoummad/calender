@@ -210,8 +210,10 @@ class MainActivity : ComponentActivity() {
                 }
                 state.swapStore(com.temzit.calender.data.ProviderEventStore(applicationContext, store, zone))
                 // The alarms were planned from the other store's events, so they are rebuilt from
-                // this one: an alarm must not outlive the event it belongs to.
-                alarms.sync(state.events, state.alertSound, state.repeatAlerts)
+                // this one: an alarm must not outlive the event it belongs to. Occurrences, not
+                // series rows: a weekly event needs its reminder every week, and this is the one
+                // sync that runs when the phone's calendars are picked and nothing is edited after.
+                alarms.sync(state.alertInstances(), state.alertSound, state.repeatAlerts)
             }
             // The permission broadcast is not guaranteed on every OEM build, so the same rebuild
             // also runs whenever the app comes back to the front. It is idempotent: the request
