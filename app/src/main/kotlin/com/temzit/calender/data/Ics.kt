@@ -60,7 +60,10 @@ object Ics {
             out.append("UID:").append(escape(if (isOverride) instanceSeriesId else event.id)).append("@taqwim\r\n")
             out.append("DTSTAMP:").append(stamp.format(now.atZone(ZoneOffset.UTC))).append("\r\n")
             if (isOverride) {
-                out.append("RECURRENCE-ID").append(dateProperty(event, recurrenceIdValue(event)))
+                // The series this occurrence belongs to, so the RECURRENCE-ID carries the time the
+                // occurrence really had, even when the edit moved it to another hour.
+                val series = events.firstOrNull { it.id == instanceSeriesId }
+                out.append("RECURRENCE-ID").append(dateProperty(event, recurrenceIdValue(event), series))
                     .append("\r\n")
             }
             when (val timing = event.timing) {
@@ -115,10 +118,24 @@ object Ics {
         return fold(out.toString())
     }
 
-    /** A date property in the form the event's own DTSTART uses: a date, or a zone-local time. */
-    private fun dateProperty(event: CalEvent, value: String): String = when (event.timing) {
+    /**
+     * A date property in the form the event's own DTSTART uses: a date, or a zone-local time.
+     *
+     * A timed event's date property carries the occurrence's own clock time, not midnight: an
+     * EXDATE or RECURRENCE-ID written at 00:00 does not match a 09:00 occurrence, so the other
+     * calendar kept the occurrence she had cancelled, and put an edited one at the wrong hour.
+     * [series] is the row the occurrence came from, which is what carries the original time when
+     * the edited occurrence has been moved.
+     */
+    private fun dateProperty(event: CalEvent, value: String, series: CalEvent? = null): String = when (event.timing) {
         is Timing.AllDay -> ";VALUE=DATE:" + value.take(8)
-        is Timing.Timed -> ";TZID=" + event.timeZone.id + ":" + value.take(8) + "T000000"
+        is Timing.Timed -> {
+            val source = series?.takeIf { it.timing is Timing.Timed } ?: event
+            val zone = source.timeZone
+            val clock = DateTimeFormatter.ofPattern("HHmmss")
+                .format((source.timing as Timing.Timed).start.atZone(zone))
+            ";TZID=" + zone.id + ":" + value.take(8) + "T" + clock
+        }
     }
 
     private fun recurrenceIdValue(event: CalEvent): String =

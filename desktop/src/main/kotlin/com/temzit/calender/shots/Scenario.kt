@@ -3904,6 +3904,18 @@ private suspend fun runAlertToneChecks() {
             !icsText.contains("UID:${com.temzit.calender.calendar.RecurrenceExpander.instanceId(exportSeries.id, exportEditedDate)}@taqwim"),
         "RECURRENCE-ID ${icsText.lines().count { it.startsWith("RECURRENCE-ID") }} · UID للسلسلة ${icsText.lines().count { it == "UID:${exportSeries.id}@taqwim" }}",
     )
+    // The occurrence's own clock time, not midnight: an EXDATE or RECURRENCE-ID at 00:00 does not
+    // match a 09:00 occurrence, so the other calendar kept the cancelled one and misplaced the
+    // edited one. Checked against the series' own start time, which is where it has to come from.
+    val seriesClock = (exportSeries.timing as com.temzit.calender.model.Timing.Timed).start
+        .atZone(exportSeries.timeZone)
+        .format(java.time.format.DateTimeFormatter.ofPattern("HHmmss"))
+    val dateProps = icsText.lines().filter { it.startsWith("EXDATE") || it.startsWith("RECURRENCE-ID") }
+    check(
+        "IE9", "EXDATE و RECURRENCE-ID يحملان ساعة الموعد نفسها، لا منتصف الليل",
+        dateProps.isNotEmpty() && dateProps.all { it.endsWith("T$seriesClock") },
+        "ساعة السلسلة: $seriesClock · " + dateProps.joinToString(" · "),
+    )
     val alarmBlocks = icsText.lines().fold(mutableListOf<MutableList<String>>()) { acc, line ->
         when {
             line == "BEGIN:VALARM" -> acc += mutableListOf(line)
