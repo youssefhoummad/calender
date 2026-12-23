@@ -244,9 +244,25 @@ xml = open('/tmp/ui-picker.xml', encoding='utf-8').read()
 for t in re.findall(r'text="([^"]+)"', xml):
     print(t)
 PYP
-( tap_label "holidays2.ics" ) || ( tap_label "التنزيلات" && sleep 2 && ( tap_label "holidays2.ics" ) ) || echo "no holidays2.ics row in the picker"
+# The picker opens on its recent files, which on a fresh emulator are none: the roots drawer is
+# where the folders are, and Downloads is where the file was put.
+( tap_label "Show roots" ) || ( tap_label "إظهار الجذور" ) || echo "no roots button in the picker"
+sleep 2
+shot 16b-roots
+( tap_label "Downloads" ) || ( tap_label "التنزيلات" ) || echo "no Downloads root"
+sleep 3
+shot 16c-downloads
+( tap_label "holidays2.ics" ) || echo "no holidays2.ics row in the picker"
 sleep 4
 shot 17-picker-sheet
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+adb pull /sdcard/ui.xml /tmp/ui-after-pick.xml >/dev/null 2>&1
+python3 - <<'PYQ' > "$OUT/17-after-pick.txt"
+import re
+xml = open('/tmp/ui-after-pick.xml', encoding='utf-8').read()
+for t in re.findall(r'text="([^"]+)"', xml):
+    print(t)
+PYQ
 # The log is kept beside the pictures: if the sheet is missing, it says why - the crash buffer and
 # the activity manager first, then the tail.
 adb logcat -d -s AndroidRuntime:E ActivityManager:I | tail -60 > "$OUT/6-crash.txt" 2>/dev/null || true
