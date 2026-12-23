@@ -80,6 +80,19 @@ PY
   sleep 2
 }
 
+
+# Scrolls the page until the label is on screen, at most $2 swipes. The settings page is long, and
+# a fixed number of swipes is a guess that changes with every row added to it.
+scroll_to_label() {
+  local label=$1 tries=${2:-8} attempt
+  for attempt in $(seq 1 "$tries"); do
+    if ( tap_label "$label" ); then return 0; fi
+    adb shell input swipe 360 1200 360 300 300
+    sleep 1
+  done
+  return 1
+}
+
 adb shell am start -W -n "$ACT" >/dev/null || fail "launch"
 sleep 6
 shot 1-month
@@ -177,7 +190,7 @@ adb shell chmod 644 /sdcard/Download/holidays2.ics
 adb shell ls -ln /sdcard/Download/holidays2.ics | tee -a "$OUT/14-content-uri.txt"
 DOC2="content://com.android.externalstorage.documents/document/primary%3ADownload%2Fholidays2.ics"
 adb shell am force-stop "$PKG"
-echo "content uri: $DOC2" | tee "$OUT/14-content-uri.txt"
+echo "content uri: $DOC2" | tee -a "$OUT/14-content-uri.txt"
 adb shell am start -W -a android.intent.action.VIEW -d "$DOC2" -t text/calendar --grant-read-uri-permission -n "$ACT" 2>&1 | tee -a "$OUT/14-content-uri.txt"
 sleep 2
 shot 14a-content-uri-early
@@ -220,9 +233,7 @@ PYC
 # The route a person takes, with the system doing the granting: the app's own «استيراد ICS»
 # opens the system file picker, and the file is chosen there. Whatever the shell could not
 # grant, the picker grants.
-adb shell input swipe 360 1200 360 300 300
-sleep 1
-( tap_label "استيراد ICS" ) || echo "the ICS row was not on screen for the picker step"
+( scroll_to_label "استيراد ICS" ) || echo "the ICS row was not found on the settings page"
 sleep 3
 shot 16-picker
 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
