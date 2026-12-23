@@ -255,6 +255,11 @@ shot 16c-downloads
 ( tap_label "holidays2.ics" ) || echo "no holidays2.ics row in the picker"
 sleep 4
 shot 17-picker-sheet
+# And into the calendar it goes: the same sheet, the same tap, but the file came from the
+# picker over content://, so the whole route is closed with a picture of the result.
+( tap_label "إضافة إلى «عطلة المدرسة 2027»" ) || echo "the sheet did not offer the existing calendar"
+sleep 2
+shot 18-content-uri-imported
 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
 adb pull /sdcard/ui.xml /tmp/ui-after-pick.xml >/dev/null 2>&1
 python3 - <<'PYQ' > "$OUT/17-after-pick.txt"
