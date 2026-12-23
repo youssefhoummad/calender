@@ -37,6 +37,10 @@ fi
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
+# The emulator's own launcher can throw an "isn't responding" dialog over the app, and that
+# dialog eats every tap: one run failed on the very first segment for exactly that reason.
+adb shell settings put global hide_error_dialogs 1
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1
 # The two prompts that would otherwise sit over the calendar: notifications and the provider.
 adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS 2>/dev/null
 adb shell pm grant "$PKG" android.permission.READ_CALENDAR 2>/dev/null
@@ -57,6 +61,13 @@ tap_label() {
   for attempt in 1 2 3 4 5; do
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
   adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
+  # A system dialog over the app is not the app: dismiss it and look again.
+  if grep -q "isn.t responding\|لا يستجيب" /tmp/ui.xml 2>/dev/null; then
+    echo "dismissing a system dialog that covered the app"
+    adb shell input keyevent 4
+    sleep 2
+    continue
+  fi
   bounds=$(python3 - "$label" <<'PY'
 import re, sys
 want = sys.argv[1]
