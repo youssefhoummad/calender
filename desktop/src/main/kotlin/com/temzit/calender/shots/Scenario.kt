@@ -3206,7 +3206,7 @@ private suspend fun runAlertToneChecks() {
     bridge.applyRepeat(repeatState.repeatAlerts)
     bridge.applyRepeat(true)
     check(
-        "TR3", "حالة المفتاح تصل إلى المنصة كما هي",
+        "TR5", "حالة المفتاح تصل إلى المنصة كما هي",
         bridge.repeatApplied == listOf("false", "true"),
         "وصل: ${bridge.repeatApplied.joinToString(" · ")}",
     )
