@@ -457,7 +457,7 @@ fun SettingsScreen(state: TaqwimState, onRequestCalendarPermission: (() -> Unit)
                             onSelect = { index ->
                                 state.repeatAlerts = index == 0
                                 // Off also cancels a chain that is already running.
-                                alarmsBridge?.applyRepeat()
+                                alarmsBridge?.applyRepeat(state.repeatAlerts)
                             },
                         )
                     }

@@ -194,7 +194,7 @@ class FakeAlarms(
     override fun requestExactAlarm() {}
     override fun openBatterySettings() {}
     override fun runTest() {}
-    override fun sync(events: List<CalEvent>) {}
+    override fun sync(events: List<CalEvent>, sound: com.temzit.calender.alerts.AlertSound, repeat: Boolean) {}
 
     /** What the checks look at: how often the picker asked the platform to move channels. */
     var soundApplied = 0
@@ -203,9 +203,20 @@ class FakeAlarms(
     /** Every play and stop the picker asked for, in order, for the preview checks. */
     val audio = mutableListOf<String>()
 
-    override fun applySound() {
+    override fun applySound(tone: com.temzit.calender.alerts.AlertSound) {
         soundApplied++
+        tonesApplied += tone.key
     }
+
+    /** Every tone the picker handed to the platform, in order, so the wiring is checked not assumed. */
+    val tonesApplied = mutableListOf<String>()
+
+    override fun applyRepeat(enabled: Boolean) {
+        repeatApplied += "$enabled"
+    }
+
+    /** Every repeat switch answer the screen handed to the platform, in order. */
+    val repeatApplied = mutableListOf<String>()
 
     override fun tonePlayer(): com.temzit.calender.alerts.TonePlayer = object : com.temzit.calender.alerts.TonePlayer {
         override fun play(tone: com.temzit.calender.alerts.AlertSound) {

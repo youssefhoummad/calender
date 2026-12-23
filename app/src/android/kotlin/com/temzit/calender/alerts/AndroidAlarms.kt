@@ -208,11 +208,15 @@ class AndroidAlarms(private val context: Context) : AlarmBridge, AlarmScheduler 
     private fun currentSound(): AlertSound = AlertSound.fromKey(prefs.getString(KEY_SOUND, null))
 
     /**
-     * The tone changed. The setting itself lives in the event store, so it is read from there and
-     * mirrored here, and then the channels are reconciled: the new one created, the old deleted.
+     * The tone changed. The channel is the choice on Android, so the mirror the receiver reads is
+     * written here and the channels are reconciled: the new one created, the old deleted.
+     *
+     * The tone is the one the screen picked, not a value read back from the store: this object is
+     * built by receivers that own no store, and a store that was never opened answers every
+     * setting with null, which is what used to put every reminder back on the default tone.
      */
-    override fun applySound() {
-        mirrorSound()
+    override fun applySound(tone: AlertSound) {
+        prefs.edit().putString(KEY_SOUND, tone.key).apply()
         ensureChannel()
     }
 
@@ -220,17 +224,9 @@ class AndroidAlarms(private val context: Context) : AlarmBridge, AlarmScheduler 
      * The repeat switch, mirrored for the receiver. Read when an alert fires, so a reminder
      * scheduled yesterday follows today's choice at its next alert.
      */
-    override fun applyRepeat() {
-        mirrorRepeat()
-        if (!repeatEnabled()) stopAllChains()
-    }
-
-    private fun mirrorRepeat() {
-        runCatching {
-            val store = RoomEventStore(TaqwimDatabase.open(context).eventDao())
-            val stored = store.setting(AlertChain.SETTING_KEY_REPEAT)
-            prefs.edit().putString(KEY_REPEAT, if (AlertChain.repeatEnabled(stored)) "1" else "0").apply()
-        }
+    override fun applyRepeat(enabled: Boolean) {
+        prefs.edit().putString(KEY_REPEAT, if (enabled) "1" else "0").apply()
+        if (!enabled) stopAllChains()
     }
 
     private fun repeatEnabled(): Boolean = AlertChain.repeatEnabled(prefs.getString(KEY_REPEAT, null))
@@ -245,14 +241,6 @@ class AndroidAlarms(private val context: Context) : AlarmBridge, AlarmScheduler 
             cancel(AlertChain.code(record.baseCode, record.index))
         }
         storeChains(emptyList())
-    }
-
-    private fun mirrorSound() {
-        runCatching {
-            val store = RoomEventStore(TaqwimDatabase.open(context).eventDao())
-            val stored = store.setting(AlertSound.SETTING_KEY)
-            prefs.edit().putString(KEY_SOUND, AlertSound.fromKey(stored).key).apply()
-        }
     }
 
     @RawRes
@@ -312,9 +300,13 @@ class AndroidAlarms(private val context: Context) : AlarmBridge, AlarmScheduler 
         previewPlayer = null
     }
 
-    override fun sync(events: List<CalEvent>) {
-        mirrorSound()
-        mirrorRepeat()
+    override fun sync(events: List<CalEvent>, sound: AlertSound, repeat: Boolean) {
+        // The two settings the receiver needs travel with the sync: written here from the values
+        // the app is showing, so a receiver reads them without opening a store of its own.
+        prefs.edit()
+            .putString(KEY_SOUND, sound.key)
+            .putString(KEY_REPEAT, if (repeat) "1" else "0")
+            .apply()
         ensureChannel()
         // A deleted event's chain stops with it: the event is the thing she can delete, and an
         // alert that outlives it would be a reminder for something that no longer exists.
@@ -400,7 +392,13 @@ class AndroidAlarms(private val context: Context) : AlarmBridge, AlarmScheduler 
                 zone = java.time.ZoneId.systemDefault(),
                 today = java.time.LocalDate.now(),
             )
-            sync(events)
+            // This store is open, so its settings are the ones the app last wrote: the rebuild
+            // after a reboot has no screen to ask.
+            sync(
+                events,
+                AlertSound.fromKey(store.setting(AlertSound.SETTING_KEY)),
+                AlertChain.repeatEnabled(store.setting(AlertChain.SETTING_KEY_REPEAT)),
+            )
             // The alarms are rebuilt from the database; an open chain is rebuilt from the record
             // of where it had got to, one per reminder, so a reboot cannot double it.
             resumeChains()

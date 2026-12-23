@@ -118,7 +118,7 @@ fun App(
             LaunchedEffect(state.events, state.exceptions, alarms) {
                 // Occurrences, not series rows: a weekly event needs an alarm on every week, not
                 // only on the date it was created.
-                alarms?.sync(state.alertInstances())
+                alarms?.sync(state.alertInstances(), state.alertSound, state.repeatAlerts)
             }
 
             SystemBarsFrame(

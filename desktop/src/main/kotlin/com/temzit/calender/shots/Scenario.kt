@@ -3171,6 +3171,14 @@ private suspend fun runAlertToneChecks() {
         bridge.soundApplied == 4 && picker.alertSound == AlertSound.Silent,
         "أربع لمسات ← ${bridge.soundApplied} طلباً لنقل القنوات",
     )
+    // The tone itself, not only the request: the platform used to be told "a tone changed" and
+    // then read the setting back from a store nobody had opened, which answered with the default.
+    // What the picker chose is what the channel must be moved to.
+    check(
+        "TP6", "النغمة المختارة نفسها تصل إلى المنصة",
+        bridge.tonesApplied == listOf("wood", "wood", "bell", "silent"),
+        "وصل: ${bridge.tonesApplied.joinToString(" · ")}",
+    )
 
     // The repeat switch: on gives the five-minute chain, off gives one alert and no repeats.
     val repeatStore = com.temzit.calender.data.InMemoryEventStore()
@@ -3192,6 +3200,15 @@ private suspend fun runAlertToneChecks() {
             !AlertChain.continues(AlertChain.MAX_REPEATS, true) &&
             (0..AlertChain.MAX_REPEATS).none { AlertChain.continues(it, false) },
         "مفعّل: ${(0..AlertChain.MAX_REPEATS).count { AlertChain.continues(it, true) }} تكراراً · متوقف: ${(0..AlertChain.MAX_REPEATS).count { AlertChain.continues(it, false) }}",
+    )
+    // The switch's value, not only the press: the receiver reads what the platform was told, and
+    // the platform used to read it back from a store it had never opened, which answered "off".
+    bridge.applyRepeat(repeatState.repeatAlerts)
+    bridge.applyRepeat(true)
+    check(
+        "TR3", "حالة المفتاح تصل إلى المنصة كما هي",
+        bridge.repeatApplied == listOf("false", "true"),
+        "وصل: ${bridge.repeatApplied.joinToString(" · ")}",
     )
     val t1 = Instant.parse("2026-12-18T09:00:00Z")
     val runningRecord = AlertChainRecord("ev-1", 4242, 2, t1.plusSeconds(600), t1, "اجتماع", t1)

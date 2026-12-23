@@ -41,21 +41,27 @@ interface AlarmBridge {
      * Make the system hold exactly the alarms this event list needs: new reminders scheduled,
      * moved reminders rescheduled, deleted events' alarms cancelled.
      */
-    fun sync(events: List<CalEvent>)
+    fun sync(events: List<CalEvent>, sound: AlertSound, repeat: Boolean)
 
     /**
      * The chosen tone changed: move the reminders to that tone's channel and delete the ones left
      * behind. Nothing on Android can change a channel's sound after it exists, which is why the
      * channel is the choice. A platform without channels does nothing.
+     *
+     * The tone arrives as an argument rather than being read back from the store: a bridge built
+     * by a receiver owns no store, and a store that was never opened answers every setting with
+     * null, which is how the chosen tone used to be replaced by the default.
      */
-    fun applySound() {}
+    fun applySound(tone: AlertSound) {}
 
     /**
      * The repeat switch changed: remember it where the alarm receiver can read it, and when it is
      * turned off, cancel every chain that is running. Turning it off is not only "no new chains":
      * a chain already going has to die, or the alert keeps coming back after she said once.
+     *
+     * The value arrives from the screen for the same reason the tone does.
      */
-    fun applyRepeat() {}
+    fun applyRepeat(enabled: Boolean) {}
 
     /**
      * The speaker, for the picker's preview. Null where there is no audio, which is why the

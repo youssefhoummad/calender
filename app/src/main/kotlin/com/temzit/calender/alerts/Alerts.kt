@@ -502,7 +502,7 @@ class TonePreview(private val player: TonePlayer?) {
 object ToneSelection {
     fun tap(state: TaqwimState, tone: AlertSound, bridge: AlarmBridge?, preview: TonePreview?) {
         state.alertSound = tone
-        bridge?.applySound()
+        bridge?.applySound(tone)
         preview?.tap(tone)
     }
 }
