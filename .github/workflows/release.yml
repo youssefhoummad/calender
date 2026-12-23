@@ -42,6 +42,17 @@ jobs:
             echo "the keystore secret does not open with the stored password" >&2; exit 1; }
       - name: Build
         run: gradle :app:assembleRelease --no-daemon --console=plain
+      - name: The checks, on the same code the APK is built from
+        run: |
+          gradle :desktop:installDist --no-daemon --console=plain
+          desktop/build/install/desktop/bin/desktop scenario "$RUNNER_TEMP/checks.txt" || true
+          grep -c "^PASS" "$RUNNER_TEMP/checks.txt" || true
+          tail -2 "$RUNNER_TEMP/checks.txt"
+          if ! grep -q " 0 فشلت" "$RUNNER_TEMP/checks.txt"; then
+            echo "the harness reported failures:" >&2
+            grep "^FAIL" "$RUNNER_TEMP/checks.txt" | head -20 >&2
+            exit 1
+          fi
       - name: Sign
         env:
           KS_PASS: ${{ secrets.KS_PASS }}
